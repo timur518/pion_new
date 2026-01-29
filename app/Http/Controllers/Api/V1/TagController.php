@@ -28,7 +28,7 @@ class TagController extends Controller
         $tags = $query
             ->orderBy('sort_order')
             ->orderBy('name')
-            ->get(['id', 'name', 'color', 'sort_order', 'is_active']);
+            ->get(['id', 'name', 'color', 'image', 'sort_order', 'is_active']);
 
         return response()->json([
             'success' => true,
@@ -37,6 +37,7 @@ class TagController extends Controller
                     'id' => $tag->id,
                     'name' => $tag->name,
                     'color' => $tag->color,
+                    'image' => $tag->image ? asset('storage/' . $tag->image) : null,
                     'sort_order' => $tag->sort_order,
                     'is_active' => $tag->is_active,
                 ];

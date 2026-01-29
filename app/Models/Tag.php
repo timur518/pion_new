@@ -9,6 +9,7 @@ class Tag extends Model
     protected $fillable = [
         'name',
         'color',
+        'image',
         'sort_order',
         'is_active',
     ];

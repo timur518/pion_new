@@ -8,6 +8,7 @@ import { BaseModel } from './common';
 export interface Tag extends BaseModel {
     name: string;
     color: string;
+    image: string | null;
     sort_order: number;
     is_active: boolean;
 }

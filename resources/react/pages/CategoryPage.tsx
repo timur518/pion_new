@@ -375,7 +375,10 @@ const CategoryPage: React.FC = () => {
                                                     <Link key={tag.id} to={`/tag/${tag.id}`} className="tag-circle-item">
                                                         <div
                                                             className="tag-circle"
-                                                            style={{ backgroundColor: tag.color }}
+                                                            style={tag.image
+                                                                ? { backgroundImage: `url(${tag.image})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                                                                : { backgroundColor: tag.color }
+                                                            }
                                                         />
                                                         <span className="tag-circle-name">{tag.name}</span>
                                                     </Link>

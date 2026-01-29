@@ -234,6 +234,7 @@ curl http://127.0.0.1:8000/api/v1/tags?include_inactive=1
       "id": 1,
       "name": "Новинка",
       "color": "#ff0000",
+      "image": "http://127.0.0.1:8000/storage/tags/image.png",
       "sort_order": 0,
       "is_active": true
     },
@@ -241,6 +242,7 @@ curl http://127.0.0.1:8000/api/v1/tags?include_inactive=1
       "id": 2,
       "name": "Хит продаж",
       "color": "#00ff00",
+      "image": null,
       "sort_order": 1,
       "is_active": true
     }
@@ -254,6 +256,7 @@ curl http://127.0.0.1:8000/api/v1/tags?include_inactive=1
   - `id` (integer) - ID тега
   - `name` (string) - название тега
   - `color` (string) - цвет тега в формате HEX (#RRGGBB)
+  - `image` (string|null) - полный URL обложки тега или null
   - `sort_order` (integer) - порядок сортировки
   - `is_active` (boolean) - активен ли тег
 

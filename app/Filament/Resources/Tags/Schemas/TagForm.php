@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Tags\Schemas;
 
 use Filament\Forms\Components\ColorPicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -30,6 +31,14 @@ class TagForm
                             ->validationMessages([
                                 'required' => 'Выберите цвет тега',
                             ]),
+                        FileUpload::make('image')
+                            ->label('Обложка тега')
+                            ->image()
+                            ->disk('public')
+                            ->directory('tags')
+                            ->visibility('public')
+                            ->imageEditor()
+                            ->helperText('Необязательно'),
                     ]),
 
                 Section::make('Настройки')
