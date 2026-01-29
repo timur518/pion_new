@@ -48,10 +48,14 @@ const CategoryPage: React.FC = () => {
     }, [slug]);
 
     // Загружаем товары для этой категории
-    const { products: allProducts, loading: productsLoading } = useProducts({
-        city_id: selectedCityId || undefined,
-        category_id: category?.id,
-    });
+    // Не делаем запрос пока категория не определена, чтобы избежать загрузки всех товаров
+    const { products: allProducts, loading: productsLoading } = useProducts(
+        {
+            city_id: selectedCityId || undefined,
+            category_id: category?.id,
+        },
+        { enabled: !!category?.id }
+    );
 
     // Получаем уникальные теги из товаров категории
     const categoryTags = useMemo(() => {

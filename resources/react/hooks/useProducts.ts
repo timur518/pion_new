@@ -7,12 +7,18 @@ import { useState, useEffect, useCallback } from 'react';
 import { productService } from '@/api/services';
 import { Product, ProductDetail, ProductParams } from '@/api/types';
 
-export const useProducts = (params?: ProductParams) => {
+export const useProducts = (params?: ProductParams, options?: { enabled?: boolean }) => {
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+    // По умолчанию enabled = true
+    const enabled = options?.enabled ?? true;
+
     const fetchProducts = useCallback(async () => {
+        if (!enabled) {
+            return;
+        }
         try {
             setLoading(true);
             const data = await productService.getProducts(params);
@@ -23,13 +29,15 @@ export const useProducts = (params?: ProductParams) => {
         } finally {
             setLoading(false);
         }
-    }, [JSON.stringify(params)]);
+    }, [JSON.stringify(params), enabled]);
 
     useEffect(() => {
-        fetchProducts();
-    }, [fetchProducts]);
+        if (enabled) {
+            fetchProducts();
+        }
+    }, [fetchProducts, enabled]);
 
-    return { products, loading, error, refetch: fetchProducts };
+    return { products, loading: enabled ? loading : true, error, refetch: fetchProducts };
 };
 
 export const useProduct = (id: number) => {

@@ -37,10 +37,14 @@ const TagPage: React.FC = () => {
     }, [tags, tagId]);
 
     // Загружаем товары для этого тега
-    const { products: allProducts, loading: productsLoading } = useProducts({
-        city_id: selectedCityId || undefined,
-        tag_id: tagId || undefined,
-    });
+    // Не делаем запрос пока tagId не определён, чтобы избежать загрузки всех товаров
+    const { products: allProducts, loading: productsLoading } = useProducts(
+        {
+            city_id: selectedCityId || undefined,
+            tag_id: tagId || undefined,
+        },
+        { enabled: !!tagId }
+    );
 
     // Сортируем товары
     const products = useMemo(() => {
