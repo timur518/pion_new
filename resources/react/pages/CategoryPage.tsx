@@ -368,13 +368,13 @@ const CategoryPage: React.FC = () => {
                                                 style={{ transform: `translateX(-${carouselOffset}px)` }}
                                             >
                                                 {allTags.map(tag => (
-                                                    <div key={tag.id} className="tag-circle-item">
+                                                    <Link key={tag.id} to={`/tag/${tag.id}`} className="tag-circle-item">
                                                         <div
                                                             className="tag-circle"
                                                             style={{ backgroundColor: tag.color }}
                                                         />
                                                         <span className="tag-circle-name">{tag.name}</span>
-                                                    </div>
+                                                    </Link>
                                                 ))}
                                             </div>
                                         </div>

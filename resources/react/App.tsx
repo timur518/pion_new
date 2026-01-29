@@ -9,6 +9,7 @@ import { AppLoader } from '@/components';
 import { ScrollToTop } from '@/components/common';
 import HomePage from '@/pages/HomePage';
 import CategoryPage from '@/pages/CategoryPage';
+import TagPage from '@/pages/TagPage';
 import ProductPage from '@/pages/ProductPage';
 import NotFoundPage from '@/pages/NotFoundPage';
 
@@ -29,6 +30,9 @@ function App() {
 
                                             {/* Страница категории */}
                                             <Route path="/category/:slug" element={<CategoryPage />} />
+
+                                            {/* Страница тега */}
+                                            <Route path="/tag/:id" element={<TagPage />} />
 
                                             {/* Страница товара */}
                                             <Route path="/:categorySlug/:productId" element={<ProductPage />} />

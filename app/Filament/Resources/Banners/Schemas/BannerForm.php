@@ -40,12 +40,12 @@ class BannerForm
                 Section::make('Настройки')
                     ->schema([
                         TextInput::make('name')
-                            ->label('Название баннера')
+                            ->label('Надпись баннера')
                             ->required()
                             ->maxLength(255)
-                            ->helperText('Для админов, не видно покупателям')
+                            ->helperText('Надпись выводится над картинкой баннера')
                             ->validationMessages([
-                                'required' => 'Введите название баннера',
+                                'required' => 'Введите надпись на баннере',
                             ]),
                         Select::make('city_id')
                             ->label('Город')

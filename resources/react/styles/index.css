@@ -2633,6 +2633,7 @@ body {
     gap: 10px;
     cursor: pointer;
     width: 80px;
+    text-decoration: none;
 }
 
 .tag-circle {
