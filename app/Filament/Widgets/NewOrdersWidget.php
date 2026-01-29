@@ -85,6 +85,7 @@ class NewOrdersWidget extends BaseWidget
                     ->formatStateUsing(fn (string $state): string => OrderStatus::from($state)->label())
                     ->color(fn (string $state): string => OrderStatus::from($state)->color()),
             ])
+            ->defaultSort('created_at', 'desc')
             ->paginated([10, 25, 50])
             ->poll('30s')
             ->emptyStateHeading('Нет новых заказов')

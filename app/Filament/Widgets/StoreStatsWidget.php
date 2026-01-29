@@ -15,10 +15,7 @@ use Illuminate\Support\Facades\Auth;
 class StoreStatsWidget extends BaseWidget
 {
     protected static ?int $sort = 4;
-    protected int | string | array $columnSpan = [
-        'md' => 2,
-        'xl' => 1,
-    ];
+    protected int | string | array $columnSpan = 'full';
 
     protected function getTableHeading(): string
     {
