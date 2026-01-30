@@ -8,6 +8,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\ColorColumn;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -20,6 +21,11 @@ class TagsTable
             ->defaultSort('sort_order')
             ->reorderable('sort_order')
             ->columns([
+                ImageColumn::make('image')
+                    ->label('Превью')
+                    ->disk('public')
+                    ->circular()
+                    ->size(50),
                 TextColumn::make('name')
                     ->label('Название')
                     ->searchable()
