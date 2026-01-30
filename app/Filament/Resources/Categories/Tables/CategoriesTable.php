@@ -20,8 +20,8 @@ class CategoriesTable
             ->defaultSort('sort_order')
             ->reorderable('sort_order')
             ->columns([
-                ImageColumn::make('image')
-                    ->label('Обложка')
+                ImageColumn::make('menu_image')
+                    ->label('Превью')
                     ->disk('public')
                     ->circular()
                     ->size(50),
