@@ -122,7 +122,8 @@ class ProductForm
                                     ->directory('products')
                                     ->visibility('public')
                                     ->reorderable()
-                                    ->imageEditor(),
+                                    ->imageEditor()
+                                    ->panelLayout('grid'),
                             ]),
                     ])
                     ->columnSpanFull(),
