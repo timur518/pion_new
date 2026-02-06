@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Cancel expired payments every 15 minutes
 Schedule::command('payments:cancel-expired')->everyFifteenMinutes();
+
+// Generate Yandex YML feeds daily at 3:00 AM
+Schedule::command('app:generate-yandex-yml --clean')->dailyAt('03:00');

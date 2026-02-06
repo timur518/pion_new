@@ -4,10 +4,12 @@ namespace App\Filament\Resources\Orders\Tables;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentType;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Select;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -56,6 +58,24 @@ class OrdersTable
                     ->relationship('city', 'name'),
             ])
             ->recordActions([
+                Action::make('change_status')
+                    ->label('Статус')
+                    ->icon('heroicon-o-arrow-path')
+                    ->modalHeading('Сменить статус заказа')
+                    ->modalSubmitActionLabel('Сохранить')
+                    ->modalCancelActionLabel('Отменить')
+                    ->fillForm(fn ($record) => ['status' => $record->status])
+                    ->schema([
+                        Select::make('status')
+                            ->label('Статус')
+                            ->options(OrderStatus::options())
+                            ->required(),
+                    ])
+                    ->action(function (array $data, $record): void {
+                        $record->update([
+                            'status' => $data['status'],
+                        ]);
+                    }),
                 ViewAction::make(),
                 EditAction::make(),
             ])
