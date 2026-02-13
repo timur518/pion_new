@@ -57,32 +57,13 @@ class YandexYmlService
             // Сохраняем файл
             $filename = $this->getFilename($city);
             $filepath = "exports/{$filename}";
-            $fullPath = Storage::disk('public')->path($filepath);
 
-            \Log::info("Attempting to write file", [
-                'city' => $city->name,
-                'filename' => $filename,
-                'full_path' => $fullPath,
-                'exists_before' => Storage::disk('public')->exists($filepath),
-                'is_writable' => is_writable(dirname($fullPath)),
-                'file_writable' => file_exists($fullPath) ? is_writable($fullPath) : 'file does not exist',
-            ]);
-
-            // Пытаемся удалить старый файл если он существует
+            // Удаляем старый файл если он существует (решает проблему с правами доступа)
             if (Storage::disk('public')->exists($filepath)) {
-                \Log::info("Deleting old file before write", ['filepath' => $filepath]);
                 Storage::disk('public')->delete($filepath);
             }
 
-            $result = Storage::disk('public')->put($filepath, $xml);
-
-            \Log::info("File write result", [
-                'city' => $city->name,
-                'result' => $result,
-                'exists_after' => Storage::disk('public')->exists($filepath),
-                'size' => Storage::disk('public')->exists($filepath) ? Storage::disk('public')->size($filepath) : 0,
-                'modified' => Storage::disk('public')->exists($filepath) ? date('Y-m-d H:i:s', Storage::disk('public')->lastModified($filepath)) : 'N/A',
-            ]);
+            Storage::disk('public')->put($filepath, $xml);
 
             \Log::info("YML feed generated for city: {$city->name}");
             return true;

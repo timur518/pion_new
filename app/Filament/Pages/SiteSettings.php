@@ -252,38 +252,21 @@ class SiteSettings extends Page implements HasForms
             $data = $this->form->getState();
             $cleanOption = $data['yml_clean_before_generate'] ?? false;
 
-            \Log::info('Starting YML generation from admin panel', [
-                'clean' => $cleanOption,
-                'user' => auth()->id(),
-            ]);
-
-            // Вызываем сервис напрямую вместо Artisan::call()
+            // Вызываем сервис напрямую
             $ymlService = app(YandexYmlService::class);
 
             if ($cleanOption) {
-                \Log::info('Cleaning old feeds...');
                 $ymlService->cleanOldFeeds();
             }
 
-            \Log::info('Generating feeds...');
             $results = $ymlService->generateAllCityFeeds();
 
             $successCount = count(array_filter($results));
             $failCount = count($results) - $successCount;
 
-            \Log::info('Generation completed', [
-                'success' => $successCount,
-                'failed' => $failCount,
-            ]);
-
             // Получаем информацию о сгенерированных файлах
             $feeds = $ymlService->getAvailableFeeds();
             $count = count($feeds);
-
-            \Log::info('Available feeds after generation', [
-                'count' => $count,
-                'files' => array_column($feeds, 'filename'),
-            ]);
 
             if ($failCount === 0) {
                 Notification::make()
@@ -303,10 +286,7 @@ class SiteSettings extends Page implements HasForms
             $this->ymlFilesRefreshKey++;
 
         } catch (\Exception $e) {
-            \Log::error('YML generation error', [
-                'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-            ]);
+            \Log::error('YML generation error: ' . $e->getMessage());
 
             Notification::make()
                 ->danger()
