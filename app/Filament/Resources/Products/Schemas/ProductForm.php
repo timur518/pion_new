@@ -123,7 +123,8 @@ class ProductForm
                                     ->visibility('public')
                                     ->reorderable()
                                     ->imageEditor()
-                                    ->optimize('webp')
+                                    ->optimize('jpeg')
+                                    ->maxImageWidth(1024)
                                     ->panelLayout('grid'),
                             ]),
                     ])
