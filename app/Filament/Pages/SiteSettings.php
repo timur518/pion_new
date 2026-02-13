@@ -300,9 +300,7 @@ class SiteSettings extends Page implements HasForms
                         ->icon('heroicon-o-arrow-top-right-on-square')
                         ->url($feed['full_url'], shouldOpenInNewTab: true)
                         ->color('primary'),
-                ])
-                ->collapsible()
-                ->collapsed(false);
+                ]);
         }
 
         return $components;
