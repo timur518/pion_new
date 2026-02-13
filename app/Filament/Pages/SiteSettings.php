@@ -294,14 +294,6 @@ class SiteSettings extends Page implements HasForms
 
             $components[] = Section::make($feed['filename'])
                 ->description("Обновлен: {$date} | Размер: {$size} KB")
-                ->schema([
-                    TextInput::make('url_' . md5($feed['filename']))
-                        ->label('URL файла')
-                        ->default($feed['full_url'])
-                        ->readOnly()
-                        ->copyable()
-                        ->columnSpanFull(),
-                ])
                 ->headerActions([
                     Action::make('open_' . md5($feed['filename']))
                         ->label('Открыть')
