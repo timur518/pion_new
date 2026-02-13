@@ -23,9 +23,11 @@ class SiteSetting extends Model
         'home_description',
         'yandex_metrika_code',
         'custom_head_scripts',
+        'yml_clean_before_generate',
     ];
 
     protected $casts = [
         'smtp_port' => 'integer',
+        'yml_clean_before_generate' => 'boolean',
     ];
 }
