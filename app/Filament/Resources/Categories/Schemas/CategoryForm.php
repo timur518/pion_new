@@ -32,6 +32,9 @@ class CategoryForm
                             ->directory('categories/menu')
                             ->visibility('public')
                             ->imageEditor()
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+                            ->optimize('webp', 85)
+                            ->maxImageWidth(1024)
                             ->helperText('Необязательно. Используется для отображения в меню категорий'),
                         TextInput::make('name')
                             ->label('Название')
