@@ -56,7 +56,27 @@ class YandexYmlService
 
             // Сохраняем файл
             $filename = $this->getFilename($city);
-            Storage::disk('public')->put("exports/{$filename}", $xml);
+            $filepath = "exports/{$filename}";
+
+            \Log::info("Attempting to write file", [
+                'city' => $city->name,
+                'filename' => $filename,
+                'filepath' => $filepath,
+                'disk' => 'public',
+                'full_path' => Storage::disk('public')->path($filepath),
+                'exists_before' => Storage::disk('public')->exists($filepath),
+                'user' => posix_getpwuid(posix_geteuid())['name'] ?? 'unknown',
+            ]);
+
+            $result = Storage::disk('public')->put($filepath, $xml);
+
+            \Log::info("File write result", [
+                'city' => $city->name,
+                'result' => $result,
+                'exists_after' => Storage::disk('public')->exists($filepath),
+                'size' => Storage::disk('public')->exists($filepath) ? Storage::disk('public')->size($filepath) : 0,
+                'modified' => Storage::disk('public')->exists($filepath) ? Storage::disk('public')->lastModified($filepath) : 0,
+            ]);
 
             \Log::info("YML feed generated for city: {$city->name}");
             return true;
