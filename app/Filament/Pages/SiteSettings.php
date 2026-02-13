@@ -7,7 +7,6 @@ use App\Services\YandexYmlService;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -19,6 +18,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Size;
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Illuminate\Support\Facades\Artisan;
 
@@ -184,25 +184,30 @@ class SiteSettings extends Page implements HasForms
                             ->icon('heroicon-o-document-text')
                             ->schema([
                                 Section::make('Генерация YML-файлов для Яндекс.Маркета')
-                                    ->description('Создание XML-фидов для размещения товаров в Яндекс.Маркете и Яндекс.Директе')
+                                    ->description('Генератор создает XML-файлы в формате YML для каждого активного города. Эти файлы используются для размещения товаров в Яндекс.Маркете и настройки товарных кампаний в Яндекс.Директе.')
                                     ->schema([
                                         Toggle::make('yml_clean_before_generate')
                                             ->label('Удалять старые файлы перед генерацией')
                                             ->helperText('Если включено, старые YML-файлы будут удалены перед созданием новых')
                                             ->default(false)
-                                            ->live(),
-
-                                        Placeholder::make('yml_actions')
-                                            ->label('')
-                                            ->content(fn () => view('filament.components.yml-generator-actions'))
-                                            ->columnSpanFull(),
-
-                                        Placeholder::make('yml_files')
-                                            ->label('Сгенерированные файлы')
-                                            ->content(fn () => $this->getYmlFilesContent())
-                                            ->columnSpanFull(),
+                                            ->inline(false),
                                     ])
-                                    ->columns(1),
+                                    ->footer([
+                                        Action::make('generate_yml')
+                                            ->label('Сгенерировать YML-файлы')
+                                            ->icon('heroicon-o-arrow-path')
+                                            ->color('success')
+                                            ->size(Size::Large)
+                                            ->action(fn () => $this->generateYml()),
+                                    ])
+                                    ->footerActionsAlignment(\Filament\Support\Enums\Alignment::Start),
+
+                                Section::make('Сгенерированные файлы')
+                                    ->description('Список доступных YML-файлов для загрузки')
+                                    ->schema(fn () => $this->getYmlFilesComponents())
+                                    ->collapsible()
+                                    ->collapsed(false)
+                                    ->hidden(fn () => empty(app(YandexYmlService::class)->getAvailableFeeds())),
                             ]),
                     ])
                     ->columnSpanFull()
@@ -270,75 +275,44 @@ class SiteSettings extends Page implements HasForms
     }
 
     /**
-     * Получить HTML-контент со списком YML-файлов
+     * Получить компоненты для отображения списка YML-файлов
      */
-    protected function getYmlFilesContent(): string
+    protected function getYmlFilesComponents(): array
     {
         $ymlService = app(YandexYmlService::class);
         $feeds = $ymlService->getAvailableFeeds();
 
         if (empty($feeds)) {
-            return '<div class="text-sm text-gray-500 dark:text-gray-400">
-                        <p>Файлы еще не сгенерированы. Нажмите кнопку "Сгенерировать YML-файлы" выше.</p>
-                    </div>';
+            return [];
         }
 
-        $html = '<div class="space-y-3">';
+        $components = [];
 
         foreach ($feeds as $feed) {
             $size = round($feed['size'] / 1024, 2);
             $date = date('d.m.Y H:i', $feed['updated_at']);
 
-            $html .= '
-                <div class="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-                    <div class="flex items-start justify-between">
-                        <div class="flex-1">
-                            <div class="flex items-center gap-2 mb-2">
-                                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                                </svg>
-                                <span class="font-medium text-gray-900 dark:text-gray-100">' . htmlspecialchars($feed['filename']) . '</span>
-                            </div>
-                            <div class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
-                                <div class="flex items-center gap-2">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                    </svg>
-                                    <span>Обновлен: ' . $date . '</span>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
-                                    </svg>
-                                    <span>Размер: ' . $size . ' KB</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="ml-4">
-                            <a href="' . htmlspecialchars($feed['full_url']) . '"
-                               target="_blank"
-                               class="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-lg transition-colors">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                </svg>
-                                Открыть
-                            </a>
-                        </div>
-                    </div>
-                    <div class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
-                        <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
-                            </svg>
-                            <code class="text-xs bg-gray-100 dark:bg-gray-900 px-2 py-1 rounded">' . htmlspecialchars($feed['full_url']) . '</code>
-                        </div>
-                    </div>
-                </div>
-            ';
+            $components[] = Section::make($feed['filename'])
+                ->description("Обновлен: {$date} | Размер: {$size} KB")
+                ->schema([
+                    TextInput::make('url_' . md5($feed['filename']))
+                        ->label('URL файла')
+                        ->default($feed['full_url'])
+                        ->readOnly()
+                        ->copyable()
+                        ->columnSpanFull(),
+                ])
+                ->headerActions([
+                    Action::make('open_' . md5($feed['filename']))
+                        ->label('Открыть')
+                        ->icon('heroicon-o-arrow-top-right-on-square')
+                        ->url($feed['full_url'], shouldOpenInNewTab: true)
+                        ->color('primary'),
+                ])
+                ->collapsible()
+                ->collapsed(false);
         }
 
-        $html .= '</div>';
-
-        return $html;
+        return $components;
     }
 }
