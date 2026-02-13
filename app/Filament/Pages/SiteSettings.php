@@ -37,6 +37,8 @@ class SiteSettings extends Page implements HasForms
 
     public ?array $data = [];
 
+    public int $ymlFilesRefreshKey = 0;
+
     public function mount(): void
     {
         $settings = SiteSetting::first();
@@ -183,12 +185,11 @@ class SiteSettings extends Page implements HasForms
                         Tab::make('YML генератор')
                             ->icon('heroicon-o-document-text')
                             ->schema([
-                                Section::make('Генерация YML-файлов для Яндекс.Маркета')
-                                    ->description('Генератор создает XML-файлы в формате YML для каждого активного города. Эти файлы используются для размещения товаров в Яндекс.Маркете и настройки товарных кампаний в Яндекс.Директе.')
+                                Section::make('Генерация YML-файлов')
+                                    ->description('Генератор создает XML-файлы в формате YML для каждого активного города.')
                                     ->schema([
                                         Toggle::make('yml_clean_before_generate')
                                             ->label('Удалять старые файлы перед генерацией')
-                                            ->helperText('Если включено, старые YML-файлы будут удалены перед созданием новых')
                                             ->default(false)
                                             ->inline(false),
                                     ])
@@ -204,10 +205,17 @@ class SiteSettings extends Page implements HasForms
 
                                 Section::make('Сгенерированные файлы')
                                     ->description('Список доступных YML-файлов для загрузки')
-                                    ->schema(fn () => $this->getYmlFilesComponents())
+                                    ->schema(function () {
+                                        // Используем $ymlFilesRefreshKey для триггера обновления
+                                        $this->ymlFilesRefreshKey;
+                                        return $this->getYmlFilesComponents();
+                                    })
                                     ->collapsible()
                                     ->collapsed(false)
-                                    ->hidden(fn () => empty(app(YandexYmlService::class)->getAvailableFeeds())),
+                                    ->hidden(function () {
+                                        $this->ymlFilesRefreshKey;
+                                        return empty(app(YandexYmlService::class)->getAvailableFeeds());
+                                    }),
                             ]),
                     ])
                     ->columnSpanFull()
@@ -250,11 +258,19 @@ class SiteSettings extends Page implements HasForms
             ]);
 
             if ($exitCode === 0) {
+                // Получаем информацию о сгенерированных файлах
+                $ymlService = app(YandexYmlService::class);
+                $feeds = $ymlService->getAvailableFeeds();
+                $count = count($feeds);
+
                 Notification::make()
                     ->success()
                     ->title('YML-файлы сгенерированы')
-                    ->body('Файлы для Яндекс.Маркета успешно созданы')
+                    ->body("Успешно создано файлов: {$count}")
                     ->send();
+
+                // Инкрементируем ключ для обновления списка файлов
+                $this->ymlFilesRefreshKey++;
             } else {
                 Notification::make()
                     ->warning()
@@ -262,9 +278,6 @@ class SiteSettings extends Page implements HasForms
                     ->body('Проверьте логи для получения подробной информации')
                     ->send();
             }
-
-            // Обновляем страницу для отображения новых файлов
-            $this->dispatch('$refresh');
         } catch (\Exception $e) {
             Notification::make()
                 ->danger()
