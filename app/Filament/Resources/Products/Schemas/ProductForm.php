@@ -124,7 +124,6 @@ class ProductForm
                                     ->reorderable()
                                     ->imageEditor()
                                     ->optimize('webp')
-                                    ->maxImageHeight(768)
                                     ->panelLayout('grid'),
                             ]),
                     ])
