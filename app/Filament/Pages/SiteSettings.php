@@ -252,33 +252,62 @@ class SiteSettings extends Page implements HasForms
             $data = $this->form->getState();
             $cleanOption = $data['yml_clean_before_generate'] ?? false;
 
-            // Запускаем команду генерации
-            $exitCode = Artisan::call('app:generate-yandex-yml', [
-                '--clean' => $cleanOption,
+            \Log::info('Starting YML generation from admin panel', [
+                'clean' => $cleanOption,
+                'user' => auth()->id(),
             ]);
 
-            if ($exitCode === 0) {
-                // Получаем информацию о сгенерированных файлах
-                $ymlService = app(YandexYmlService::class);
-                $feeds = $ymlService->getAvailableFeeds();
-                $count = count($feeds);
+            // Вызываем сервис напрямую вместо Artisan::call()
+            $ymlService = app(YandexYmlService::class);
 
+            if ($cleanOption) {
+                \Log::info('Cleaning old feeds...');
+                $ymlService->cleanOldFeeds();
+            }
+
+            \Log::info('Generating feeds...');
+            $results = $ymlService->generateAllCityFeeds();
+
+            $successCount = count(array_filter($results));
+            $failCount = count($results) - $successCount;
+
+            \Log::info('Generation completed', [
+                'success' => $successCount,
+                'failed' => $failCount,
+            ]);
+
+            // Получаем информацию о сгенерированных файлах
+            $feeds = $ymlService->getAvailableFeeds();
+            $count = count($feeds);
+
+            \Log::info('Available feeds after generation', [
+                'count' => $count,
+                'files' => array_column($feeds, 'filename'),
+            ]);
+
+            if ($failCount === 0) {
                 Notification::make()
                     ->success()
                     ->title('YML-файлы сгенерированы')
                     ->body("Успешно создано файлов: {$count}")
                     ->send();
-
-                // Инкрементируем ключ для обновления списка файлов
-                $this->ymlFilesRefreshKey++;
             } else {
                 Notification::make()
                     ->warning()
                     ->title('Генерация завершена с ошибками')
-                    ->body('Проверьте логи для получения подробной информации')
+                    ->body("Успешно: {$successCount}, Ошибок: {$failCount}")
                     ->send();
             }
+
+            // Инкрементируем ключ для обновления списка файлов
+            $this->ymlFilesRefreshKey++;
+
         } catch (\Exception $e) {
+            \Log::error('YML generation error', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
             Notification::make()
                 ->danger()
                 ->title('Ошибка генерации')
