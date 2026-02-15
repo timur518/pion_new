@@ -16,7 +16,7 @@ const CategoriesSidebar: React.FC<CategoriesSidebarProps> = ({ onCategoryClick, 
     return (
         <div className="categories-sidebar">
             <nav
-                className="block-container categories-nav"
+                className="categories-nav"
                 role="navigation"
                 aria-label="Категории товаров"
             >

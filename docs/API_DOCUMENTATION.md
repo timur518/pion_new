@@ -236,15 +236,17 @@ curl http://127.0.0.1:8000/api/v1/tags?include_inactive=1
       "color": "#ff0000",
       "image": "http://127.0.0.1:8000/storage/tags/image.png",
       "sort_order": 0,
-      "is_active": true
+      "is_active": true,
+      "is_occasion": false
     },
     {
       "id": 2,
-      "name": "Хит продаж",
+      "name": "День рождения",
       "color": "#00ff00",
       "image": null,
       "sort_order": 1,
-      "is_active": true
+      "is_active": true,
+      "is_occasion": true
     }
   ]
 }
@@ -259,6 +261,7 @@ curl http://127.0.0.1:8000/api/v1/tags?include_inactive=1
   - `image` (string|null) - полный URL обложки тега или null
   - `sort_order` (integer) - порядок сортировки
   - `is_active` (boolean) - активен ли тег
+  - `is_occasion` (boolean) - является ли тег поводом (например, "День рождения", "8 марта")
 
 **Коды ответа:**
 - `200 OK` - успешный запрос

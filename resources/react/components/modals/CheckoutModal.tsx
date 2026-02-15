@@ -673,16 +673,6 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                     </div>
                                 </CollapsibleBlock>
 
-                                {/* Блок 3: Комментарий */}
-                                <CollapsibleBlock title="Комментарий к заказу">
-                                    <textarea
-                                        value={comment}
-                                        onChange={(e) => setComment(e.target.value)}
-                                        className="checkout-form-textarea checkout-comment-full"
-                                        placeholder="Добавить открытку или комментарий к доставке..."
-                                        rows={3}
-                                    />
-                                </CollapsibleBlock>
                                 </>
                             ) : (
                                 <>
@@ -807,8 +797,15 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                     </div>
                                 </CollapsibleBlock>
 
-                                {/* Блок 4: Комментарий к заказу */}
-                                <CollapsibleBlock title="Комментарий к заказу" defaultOpen={false}>
+
+                                </>
+                            )}
+                        </div>
+
+                        {/* Правая колонка */}
+                        <div className="checkout-modal-column-right">
+                            {/* Блок 1: Комментарий к заказу */}
+                            <CollapsibleBlock title="Комментарий к заказу" defaultOpen={true}>
                                     <textarea
                                         value={comment}
                                         onChange={(e) => setComment(e.target.value)}
@@ -816,36 +813,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                         placeholder="Добавить комментарий к заказу..."
                                         rows={3}
                                     />
-                                </CollapsibleBlock>
-                                </>
-                            )}
-                        </div>
-
-                        {/* Правая колонка */}
-                        <div className="checkout-modal-column-right">
-                                {/* Блок 1: Мини-корзина */}
-                                <CollapsibleBlock title="Состав заказа">
-                                    <div className="checkout-cart-items">
-                                        {items.map((item) => (
-                                            <div key={item.id} className="checkout-cart-item">
-                                                <img
-                                                    src={item.image || '/placeholder-flower.jpg'}
-                                                    alt={item.name}
-                                                    className="checkout-cart-item-image"
-                                                />
-                                                <div className="checkout-cart-item-info">
-                                                    <div className="checkout-cart-item-name">{item.name}</div>
-                                                    <div className="checkout-cart-item-quantity">
-                                                        {item.quantity} шт.
-                                                    </div>
-                                                </div>
-                                                <div className="checkout-cart-item-price">
-                                                    {(parseFloat(item.price) * item.quantity).toLocaleString('ru-RU')} ₽
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </CollapsibleBlock>
+                            </CollapsibleBlock>
 
                                 {/* Блок 2: Промокод */}
                                 <div className="white-block">
@@ -936,7 +904,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                     </div>
 
                                     <button type="submit" className="btn-primary">
-                                        Оформить и оплатить
+                                        Оформить заказ
                                     </button>
                                 </div>
                         </div>

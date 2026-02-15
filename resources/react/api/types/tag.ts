@@ -11,6 +11,7 @@ export interface Tag extends BaseModel {
     image: string | null;
     sort_order: number;
     is_active: boolean;
+    is_occasion: boolean;
 }
 
 export interface TagParams {

@@ -15,11 +15,6 @@
         <link rel="icon" type="image/x-icon" href="{{ url(Storage::disk('public')->url($settings->favicon_path)) }}">
     @endif
 
-    {{-- Google Fonts - Montserrat --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-
     {{-- Яндекс Метрика из настроек --}}
     @if($settings && $settings->yandex_metrika_code)
         {!! $settings->yandex_metrika_code !!}
@@ -80,12 +75,12 @@
     </style>
 </head>
 <body>
-    <div class="message-container">
-        <div class="flower-icon">🌸</div>
-        <h1>Скоро здесь появится что-то прекрасное!</h1>
-        <p>Мы работаем над чем-то особенным для вас</p>
-    </div>
-    {{-- <div id="root"></div> --}}
+<div class="message-container">
+    <div class="flower-icon">🌸</div>
+    <h1>Скоро здесь появится что-то прекрасное!</h1>
+    <p>Мы работаем над чем-то особенным для вас</p>
+</div>
+{{-- <div id="root"></div> --}}
 </body>
 </html>
 

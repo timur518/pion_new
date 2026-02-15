@@ -13,7 +13,7 @@ const CartSidebar: React.FC = () => {
 
     return (
         <aside className="cart-sidebar" role="complementary">
-            <div className="block-container cart-sidebar-container">
+            <div className="cart-sidebar-container">
                 <CartContent onCheckout={openCheckoutModal} />
             </div>
         </aside>

@@ -142,9 +142,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #FC6C5F;
+    background-color: #CF0025;
     border: none;
-    border-radius: 100px;
+    border-radius: 16px;
     font-family: 'Montserrat', sans-serif;
     font-size: 14px;
     font-weight: 600;
@@ -172,7 +172,7 @@
 /* Белый блок с закруглением */
 .white-block {
     background-color: #FFFFFF;
-    border-radius: 24px;
+    border-radius: 16px;
     padding: 16px;
 }
 
@@ -489,7 +489,7 @@
     font-family: 'Montserrat', sans-serif;
     font-size: 12px;
     font-weight: 600;
-    color: #FC6C5F;
+    color: #CF0025;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -498,7 +498,7 @@
 .product-modal-dimension-icon {
     width: 12px;
     height: 12px;
-    color: #FC6C5F;
+    color: #CF0025;
     flex-shrink: 0;
 }
 
@@ -725,7 +725,7 @@
     font-family: 'Montserrat', sans-serif;
     font-size: 12px;
     font-weight: 600;
-    color: #FC6C5F;
+    color: #CF0025;
     transition: opacity 0.2s ease;
     padding: 0;
 }
@@ -738,7 +738,7 @@
     font-family: 'Montserrat', sans-serif;
     font-size: 12px;
     font-weight: 600;
-    color: #FC6C5F;
+    color: #CF0025;
     min-width: 20px;
     text-align: center;
 }
@@ -771,7 +771,7 @@
     width: 100%;
     padding: 16px;
     border-radius: 32px;
-    background-color: #FC6C5F;
+    background-color: #CF0025;
     border: none;
     font-family: 'Montserrat', sans-serif;
     font-size: 14px;
@@ -1183,7 +1183,7 @@
 }
 
 .profile-modal-legal-link:hover {
-    color: #FC6C5F;
+    color: #CF0025;
 }
 
 /* Выход */
@@ -1201,7 +1201,7 @@
 }
 
 .profile-modal-logout:hover {
-    color: #FC6C5F;
+    color: #CF0025;
 }
 
 /* Кнопка назад - использует .btn-circle-35.bg-gray */
@@ -1220,7 +1220,7 @@
     width: 40px;
     height: 40px;
     border: 3px solid #F9F9F9;
-    border-top-color: #FC6C5F;
+    border-top-color: #CF0025;
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
 }
@@ -1331,7 +1331,7 @@
     font-family: 'Montserrat', sans-serif;
     font-size: 18px;
     font-weight: 700;
-    color: #FC6C5F;
+    color: #CF0025;
 }
 
 
@@ -1454,7 +1454,7 @@
 }
 
 .profile-section-required {
-    color: #FC6C5F;
+    color: #CF0025;
 }
 
 /* Алиасы для обратной совместимости */
@@ -1534,8 +1534,8 @@
 }
 
 .profile-section-checkbox:checked {
-    background-color: #FC6C5F;
-    border-color: #FC6C5F;
+    background-color: #CF0025;
+    border-color: #CF0025;
 }
 
 .profile-section-checkbox:checked::after {
@@ -1818,8 +1818,8 @@
 }
 
 .order-detail-checkbox:checked {
-    background-color: #FC6C5F;
-    border-color: #FC6C5F;
+    background-color: #CF0025;
+    border-color: #CF0025;
 }
 
 .order-detail-checkbox:checked::after {
@@ -1882,7 +1882,7 @@
     font-family: 'Montserrat', sans-serif;
     font-size: 12px;
     font-weight: 600;
-    color: #FC6C5F;
+    color: #CF0025;
     margin-top: auto;
 }
 
@@ -2124,7 +2124,7 @@
 }
 
 .auth-form-switch-link:hover {
-    color: #FC6C5F;
+    color: #CF0025;
 }
 
 /* Кнопка отправки формы - использует .btn-primary */
@@ -2185,9 +2185,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #FC6C5F;
+    background-color: #CF0025;
     border: none;
-    border-radius: 100px;
+    border-radius: 16px;
     font-family: 'Montserrat', sans-serif;
     font-size: 14px;
     font-weight: 600;
@@ -2241,7 +2241,7 @@
 .checkout-modal-container {
     width: 755px;
     height: 650px;
-    background-color: #F9F9F9;
+    background-color: #F3F3F3;
     border-radius: 24px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     display: flex;
@@ -2260,7 +2260,6 @@
     justify-content: space-between;
     align-items: center;
     padding: 20px 20px 10px 20px;
-    background-color: #F9F9F9;
 }
 
 .checkout-modal-title {
@@ -2303,15 +2302,15 @@
 }
 
 .checkout-delivery-toggle-btn:first-child {
-    border-radius: 32px 0 0 32px;
+    border-radius: 16px 0 0 16px;
 }
 
 .checkout-delivery-toggle-btn:last-child {
-    border-radius: 0 32px 32px 0;
+    border-radius: 0 16px 16px 0;
 }
 
 .checkout-delivery-toggle-btn.active {
-    background-color: #FDAFC0;
+    background-color: #CF0025;
     color: #FFFFFF;
 }
 
@@ -2435,7 +2434,7 @@
     font-size: 14px;
     padding: 10px 12px;
     border: 2px solid transparent;
-    border-radius: 12px;
+    border-radius: 8px;
     background-color: #F9F9F9;
     color: #222222;
     transition: background-color 0.2s, border-color 0.2s;
@@ -2464,7 +2463,7 @@
     font-size: 14px;
     padding: 10px 12px;
     border: none;
-    border-radius: 12px;
+    border-radius: 8px;
     background-color: #F9F9F9;
     color: #222222;
     resize: vertical;
@@ -2526,7 +2525,7 @@
     justify-content: space-between;
     padding: 10px 12px;
     background-color: #F9F9F9;
-    border-radius: 12px;
+    border-radius: 8px;
 }
 
 .checkout-toggle-label {
@@ -2549,7 +2548,7 @@
 }
 
 .checkout-toggle.active {
-    background-color: #FC6C5F;
+    background-color: #CF0025;
 }
 
 .checkout-toggle-circle {
@@ -2682,8 +2681,8 @@
 }
 
 .checkout-checkbox:checked {
-    background-color: #FC6C5F;
-    border-color: #FC6C5F;
+    background-color: #CF0025;
+    border-color: #CF0025;
 }
 
 .checkout-checkbox:checked::after {
@@ -2773,7 +2772,7 @@
     display: flex;
     align-items: center;
     background-color: #F9F9F9;
-    border-radius: 32px;
+    border-radius: 8px;
     overflow: hidden;
 }
 
@@ -2784,7 +2783,7 @@
     padding: 12px 110px 12px 16px;
     border: none;
     background-color: transparent;
-    color: #222222;
+    color: #737373;
 }
 
 .checkout-promo-input:focus {
@@ -2792,7 +2791,7 @@
 }
 
 .checkout-promo-input::placeholder {
-    color: #CCCCCC;
+    color: #737373;
 }
 
 .checkout-promo-input:disabled {
@@ -2808,7 +2807,7 @@
     padding: 8px 16px;
     background-color: #FDAFC0;
     border: none;
-    border-radius: 32px;
+    border-radius: 8px;
     font-family: 'Montserrat', sans-serif;
     font-size: 14px;
     font-weight: 600;

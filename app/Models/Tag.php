@@ -12,9 +12,11 @@ class Tag extends Model
         'image',
         'sort_order',
         'is_active',
+        'is_occasion',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'is_occasion' => 'boolean',
     ];
 }

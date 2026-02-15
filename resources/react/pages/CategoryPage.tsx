@@ -70,6 +70,11 @@ const CategoryPage: React.FC = () => {
         return Array.from(tagsMap.values());
     }, [allProducts]);
 
+    // Фильтруем теги для карусели "Ищу подарок" - только теги с отметкой "Это повод"
+    const occasionTags = useMemo(() => {
+        return allTags.filter(tag => tag.is_occasion);
+    }, [allTags]);
+
     // Фильтруем товары по выбранным тегам
     const filteredProducts = useMemo(() => {
         if (selectedTags.length === 0) {
@@ -155,7 +160,7 @@ const CategoryPage: React.FC = () => {
         updateMaxScroll();
         window.addEventListener('resize', updateMaxScroll);
         return () => window.removeEventListener('resize', updateMaxScroll);
-    }, [allTags]);
+    }, [occasionTags]);
 
     const handleCarouselScroll = (direction: 'left' | 'right') => {
         if (!carouselRef.current) return;
@@ -349,7 +354,7 @@ const CategoryPage: React.FC = () => {
                             </div>
 
                             {/* Блок "Ищу подарок" */}
-                            {allTags.length > 0 && (
+                            {occasionTags.length > 0 && (
                                 <div className="block-container gift-finder">
                                     <h2 className="gift-finder-title">Ищу подарок</h2>
 
@@ -371,7 +376,7 @@ const CategoryPage: React.FC = () => {
                                                 className="tags-carousel-track"
                                                 style={{ transform: `translateX(-${carouselOffset}px)` }}
                                             >
-                                                {allTags.map(tag => (
+                                                {occasionTags.map(tag => (
                                                     <Link key={tag.id} to={`/tag/${tag.id}`} className="tag-circle-item">
                                                         <div
                                                             className="tag-circle"

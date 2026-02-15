@@ -47,6 +47,9 @@ class TagForm
                             ->label('Порядок сортировки')
                             ->numeric()
                             ->default(0),
+                        Toggle::make('is_occasion')
+                            ->label('Это повод?')
+                            ->default(false),
                         Toggle::make('is_active')
                             ->label('Активен')
                             ->default(true),

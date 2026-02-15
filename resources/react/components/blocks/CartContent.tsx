@@ -173,7 +173,7 @@ const CartContent: React.FC<CartContentProps> = ({ onCheckout, showHeader = true
                                                     aria-label="Уменьшить количество"
                                                     className="cart-item-counter-button"
                                                 >
-                                                    <Minus className="w-3 h-3 text-[#fc6c5f]" />
+                                                    <Minus className="w-3 h-3 text-[#CF0025]" />
                                                 </button>
 
                                                 <div className="cart-item-counter-value">
@@ -185,7 +185,7 @@ const CartContent: React.FC<CartContentProps> = ({ onCheckout, showHeader = true
                                                     aria-label="Увеличить количество"
                                                     className="cart-item-counter-button"
                                                 >
-                                                    <Plus className="w-3 h-3 text-[#fc6c5f]" />
+                                                    <Plus className="w-3 h-3 text-[#CF0025]" />
                                                 </button>
                                             </div>
 

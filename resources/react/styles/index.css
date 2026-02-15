@@ -17,6 +17,18 @@
 @import 'tailwindcss';
 
 /* ============================================
+   FONTS - Подключение шрифтов
+   ============================================ */
+
+@font-face {
+    font-family: 'Century Gothic';
+    src: url('/fonts/century-gothic.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ============================================
    GLOBAL STYLES - Глобальные стили
    ============================================ */
 
@@ -24,7 +36,7 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Montserrat', sans-serif !important;
+    font-family: 'Century Gothic', 'CenturyGothic', 'AppleGothic', sans-serif !important;
 }
 
 /* Semibold шрифт для всех текстовых полей ввода */
@@ -41,7 +53,7 @@ textarea {
 }
 
 body {
-    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    font-family: 'Century Gothic', 'CenturyGothic', 'AppleGothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
         'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif !important;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -70,8 +82,8 @@ body {
 
 /* Универсальный контейнер для блоков */
 .block-container {
-    background-color: #F9F9F9;
-    border-radius: 24px;
+    border-radius: 16px;
+    border:1px #EDEDED solid;
     padding: 20px;
     margin-bottom: 20px;
 }
@@ -120,7 +132,7 @@ body {
 
     /* Блоки на мобильных */
     .block-container {
-        border-radius: 24px;
+        border-radius: 16px;
         padding: 20px 10px; /* Верхний и нижний 20px, левый и правый 10px */
         margin: 10px; /* Внешний отступ 10px */
     }
@@ -135,7 +147,6 @@ body {
     position: sticky;
     top: 0;
     z-index: 50;
-    border-bottom: 1px solid #F9F9F9;
     margin-bottom: 20px;
 }
 
@@ -143,6 +154,9 @@ body {
     max-width: 1440px;
     margin: 0 auto;
     padding: 15px;
+
+    border-radius: 0 0 16px 16px;
+    border: 1px solid #EDEDED;
 }
 
 .header-content {
@@ -154,8 +168,8 @@ body {
 /* Логотип */
 .header-logo {
     flex-shrink: 0;
-    width: 180px;
-    height: 45px;
+    width: 145px;
+    height: 42px;
     transition: opacity 0.2s ease;
 }
 
@@ -173,10 +187,11 @@ body {
 .city-selector-button {
     display: flex;
     align-items: center;
+    vertical-align: middle;
     gap: 8px;
-    background-color: #F9F9F9;
+    background-color: #F3F3F3;
     border: none;
-    border-radius: 32px;
+    border-radius: 16px;
     padding: 0;
     width: 200px;
     cursor: pointer;
@@ -188,15 +203,13 @@ body {
 }
 
 .city-selector-button.open {
-    border-radius: 32px 32px 0 0;
+    border-radius: 16px 16px 0 0;
 }
 
 .city-selector-icon {
     width: 35px;
     height: 35px;
     margin: 10px;
-    background-color: #ffffff;
-    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -204,9 +217,9 @@ body {
 }
 
 .city-selector-icon svg {
-    width: 18px;
-    height: 18px;
-    stroke: #FDAFC0;
+    width: 20px;
+    height: 25px;
+    stroke: #CF0025;
 }
 
 .city-selector-text {
@@ -226,9 +239,9 @@ body {
     left: 0;
     margin-top: 0;
     width: 200px;
-    background-color: #F9F9F9;
+    background-color: #F3F3F3;
     border-top: 1px solid transparent;
-    border-radius: 0 0 32px 32px;
+    border-radius: 0 0 16px 16px;
     overflow: hidden;
     z-index: 50;
     max-height: 0;
@@ -277,11 +290,11 @@ body {
 .city-dropdown-icon svg {
     width: 20px;
     height: 20px;
-    stroke: #FDAFC0;
+    stroke: #CF0025;
 }
 
 .city-dropdown-text {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     font-weight: 600;
     color: #737373;
@@ -291,7 +304,7 @@ body {
 }
 
 .city-dropdown-item.active .city-dropdown-text {
-    color: #FDAFC0;
+    color: #CF0025;
 }
 
 /* Поисковая строка */
@@ -306,12 +319,13 @@ body {
 
 .search-input {
     width: 100%;
-    padding: 20px 20px 20px 30px;
-    background-color: #F9F9F9;
+    z-index: 1!important;
+    padding: 19px 20px 19px 30px;
+    background-color: #F3F3F3;
     border: none;
-    border-radius: 32px;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 14px;
+    border-radius: 16px;
+    font-family: 'Century Gothic', sans-serif;
+    font-size: 12px;
     font-weight: 600;
     color: #737373;
     outline: none;
@@ -320,7 +334,7 @@ body {
 
 .search-input::placeholder {
     color: #737373;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     font-weight: 600;
 }
@@ -346,8 +360,8 @@ body {
 }
 
 .search-button svg {
-    width: 20px;
-    height: 20px;
+    width: 0px;
+    height: 0px;
 }
 
 .search-button:hover {
@@ -364,7 +378,7 @@ body {
     border-radius: 0 0 32px 32px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     overflow: hidden;
-    z-index: -1;
+    z-index: 1;
     margin-top: -32px; /* Чтобы подсказки выходили из поисковой строки */
     padding-top: 32px; /* Компенсируем отрицательный margin */
 }
@@ -432,7 +446,7 @@ body {
 
 .search-suggestion-name {
     flex: 1;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     font-weight: 600;
     color: #737373;
@@ -440,11 +454,11 @@ body {
 }
 
 .search-suggestion-item:hover .search-suggestion-name {
-    color: #FC6C5F;
+    color: #CF0025;
 }
 
 .search-suggestion-price {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     font-weight: 600;
     color: #737373;
@@ -455,7 +469,7 @@ body {
 .search-suggestion-empty {
     padding: 20px;
     text-align: center;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     font-weight: 500;
     color: #999999;
@@ -465,10 +479,10 @@ body {
 .search-suggestion-loading {
     padding: 20px;
     text-align: center;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     font-weight: 500;
-    color: #FC6C5F;
+    color: #CF0025;
     animation: pulse 1.5s ease-in-out infinite;
 }
 
@@ -494,9 +508,9 @@ body {
     align-items: center;
     gap: 8px;
     padding: 10px;
-    background-color: #F9F9F9;
+    background-color: #F3F3F3;
     border: none;
-    border-radius: 32px;
+    border-radius: 16px;
     cursor: pointer;
     transition: opacity 0.2s ease;
 }
@@ -510,9 +524,7 @@ body {
     align-items: center;
     justify-content: center;
     padding: 10px;
-    background-color: #F9F9F9;
     border: none;
-    border-radius: 50%;
     cursor: pointer;
     transition: opacity 0.2s ease;
 }
@@ -524,8 +536,6 @@ body {
 .header-button-icon {
     width: 35px;
     height: 35px;
-    background-color: #ffffff;
-    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -535,13 +545,13 @@ body {
 .header-button-icon svg {
     width: 20px;
     height: 20px;
-    color: #FDAFC0;
+    color: #CF0025;
 }
 
 .header-button-text {
     font-weight: 600;
     font-size: 14px;
-    color: #374151;
+    color: #737373;
     padding-right: 8px;
 }
 
@@ -591,7 +601,7 @@ body {
 }
 
 .mobile-city-text {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-weight: 600;
     font-size: 14px;
     color: #FFFFFF;
@@ -647,7 +657,7 @@ body {
 }
 
 .mobile-city-dropdown-text {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     font-weight: 600;
     color: #737373;
@@ -763,14 +773,14 @@ body {
 .mobile-search-close svg {
     width: 18px;
     height: 18px;
-    color: #fc6c5f;
+    color: #CF0025;
 }
 
 .mobile-search-input {
     flex: 1;
     border: none;
     background: transparent;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     font-weight: 500;
     color: #333;
@@ -804,7 +814,7 @@ body {
 }
 
 .mobile-search-container.expanded .mobile-search-button .mobile-search-icon {
-    color: #fc6c5f;
+    color: #CF0025;
 }
 
 /* Скрываем кнопку города когда поиск открыт */
@@ -901,19 +911,19 @@ body {
 /* Картинка категории */
 .category-image {
     flex-shrink: 0;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    border-radius: 8px;
     object-fit: cover;
 }
 
 /* Плейсхолдер для категории без картинки */
 .category-placeholder {
     flex-shrink: 0;
-    width: 32px;
-    height: 32px;
-    background-color: #d9d9d9;
-    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    background-color: #FEFEFE;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -922,7 +932,7 @@ body {
 
 /* Название категории */
 .category-name {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-weight: 600;
     font-size: 16px;
     color: #737373;
@@ -937,20 +947,20 @@ body {
 .category-skeleton {
     position: relative;
     width: auto;
-    height: 32px;
+    height: 35px;
     animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 .category-skeleton-image {
     background-color: #D1D5DB;
-    border-radius: 50%;
-    width: 32px;
-    height: 32px;
+    border-radius: 8px;
+    width: 35px;
+    height: 35px;
 }
 
 .category-skeleton-text {
     background-color: #D1D5DB;
-    border-radius: 4px;
+    border-radius: 8px;
     height: 16px;
     width: 128px;
 }
@@ -989,7 +999,7 @@ body {
 .banner-skeleton-item {
     aspect-ratio: 3/4;
     background-color: #E5E7EB;
-    border-radius: 24px;
+    border-radius: 16px;
     animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
@@ -1034,7 +1044,7 @@ body {
 .banner-image-wrapper {
     position: relative;
     aspect-ratio: 3/4;
-    border-radius: 24px;
+    border-radius: 16px;
     overflow: hidden;
     background-color: transparent;
     cursor: pointer;
@@ -1062,7 +1072,7 @@ body {
     left: 0;
     right: 0;
     padding: 0 15px;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 16px;
     font-weight: 600;
     line-height: 1.2;
@@ -1221,7 +1231,7 @@ body {
    PRODUCTS GRID - Сетка товаров
    ============================================ */
 .products-grid-title {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 28px;
     font-weight: 600;
     color: #222222;
@@ -1238,7 +1248,7 @@ body {
 
 /* Заголовок без нижнего отступа (для использования в header) */
 .products-grid-title-inline {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 28px;
     font-weight: 600;
     color: #222222;
@@ -1261,7 +1271,7 @@ body {
     font-size: 12px;
     font-weight: 600;
     background-color: #FFFFFF;
-    color: #FC6C5F;
+    color: #CF0025;
     cursor: pointer;
     transition: all 0.2s ease;
     text-decoration: none;
@@ -1271,7 +1281,7 @@ body {
 }
 
 .view-all-button:hover {
-    background-color: #FC6C5F;
+    background-color: #CF0025;
     color: #FFFFFF;
 }
 
@@ -1323,7 +1333,7 @@ body {
 /* Скелетон загрузки */
 .product-skeleton {
     background-color: #ffffff;
-    border-radius: 24px;
+    border-radius: 16px;
     overflow: hidden;
     box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
     animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
@@ -1382,7 +1392,7 @@ body {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 24px;
+    border-radius: 16px;
 }
 
 .product-image-placeholder {
@@ -1411,7 +1421,7 @@ body {
     color: #FFFFFF;
     padding: 4px 5px 4px 5px;
     border-radius: 32px;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 9px;
     font-weight: 600;
 }
@@ -1420,7 +1430,7 @@ body {
 .product-tag {
     padding: 4px 5px 4px 5px;
     border-radius: 32px;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 9px;
     font-weight: 600;
     color: #FFFFFF;
@@ -1436,7 +1446,7 @@ body {
 
 /* Название товара */
 .product-name {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
     font-weight: 600;
     color: #222222;
@@ -1453,7 +1463,7 @@ body {
     width: auto;
     background-color: #FFFFFF;
     color: #F2DBE3;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 10px;
     font-weight: 600;
     padding: 8px 12px;
@@ -1469,7 +1479,7 @@ body {
 
 .product-add-button:hover,
 .product-add-button.active {
-    background-color: #FC6C5F;
+    background-color: #CF0025;
 }
 
 /* Цены внутри кнопки */
@@ -1488,7 +1498,7 @@ body {
 .product-add-button .product-price-sale {
     font-size: 12px;
     font-weight: 600;
-    color: #FC6C5F;
+    color: #CF0025;
 }
 
 .product-add-button:hover .product-price-sale,
@@ -1499,7 +1509,7 @@ body {
 .product-add-button .product-price-regular {
     font-size: 12px;
     font-weight: 600;
-    color: #FC6C5F;
+    color: #CF0025;
 }
 
 .product-add-button:hover .product-price-regular,
@@ -1520,7 +1530,7 @@ body {
 .product-add-icon svg {
     width: 12px;
     height: 12px;
-    color: #FC6C5F;
+    color: #CF0025;
 }
 
 .product-add-button:hover .product-add-icon svg,
@@ -1580,7 +1590,7 @@ body {
     height: 646px;
     display: flex;
     flex-direction: column;
-    padding: 20px;
+    padding-left:10px;
 }
 
 /* Заголовок корзины */
@@ -1631,8 +1641,8 @@ body {
     justify-content: center;
     gap: 15px;
     padding: 10px;
-    background-color: #fc6c5f;
-    border-radius: 100px;
+    background-color: #CF0025;
+    border-radius: 16px;
     cursor: pointer;
     transition: opacity 0.2s;
     margin-top: auto;
@@ -1647,7 +1657,7 @@ body {
 }
 
 .cart-empty-button-text {
-    color: #f2dbe3;
+    color: #FFFFFF;
     font-size: 14px;
     font-weight: 600;
     text-align: center;
@@ -1693,7 +1703,7 @@ body {
     gap: 16px;
     padding: 16px;
     background-color: #ffffff;
-    border-radius: 24px;
+    border-radius: 8px;
     transition: opacity 0.3s ease-out;
 }
 
@@ -1744,8 +1754,8 @@ body {
     align-items: center;
     gap: 8px;
     padding: 8px 10px;
-    background-color: #f9f9f9;
-    border-radius: 100px;
+    background-color: #F3F3F3;
+    border-radius: 8px;
 }
 
 .cart-item-counter-button {
@@ -1763,7 +1773,7 @@ body {
 }
 
 .cart-item-counter-value {
-    color: #fc6c5f;
+    color: #CF0025;
     font-size: 12px;
     font-weight: 600;
     letter-spacing: -0.24px;
@@ -1808,7 +1818,7 @@ body {
     align-items: center;
     justify-content: center;
     gap: 4px;
-    background-color: #fc6c5f;
+    background-color: #CF0025;
     border-radius: 100px;
     transition: opacity 0.2s;
     cursor: pointer;
@@ -1824,7 +1834,7 @@ body {
 
 .cart-checkout-button.disabled,
 .cart-checkout-button:disabled {
-    background-color: #9ca3af;
+    background-color: #FFAFBC;
     cursor: not-allowed;
     opacity: 0.7;
 }
@@ -1835,7 +1845,7 @@ body {
 }
 
 .cart-checkout-button-text {
-    color: #F2DBE3;
+    color: #FFFFFF;
     font-size: 14px;
     font-weight: 600;
     text-align: center;
@@ -1951,7 +1961,7 @@ body {
 
 /* Заголовок */
 .bouquet-builder-title {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 28px;
     font-weight: 600;
     color: #222222;
@@ -1961,7 +1971,7 @@ body {
 
 /* Подзаголовок */
 .bouquet-builder-subtitle {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     font-weight: 600;
     color: #222222;
@@ -2014,7 +2024,7 @@ body {
 .footer {
     margin-top: 20px;
     margin-bottom:30px;
-    border-radius: 24px;
+    border-radius: 16px;
     background-image: url('/images/footer-bg.jpg');
     background-size: cover;
     background-position: center;
@@ -2042,7 +2052,7 @@ body {
 
 /* Заголовки колонок */
 .footer-heading {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
     font-weight: 600;
     color: #FFFFFF;
@@ -2051,7 +2061,7 @@ body {
 
 /* Обычный текст */
 .footer-text {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 10px;
     font-weight: 600;
     color: #FFFFFF;
@@ -2128,7 +2138,7 @@ body {
 }
 
 .footer-link {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 10px;
     font-weight: 600;
     color: #FFFFFF;
@@ -2157,7 +2167,7 @@ body {
 }
 
 .footer-phone {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 20px;
     font-weight: 600;
     color: #FFFFFF;
@@ -2262,7 +2272,7 @@ body {
 }
 
 .address-autocomplete-suggestion-value {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     font-weight: 600;
     color: #222222;
@@ -2273,7 +2283,7 @@ body {
     top: 50%;
     right: 16px;
     transform: translateY(-50%);
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
     color: #737373;
 }
@@ -2319,7 +2329,7 @@ body {
 .skeleton-image {
     width: 100%;
     height: 100%;
-    border-radius: 24px;
+    border-radius: 16px;
 }
 
 .skeleton-title {
@@ -2365,7 +2375,7 @@ body {
     position: relative;
     width: 100%;
     height: 250px;
-    border-radius: 24px;
+    border-radius: 16px;
     overflow: hidden;
     background-size: cover;
     background-position: center;
@@ -2427,7 +2437,7 @@ body {
 }
 
 .breadcrumb-link:hover {
-    color: #FC6C5F;
+    color: #CF0025;
 }
 
 .breadcrumb-separator {
@@ -2481,7 +2491,7 @@ body {
 }
 
 .tag-filter.active {
-    background-color: #FC6C5F;
+    background-color: #CF0025;
     color: #F2DBE3;
 }
 
@@ -2532,14 +2542,14 @@ body {
 .sort-button-text {
     font-size: 12px;
     font-weight: 600;
-    color: #FC6C5F;
+    color: #CF0025;
 }
 
 .sort-button-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #FC6C5F;
+    color: #CF0025;
 }
 
 .sort-button-close {
@@ -2548,7 +2558,7 @@ body {
     justify-content: center;
     width: 12px;
     height: 12px;
-    color: #FC6C5F;
+    color: #CF0025;
 }
 
 /* Выпадающее меню сортировки */
@@ -2716,7 +2726,7 @@ body {
 }
 
 .mobile-bottom-menu-content {
-    background-color: #FC6C5F;
+    background-color: #CF0025;
     border-radius: 100px;
     padding: 10px 10px 10px 20px; /* Слева 20px, остальные 10px */
     display: grid;
@@ -2746,7 +2756,7 @@ body {
 }
 
 .mobile-bottom-menu-label {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
     font-weight: 600;
     color: #F2DBE3;
@@ -2775,10 +2785,10 @@ body {
 }
 
 .mobile-bottom-menu-cart-label {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
     font-weight: 600;
-    color: #FC6C5F;
+    color: #CF0025;
     white-space: nowrap;
 }
 /* Показываем меню на планшетах */
