@@ -26,10 +26,10 @@
     @endif
 
     {{-- ВАЖНО: преамбула для React Fast Refresh --}}
-    {{-- @viteReactRefresh --}}
+    @viteReactRefresh
 
     {{-- Подключаем наш entry --}}
-    {{-- @vite('resources/react/main.tsx') --}}
+    @vite('resources/react/main.tsx')
 
     <style>
         body {
@@ -75,12 +75,12 @@
     </style>
 </head>
 <body>
-<div class="message-container">
+{{-- <div class="message-container">
     <div class="flower-icon">🌸</div>
     <h1>Скоро здесь появится что-то прекрасное!</h1>
     <p>Мы работаем над чем-то особенным для вас</p>
-</div>
-{{-- <div id="root"></div> --}}
+</div>--}}
+<div id="root"></div>
 </body>
 </html>
 

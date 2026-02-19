@@ -19,6 +19,7 @@
   - [Типы оплаты](#типы-оплаты)
   - [Типы доставки](#типы-доставки)
   - [Типы промокодов](#типы-промокодов)
+  - [UTM-метки и источник](#utm-метки-и-источник)
 - [Интеграция с YooKassa](#интеграция-с-yookassa)
 - [Примеры использования](#примеры-использования)
 
@@ -310,6 +311,12 @@ Authorization: Bearer {token}
   "delivery_longitude": 36.5872,
   "delivery_date": "2025-12-25",
   "delivery_time": "14:00-16:00",
+  "utm_source": "google",
+  "utm_medium": "cpc",
+  "utm_campaign": "spring_sale",
+  "utm_content": "banner_1",
+  "utm_term": "flowers",
+  "from": "landing_page",
   "items": [
     {
       "product_id": 1,
@@ -342,6 +349,12 @@ Authorization: Bearer {token}
 - `recipient_social` - ссылка на соц-сеть получателя
 - `delivery_latitude` - широта адреса доставки (от -90 до 90) - **обязательна для доставки**, кроме случая "Уточнить у получателя"
 - `delivery_longitude` - долгота адреса доставки (от -180 до 180) - **обязательна для доставки**, кроме случая "Уточнить у получателя"
+- `utm_source` - UTM-метка источника (максимум 255 символов)
+- `utm_medium` - UTM-метка канала (максимум 255 символов)
+- `utm_campaign` - UTM-метка кампании (максимум 255 символов)
+- `utm_content` - UTM-метка содержания (максимум 255 символов)
+- `utm_term` - UTM-метка ключевого слова (максимум 255 символов)
+- `from` - источник заказа (максимум 255 символов)
 
 **Важно о координатах:**
 - Координаты (`delivery_latitude`, `delivery_longitude`) **обязательны** для типа доставки `delivery`
@@ -401,6 +414,12 @@ Authorization: Bearer {token}
     "delivery_cost": 500.00,
     "delivery_zone_id": 1,
     "total": 9000.00,
+    "utm_source": "google",
+    "utm_medium": "cpc",
+    "utm_campaign": "spring_sale",
+    "utm_content": "banner_1",
+    "utm_term": "flowers",
+    "from": "landing_page",
     "items": [...],
     "city": {...},
     "user": {...},
@@ -688,6 +707,60 @@ Authorization: Bearer {token}
 - Счетчик использований увеличивается только после успешного создания заказа
 - Один промокод на заказ
 
+### UTM-метки и источник
+
+API поддерживает передачу UTM-меток и источника заказа для аналитики и отслеживания эффективности рекламных кампаний.
+
+**Доступные поля:**
+- `utm_source` - источник трафика (например, `google`, `yandex`, `vk`, `instagram`)
+- `utm_medium` - канал маркетинга (например, `cpc`, `email`, `social`, `organic`)
+- `utm_campaign` - название рекламной кампании (например, `spring_sale`, `black_friday`)
+- `utm_content` - вариант объявления или контента (например, `banner_1`, `text_ad_2`)
+- `utm_term` - ключевое слово для платного поиска (например, `flowers`, `bouquet`)
+- `from` - произвольный источник заказа (например, `landing_page`, `mobile_app`, `telegram_bot`)
+
+**Особенности:**
+- Все поля опциональны (nullable)
+- Максимальная длина каждого поля - 255 символов
+- Поля сохраняются в заказе и доступны в админ-панели и через API
+- Используются для аналитики эффективности маркетинговых каналов
+- Не влияют на расчет стоимости заказа
+
+**Пример использования:**
+```json
+{
+  "utm_source": "google",
+  "utm_medium": "cpc",
+  "utm_campaign": "spring_sale_2025",
+  "utm_content": "banner_roses",
+  "utm_term": "купить розы",
+  "from": "landing_page"
+}
+```
+
+**Типичные сценарии:**
+
+1. **Контекстная реклама Google Ads:**
+   - `utm_source`: `google`
+   - `utm_medium`: `cpc`
+   - `utm_campaign`: название кампании
+   - `utm_term`: ключевое слово
+
+2. **Социальные сети:**
+   - `utm_source`: `vk` / `instagram` / `telegram`
+   - `utm_medium`: `social`
+   - `utm_campaign`: название акции
+   - `utm_content`: вариант поста
+
+3. **Email-рассылка:**
+   - `utm_source`: `newsletter`
+   - `utm_medium`: `email`
+   - `utm_campaign`: тема рассылки
+
+4. **Органический трафик:**
+   - `utm_source`: `google` / `yandex`
+   - `utm_medium`: `organic`
+
 ---
 
 ## Примеры использования
@@ -709,6 +782,12 @@ curl -X POST http://your-domain.com/api/v1/orders \
     "delivery_longitude": 36.5872,
     "delivery_date": "2025-12-25",
     "delivery_time": "14:00-16:00",
+    "utm_source": "google",
+    "utm_medium": "cpc",
+    "utm_campaign": "spring_sale",
+    "utm_content": "banner_1",
+    "utm_term": "flowers",
+    "from": "landing_page",
     "items": [
       {
         "product_id": 1,

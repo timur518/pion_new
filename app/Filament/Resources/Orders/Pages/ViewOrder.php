@@ -156,6 +156,44 @@ class ViewOrder extends ViewRecord
                     ])
                     ->columns(2),
 
+                Section::make('UTM-метки и источник')
+                    ->schema([
+                        TextEntry::make('utm_source')
+                            ->label('UTM Source')
+                            ->badge()
+                            ->color('gray')
+                            ->placeholder('—'),
+                        TextEntry::make('utm_medium')
+                            ->label('UTM Medium')
+                            ->badge()
+                            ->color('gray')
+                            ->placeholder('—'),
+                        TextEntry::make('utm_campaign')
+                            ->label('UTM Campaign')
+                            ->badge()
+                            ->color('gray')
+                            ->placeholder('—'),
+                        TextEntry::make('utm_content')
+                            ->label('UTM Content')
+                            ->badge()
+                            ->color('gray')
+                            ->placeholder('—'),
+                        TextEntry::make('utm_term')
+                            ->label('UTM Term')
+                            ->badge()
+                            ->color('gray')
+                            ->placeholder('—'),
+                        TextEntry::make('from')
+                            ->label('Источник')
+                            ->badge()
+                            ->color('info')
+                            ->placeholder('—'),
+                    ])
+                    ->columns(3)
+                    ->columnSpanFull()
+                    ->collapsible()
+                    ->collapsed(),
+
                 Section::make('Список товаров')
                     ->schema([
                         RepeatableEntry::make('items')

@@ -81,6 +81,14 @@ class OrderResource extends JsonResource
             'delivery_cost' => (float) $this->delivery_cost,
             'total' => (float) $this->total,
 
+            // UTM-метки и источник
+            'utm_source' => $this->utm_source,
+            'utm_medium' => $this->utm_medium,
+            'utm_campaign' => $this->utm_campaign,
+            'utm_content' => $this->utm_content,
+            'utm_term' => $this->utm_term,
+            'from' => $this->from,
+
             // Товары
             'items' => OrderItemResource::collection($this->whenLoaded('items')),
 

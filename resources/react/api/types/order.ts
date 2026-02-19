@@ -89,6 +89,13 @@ export interface CreateOrderData {
     customer_name?: string;
     customer_phone?: string;
     customer_email?: string;
+    // UTM-метки и источник для аналитики
+    utm_source?: string;
+    utm_medium?: string;
+    utm_campaign?: string;
+    utm_content?: string;
+    utm_term?: string;
+    from?: string;
 }
 
 export interface CreateOrderResponse {

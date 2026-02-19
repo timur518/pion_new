@@ -7,6 +7,7 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { Product } from '@/api/types';
 import { TokenManager } from '@/api/utils/tokenManager';
+import { getUtmFromCookies } from '@/api/utils/utmManager';
 import { useAuth, useCart, useCity, useStores } from '@/hooks';
 import { orderService, yandexMetrikaService } from '@/api/services';
 import {
@@ -206,6 +207,15 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
                 orderData.customer_phone = data.customerPhone;
                 orderData.customer_email = data.customerEmail;
             }
+
+            // Извлекаем UTM-метки из cookies и добавляем в заказ
+            const utmParams = getUtmFromCookies();
+            if (utmParams.utm_source) orderData.utm_source = utmParams.utm_source;
+            if (utmParams.utm_medium) orderData.utm_medium = utmParams.utm_medium;
+            if (utmParams.utm_campaign) orderData.utm_campaign = utmParams.utm_campaign;
+            if (utmParams.utm_content) orderData.utm_content = utmParams.utm_content;
+            if (utmParams.utm_term) orderData.utm_term = utmParams.utm_term;
+            if (utmParams.from) orderData.from = utmParams.from;
 
             const response = await orderService.createOrder(orderData);
 

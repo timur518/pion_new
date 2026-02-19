@@ -63,6 +63,24 @@ class OrderForm
                     ])
                     ->columns(2),
 
+                Section::make('UTM-метки и источник')
+                    ->schema([
+                        TextInput::make('utm_source')
+                            ->label('UTM Source'),
+                        TextInput::make('utm_medium')
+                            ->label('UTM Medium'),
+                        TextInput::make('utm_campaign')
+                            ->label('UTM Campaign'),
+                        TextInput::make('utm_content')
+                            ->label('UTM Content'),
+                        TextInput::make('utm_term')
+                            ->label('UTM Term'),
+                        TextInput::make('from')
+                            ->label('Источник'),
+                    ])
+                    ->columns(2)
+                    ->collapsible(),
+
                 Section::make('Заказчик')
                     ->schema([
                         Select::make('user_id')

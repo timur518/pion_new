@@ -16,4 +16,5 @@ export { useOrders, useOrder, usePromoCode, useDeliveryCalculation } from './use
 export { useAddresses } from './useAddresses';
 export { useDaData } from './useDaData';
 export type { DaDataSuggestion } from './useDaData';
+export { useUtmTracking } from './useUtmTracking';
 export { useModals } from '@/contexts';

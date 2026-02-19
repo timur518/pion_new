@@ -36,6 +36,12 @@ class Order extends Model
         'delivery_cost',
         'delivery_zone_id',
         'total',
+        'utm_source',
+        'utm_medium',
+        'utm_campaign',
+        'utm_content',
+        'utm_term',
+        'from',
     ];
 
     protected $casts = [
