@@ -54,12 +54,12 @@ UTM-метки сохраняются в таблице `orders` и доступ
 ### Cookies
 
 **Имена cookies:**
-- `utm_utm_source`
-- `utm_utm_medium`
-- `utm_utm_campaign`
-- `utm_utm_content`
-- `utm_utm_term`
-- `utm_from`
+- `utm_source`
+- `utm_medium`
+- `utm_campaign`
+- `utm_content`
+- `utm_term`
+- `from`
 
 **Параметры:**
 - Срок жизни: 90 дней

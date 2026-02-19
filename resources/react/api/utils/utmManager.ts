@@ -6,7 +6,6 @@
 import Cookies from 'js-cookie';
 
 // Константы для имен cookies
-const UTM_COOKIE_PREFIX = 'utm_';
 const UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'from'] as const;
 const COOKIE_EXPIRY_DAYS = 90; // Срок жизни cookies - 90 дней
 
@@ -43,7 +42,7 @@ export const extractUtmFromUrl = (): UtmParams => {
 export const saveUtmToCookies = (utmParams: UtmParams): void => {
     Object.entries(utmParams).forEach(([key, value]) => {
         if (value && UTM_FIELDS.includes(key as any)) {
-            Cookies.set(`${UTM_COOKIE_PREFIX}${key}`, value, {
+            Cookies.set(key, value, {
                 expires: COOKIE_EXPIRY_DAYS,
                 path: '/',
                 sameSite: 'Lax',
@@ -60,7 +59,7 @@ export const getUtmFromCookies = (): UtmParams => {
     const utmParams: UtmParams = {};
 
     UTM_FIELDS.forEach((field) => {
-        const value = Cookies.get(`${UTM_COOKIE_PREFIX}${field}`);
+        const value = Cookies.get(field);
         if (value) {
             utmParams[field] = value;
         }
@@ -74,7 +73,7 @@ export const getUtmFromCookies = (): UtmParams => {
  */
 export const clearUtmCookies = (): void => {
     UTM_FIELDS.forEach((field) => {
-        Cookies.remove(`${UTM_COOKIE_PREFIX}${field}`, { path: '/' });
+        Cookies.remove(field, { path: '/' });
     });
 };
 
@@ -94,9 +93,9 @@ export const trackUtm = (): void => {
     if (hasUtmInUrl()) {
         const utmParams = extractUtmFromUrl();
         saveUtmToCookies(utmParams);
-        
+
         // Логирование для отладки (можно убрать в продакшене)
-        console.log('[UTM Tracker] UTM-метки сохранены:', utmParams);
+        console.log('[UTM Tracker]:', utmParams);
     }
 };
 
