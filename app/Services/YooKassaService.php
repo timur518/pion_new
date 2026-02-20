@@ -56,6 +56,21 @@ class YooKassaService
                 ];
             }
 
+            // Добавляем скидку в чек, если есть промокод
+            if ($order->discount > 0) {
+                $receiptItems[] = [
+                    'description' => 'Скидка по промокоду' . ($order->promo_code ? ' ' . $order->promo_code : ''),
+                    'quantity' => '1',
+                    'amount' => [
+                        'value' => '-' . number_format($order->discount, 2, '.', ''),
+                        'currency' => 'RUB',
+                    ],
+                    'vat_code' => $store->vat_code?->value ?? 1,
+                    'payment_mode' => 'full_payment',
+                    'payment_subject' => 'payment',
+                ];
+            }
+
             // Формируем return_url с параметром order_success
             $returnUrl = config('app.url') . '?order_success=' . $order->id;
 
