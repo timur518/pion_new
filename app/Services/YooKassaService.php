@@ -27,12 +27,48 @@ class YooKassaService
 
             // Формируем данные чека для 54-ФЗ
             $receiptItems = [];
+
+            // Рассчитываем subtotal (сумма товаров без доставки)
+            $subtotal = 0;
             foreach ($order->items as $item) {
+                $subtotal += $item->price * $item->quantity;
+            }
+
+            // Если есть скидка, распределяем её пропорционально на товары
+            $discountApplied = 0;
+            $itemsCount = $order->items->count();
+
+            foreach ($order->items as $index => $item) {
+                $itemTotal = $item->price * $item->quantity;
+
+                // Рассчитываем скидку для этого товара пропорционально его стоимости
+                $itemDiscount = 0;
+                if ($order->discount > 0 && $subtotal > 0) {
+                    if ($index === $itemsCount - 1) {
+                        // Для последнего товара берем остаток скидки (чтобы избежать ошибок округления)
+                        $itemDiscount = $order->discount - $discountApplied;
+                    } else {
+                        // Пропорциональная скидка
+                        $itemDiscount = round(($itemTotal / $subtotal) * $order->discount, 2);
+                        $discountApplied += $itemDiscount;
+                    }
+                }
+
+                // Цена товара с учетом скидки
+                $itemTotalWithDiscount = $itemTotal - $itemDiscount;
+                $pricePerUnit = $itemTotalWithDiscount / $item->quantity;
+
+                // Формируем название с информацией о скидке
+                $description = $item->product->name;
+                if ($itemDiscount > 0 && $order->promo_code) {
+                    $description .= ' (скидка по промокоду ' . $order->promo_code . ')';
+                }
+
                 $receiptItems[] = [
-                    'description' => mb_substr($item->product->name, 0, 128),
+                    'description' => mb_substr($description, 0, 128),
                     'quantity' => (string) $item->quantity,
                     'amount' => [
-                        'value' => number_format($item->price * $item->quantity, 2, '.', ''),
+                        'value' => number_format($pricePerUnit, 2, '.', ''),
                         'currency' => 'RUB',
                     ],
                     'vat_code' => $store->vat_code?->value ?? 1, // NO_VAT по умолчанию
@@ -53,21 +89,6 @@ class YooKassaService
                     'vat_code' => $store->vat_code?->value ?? 1,
                     'payment_mode' => 'full_payment',
                     'payment_subject' => 'service',
-                ];
-            }
-
-            // Добавляем скидку в чек, если есть промокод
-            if ($order->discount > 0) {
-                $receiptItems[] = [
-                    'description' => 'Скидка по промокоду' . ($order->promo_code ? ' ' . $order->promo_code : ''),
-                    'quantity' => '1',
-                    'amount' => [
-                        'value' => '-' . number_format($order->discount, 2, '.', ''),
-                        'currency' => 'RUB',
-                    ],
-                    'vat_code' => $store->vat_code?->value ?? 1,
-                    'payment_mode' => 'full_payment',
-                    'payment_subject' => 'payment',
                 ];
             }
 
