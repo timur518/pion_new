@@ -13,6 +13,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 
 class StoreResource extends Resource
 {
@@ -24,6 +26,23 @@ class StoreResource extends Resource
     protected static ?string $recordTitleAttribute = 'Магазины';
     protected static string|\UnitEnum|null $navigationGroup = 'Магазины';
     protected static ?int $navigationSort = 2;
+
+    /**
+     * Фильтрация магазинов по городу для city_admin.
+     * city_admin видит только магазины своего города.
+     */
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery();
+        $user = Auth::user();
+
+        // Если city_admin - показываем только магазины его города
+        if ($user && $user->hasRole('city_admin') && $user->city_id) {
+            $query->where('city_id', $user->city_id);
+        }
+
+        return $query;
+    }
 
     public static function form(Schema $schema): Schema
     {
