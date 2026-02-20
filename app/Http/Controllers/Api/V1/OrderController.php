@@ -227,6 +227,7 @@ class OrderController extends Controller
                 'delivery_address' => $request->delivery_address,
                 'delivery_date' => $request->delivery_date,
                 'delivery_time' => $request->delivery_time,
+                'comment' => $request->comment,
                 'subtotal' => $subtotal,
                 'discount' => $discount,
                 'delivery_cost' => $deliveryCost,

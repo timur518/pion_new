@@ -74,6 +74,7 @@ class OrderResource extends JsonResource
             'delivery_address' => $this->delivery_address,
             'delivery_date' => $this->delivery_date?->format('Y-m-d'),
             'delivery_time' => $this->delivery_time,
+            'comment' => $this->comment,
 
             // Суммы
             'subtotal' => (float) $this->subtotal,

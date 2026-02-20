@@ -31,6 +31,7 @@ class Order extends Model
         'delivery_address',
         'delivery_date',
         'delivery_time',
+        'comment',
         'subtotal',
         'discount',
         'delivery_cost',

@@ -163,6 +163,12 @@ const OrderDetail: React.FC<OrderDetailProps> = ({ orderId, onBack }) => {
                                         <div className="order-detail-info-value">{order.delivery_address}</div>
                                     </div>
                                 )}
+                                {order.comment && (
+                                    <div className="order-detail-info-row">
+                                        <label className="order-detail-info-label">Комментарий к заказу</label>
+                                        <div className="order-detail-info-value">{order.comment}</div>
+                                    </div>
+                                )}
                                 <div className="order-detail-info-row">
                                     <label className="order-detail-checkbox-label">
                                         <input

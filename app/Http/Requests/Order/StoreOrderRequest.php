@@ -72,6 +72,7 @@ class StoreOrderRequest extends FormRequest
             'delivery_longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'delivery_date' => ['required', 'date', 'after_or_equal:today'],
             'delivery_time' => ['required', 'string', 'max:50'],
+            'comment' => ['nullable', 'string', 'max:1000'],
 
             // Товары в заказе
             'items' => ['required', 'array', 'min:1'],

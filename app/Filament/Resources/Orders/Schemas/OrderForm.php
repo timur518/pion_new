@@ -11,6 +11,7 @@ use App\Models\User;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -126,6 +127,11 @@ class OrderForm
                             ->label('Дата получения заказа'),
                         TextInput::make('delivery_time')
                             ->label('Время получения заказа'),
+                        Textarea::make('comment')
+                            ->label('Комментарий к заказу')
+                            ->rows(3)
+                            ->maxLength(1000)
+                            ->columnSpanFull(),
                     ])
                     ->columns(2),
 
