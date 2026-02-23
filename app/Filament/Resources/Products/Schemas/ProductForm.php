@@ -29,6 +29,7 @@ class ProductForm
                                     ->preload()
                                     ->searchable()
                                     ->required()
+                                    ->columnSpan(1)
                                     ->validationMessages([
                                         'required' => 'Выберите категорию товара',
                                     ]),
@@ -38,6 +39,7 @@ class ProductForm
                                     ->multiple()
                                     ->preload()
                                     ->required()
+                                    ->columnSpan(1)
                                     ->validationMessages([
                                         'required' => 'Выберите город',
                                     ])
@@ -47,6 +49,7 @@ class ProductForm
                                     ->relationship('tags', 'name')
                                     ->multiple()
                                     ->preload()
+                                    ->columnSpan(1)
                                     ->searchable(),
                                 TextInput::make('name')
                                     ->label('Название товара')
