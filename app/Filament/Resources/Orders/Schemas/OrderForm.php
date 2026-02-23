@@ -119,7 +119,7 @@ class OrderForm
 
                 Section::make('Список товаров')
                     ->schema([
-                        Repeater::make('Товары')
+                        Repeater::make('items')
                             ->label('')
                             ->relationship()
                             ->mutateRelationshipDataBeforeCreateUsing(function (array $data): array {
