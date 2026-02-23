@@ -161,6 +161,38 @@ class ViewOrder extends ViewRecord
                     ])
                     ->columns(2),
 
+                Section::make('Список товаров')
+                    ->schema([
+                        RepeatableEntry::make('items')
+                            ->label('')
+                            ->table([
+                                TableColumn::make('ID')->width('60px'),
+                                TableColumn::make('Превью')->width('70px'),
+                                TableColumn::make('Название товара')->width('200px'),
+                                TableColumn::make('Кол-во')->width('80px'),
+                                TableColumn::make('Стоимость')->width('100px'),
+                                TableColumn::make('Сумма')->width('100px'),
+                            ])
+                            ->schema([
+                                TextEntry::make('product_id'),
+                                ImageEntry::make('product.images.image')
+                                    ->disk('public')
+                                    ->getStateUsing(fn ($record) => $record->product?->images->first()?->image)
+                                    ->circular()
+                                    ->size(50),
+                                TextEntry::make('product_name'),
+                                TextEntry::make('quantity'),
+                                TextEntry::make('price')
+                                    ->money('RUB'),
+                                TextEntry::make('total')
+                                    ->money('RUB'),
+                            ]),
+                    ])
+                    ->extraAttributes([
+                        'class' => 'overflow-x-auto -mx-4 px-4',
+                    ])
+                    ->columnSpanFull(),
+
                 Section::make('UTM-метки и источник')
                     ->schema([
                         TextEntry::make('utm_source')
@@ -198,38 +230,6 @@ class ViewOrder extends ViewRecord
                     ->columnSpanFull()
                     ->collapsible()
                     ->collapsed(),
-
-                Section::make('Список товаров')
-                    ->schema([
-                        RepeatableEntry::make('items')
-                            ->label('')
-                            ->table([
-                                TableColumn::make('ID')->width('60px'),
-                                TableColumn::make('Превью')->width('70px'),
-                                TableColumn::make('Название товара')->width('200px'),
-                                TableColumn::make('Кол-во')->width('80px'),
-                                TableColumn::make('Стоимость')->width('100px'),
-                                TableColumn::make('Сумма')->width('100px'),
-                            ])
-                            ->schema([
-                                TextEntry::make('product_id'),
-                                ImageEntry::make('product.images.image')
-                                    ->disk('public')
-                                    ->getStateUsing(fn ($record) => $record->product?->images->first()?->image)
-                                    ->circular()
-                                    ->size(50),
-                                TextEntry::make('product_name'),
-                                TextEntry::make('quantity'),
-                                TextEntry::make('price')
-                                    ->money('RUB'),
-                                TextEntry::make('total')
-                                    ->money('RUB'),
-                            ]),
-                    ])
-                    ->extraAttributes([
-                        'class' => 'overflow-x-auto -mx-4 px-4',
-                    ])
-                    ->columnSpanFull(),
 
                 // Итого — всегда видно, выделено
                 Section::make()
