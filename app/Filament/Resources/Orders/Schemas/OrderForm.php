@@ -207,6 +207,7 @@ class OrderForm
                             ->label('Источник'),
                     ])
                     ->columnSpanFull()
+                    ->columns(4)
                     ->collapsible(),
 
                 Section::make('Итого')
