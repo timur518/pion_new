@@ -64,24 +64,6 @@ class OrderForm
                     ])
                     ->columns(2),
 
-                Section::make('UTM-метки и источник')
-                    ->schema([
-                        TextInput::make('utm_source')
-                            ->label('UTM Source'),
-                        TextInput::make('utm_medium')
-                            ->label('UTM Medium'),
-                        TextInput::make('utm_campaign')
-                            ->label('UTM Campaign'),
-                        TextInput::make('utm_content')
-                            ->label('UTM Content'),
-                        TextInput::make('utm_term')
-                            ->label('UTM Term'),
-                        TextInput::make('from')
-                            ->label('Источник'),
-                    ])
-                    ->columns(2)
-                    ->collapsible(),
-
                 Section::make('Заказчик')
                     ->schema([
                         Select::make('user_id')
@@ -106,6 +88,11 @@ class OrderForm
                             ->tel(),
                         TextInput::make('recipient_social')
                             ->label('Ссылка на соц-сеть получателя'),
+                        Textarea::make('comment')
+                            ->label('Комментарий к заказу')
+                            ->rows(3)
+                            ->maxLength(1000)
+                            ->columnSpanFull(),
                     ])
                     ->columns(1),
 
@@ -127,11 +114,6 @@ class OrderForm
                             ->label('Дата получения заказа'),
                         TextInput::make('delivery_time')
                             ->label('Время получения заказа'),
-                        Textarea::make('comment')
-                            ->label('Комментарий к заказу')
-                            ->rows(3)
-                            ->maxLength(1000)
-                            ->columnSpanFull(),
                     ])
                     ->columns(2),
 
@@ -208,6 +190,24 @@ class OrderForm
                             ->reorderable(false),
                     ])
                     ->columnSpanFull(),
+
+                Section::make('UTM-метки и источник')
+                    ->schema([
+                        TextInput::make('utm_source')
+                            ->label('UTM Source'),
+                        TextInput::make('utm_medium')
+                            ->label('UTM Medium'),
+                        TextInput::make('utm_campaign')
+                            ->label('UTM Campaign'),
+                        TextInput::make('utm_content')
+                            ->label('UTM Content'),
+                        TextInput::make('utm_term')
+                            ->label('UTM Term'),
+                        TextInput::make('from')
+                            ->label('Источник'),
+                    ])
+                    ->columns(2)
+                    ->collapsible(),
 
                 Section::make('Итого')
                     ->schema([
