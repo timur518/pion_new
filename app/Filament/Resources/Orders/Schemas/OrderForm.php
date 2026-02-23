@@ -206,7 +206,7 @@ class OrderForm
                         TextInput::make('from')
                             ->label('Источник'),
                     ])
-                    ->columns(2)
+                    ->columnSpanFull()
                     ->collapsible(),
 
                 Section::make('Итого')
