@@ -107,11 +107,6 @@ class ViewOrder extends ViewRecord
                             ->color('warning')
                             ->icon('heroicon-o-clock')
                             ->placeholder('—'),
-                        TextEntry::make('comment')
-                            ->label('Комментарий к заказу')
-                            ->icon('heroicon-o-chat-bubble-left-right')
-                            ->placeholder('—')
-                            ->columnSpanFull(),
                     ])
                     ->columns(6)
                     ->columnSpanFull(),
@@ -158,6 +153,11 @@ class ViewOrder extends ViewRecord
                         TextEntry::make('recipient_social')
                             ->label('Cоц-сеть получателя')
                             ->placeholder('—'),
+                        TextEntry::make('comment')
+                            ->label('Комментарий к заказу')
+                            ->icon('heroicon-o-chat-bubble-left-right')
+                            ->placeholder('—')
+                            ->columnSpanFull(),
                     ])
                     ->columns(2),
 
