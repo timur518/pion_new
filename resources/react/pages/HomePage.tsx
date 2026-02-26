@@ -45,13 +45,48 @@ const HomePage: React.FC = () => {
                             {/* Баннеры */}
                             <BannerSlider />
 
-                            {/* Любимым к 14 февраля (category_id = 2) */}
+                            {/* До 2500 руб */}
                             <ProductsGrid
-                                title="Любимым к 14 февраля"
-                                category_id={2}
-                                category_slug="14-fevralia"
+                                title="До 2 500 ₽"
+                                price_max={2500}
                                 limit={8}
-                                showViewAll={true}
+                                showViewAll={false}
+                                onProductClick={handleProductClick}
+                            />
+
+                            {/* До 3500 руб */}
+                            <ProductsGrid
+                                title="До 3 500 ₽"
+                                price_max={3500}
+                                limit={8}
+                                showViewAll={false}
+                                onProductClick={handleProductClick}
+                            />
+
+                            {/* До 5000 руб */}
+                            <ProductsGrid
+                                title="До 5 000 ₽"
+                                price_max={5000}
+                                limit={8}
+                                showViewAll={false}
+                                onProductClick={handleProductClick}
+                            />
+
+                            {/* От 5000 руб */}
+                            <ProductsGrid
+                                title="От 5 000 ₽"
+                                price_min={5000}
+                                limit={8}
+                                showViewAll={false}
+                                onProductClick={handleProductClick}
+                            />
+
+                            {/* WOW (category_id = 9) */}
+                            <ProductsGrid
+                                title="WOW-букеты"
+                                category_id={9}
+                                limit={8}
+                                showViewAll={false}
                                 onProductClick={handleProductClick}
                             />
 
@@ -64,20 +99,11 @@ const HomePage: React.FC = () => {
                                 onProductClick={handleProductClick}
                             />
 
-                            {/* Популярные (случайные 20 товаров) */}
+                            {/* Цветы в вазах (category_id = 13) */}
                             <ProductsGrid
-                                title="Популярные"
-                                random={true}
-                                limit={20}
-                                showViewAll={false}
-                                onProductClick={handleProductClick}
-                            />
-
-                            {/* Подарки (случайные 20 товаров) */}
-                            <ProductsGrid
-                                title="Подарки"
+                                title="Цветы в вазах"
                                 category_id={13}
-                                limit={20}
+                                limit={8}
                                 showViewAll={false}
                                 onProductClick={handleProductClick}
                             />

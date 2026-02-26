@@ -49,7 +49,7 @@ input[type="search"],
 input[type="url"],
 input:not([type]),
 textarea {
-    font-weight: 600;
+
 }
 
 body {
@@ -154,7 +154,6 @@ body {
     max-width: 1440px;
     margin: 0 auto;
     padding: 15px;
-
     border-radius: 0 0 16px 16px;
     border: 1px solid #EDEDED;
 }
@@ -223,7 +222,6 @@ body {
 }
 
 .city-selector-text {
-    font-weight: 600;
     font-size: 14px;
     color: #737373;
     white-space: nowrap;
@@ -294,9 +292,7 @@ body {
 }
 
 .city-dropdown-text {
-    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #737373;
     white-space: nowrap;
     overflow: hidden;
@@ -324,9 +320,7 @@ body {
     background-color: #F3F3F3;
     border: none;
     border-radius: 16px;
-    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #737373;
     outline: none;
     transition: box-shadow 0.2s ease;
@@ -334,9 +328,7 @@ body {
 
 .search-input::placeholder {
     color: #737373;
-    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
 }
 
 .search-input:focus {
@@ -446,9 +438,7 @@ body {
 
 .search-suggestion-name {
     flex: 1;
-    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #737373;
     transition: color 0.2s ease;
 }
@@ -458,9 +448,7 @@ body {
 }
 
 .search-suggestion-price {
-    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #737373;
     flex-shrink: 0;
 }
@@ -469,9 +457,7 @@ body {
 .search-suggestion-empty {
     padding: 20px;
     text-align: center;
-    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 500;
     color: #999999;
 }
 
@@ -479,9 +465,7 @@ body {
 .search-suggestion-loading {
     padding: 20px;
     text-align: center;
-    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 500;
     color: #CF0025;
     animation: pulse 1.5s ease-in-out infinite;
 }
@@ -549,7 +533,6 @@ body {
 }
 
 .header-button-text {
-    font-weight: 600;
     font-size: 14px;
     color: #737373;
     padding-right: 8px;
@@ -601,8 +584,6 @@ body {
 }
 
 .mobile-city-text {
-    font-family: 'Century Gothic', sans-serif;
-    font-weight: 600;
     font-size: 14px;
     color: #FFFFFF;
     white-space: nowrap;
@@ -657,9 +638,7 @@ body {
 }
 
 .mobile-city-dropdown-text {
-    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #737373;
 }
 
@@ -780,9 +759,7 @@ body {
     flex: 1;
     border: none;
     background: transparent;
-    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 500;
     color: #333;
     outline: none;
     padding: 10px 0;
@@ -878,7 +855,7 @@ body {
     align-items: flex-start;
     gap: 9px;
     list-style: none;
-    padding: 0;
+    padding-left: 20px;
     margin: 0;
     height: 100%;
     overflow-y: auto;
@@ -932,8 +909,6 @@ body {
 
 /* Название категории */
 .category-name {
-    font-family: 'Century Gothic', sans-serif;
-    font-weight: 600;
     font-size: 16px;
     color: #737373;
     letter-spacing: -0.32px;
@@ -989,31 +964,53 @@ body {
     position: relative;
 }
 
-/* Скелетон баннеров */
-.banner-skeleton-container {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-}
-
-.banner-skeleton-item {
-    aspect-ratio: 3/4;
-    background-color: #E5E7EB;
-    border-radius: 16px;
-    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-/* Внутренний контейнер */
-.banner-carousel-inner {
-    position: relative;
-}
-
-/* Контейнер прокрутки */
-.banner-carousel-scroll {
+/* Двухколоночный лейаут: 1/3 статика + 2/3 слайдер */
+.banner-layout {
     display: flex;
     gap: 16px;
-    overflow-x: hidden;
-    scroll-behavior: smooth;
+    align-items: stretch;
+}
+
+/* Левая колонка: 2 статичных баннера фиксированного размера 230×150px */
+.banner-left-col {
+    flex: none;
+    width: 230px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.banner-static-item {
+    width: 230px;
+    height: 150px;
+    flex-shrink: 0;
+}
+
+.banner-static-item .banner-image-wrapper {
+    height: 150px;
+    aspect-ratio: unset;
+}
+
+/* Правая колонка: слайдер (высота = stretch по левой колонке) */
+.banner-right-col {
+    flex: 2;
+    position: relative;
+    border-radius: 16px;
+}
+
+/* Область отсечения слайдера (не clip кнопки навигации) */
+.banner-slider-viewport {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 16px;
+}
+
+/* Трек слайдера */
+.banner-slider-track {
+    display: flex;
+    height: 100%;
+    width: 100%;
     cursor: grab;
     user-select: none;
     -webkit-user-select: none;
@@ -1021,21 +1018,24 @@ body {
     -ms-user-select: none;
 }
 
-.banner-carousel-scroll:active {
+.banner-slider-track:active {
     cursor: grabbing;
 }
 
-/* Элемент баннера */
-.banner-item {
+/* Один слайд */
+.banner-slider-item {
     flex-shrink: 0;
-    width: calc(33.333% - 10.667px);
+    width: 100%;
+    height: 100%;
 }
 
-.banner-item:first-child {
-    margin-left: 0;
+.banner-slider-item .banner-image-wrapper {
+    height: 100%;
+    aspect-ratio: unset;
+    border-radius: 0;
 }
 
-/* Кликабельный баннер со ссылкой */
+/* Кликабельный баннер */
 .banner-item-clickable {
     cursor: pointer;
 }
@@ -1072,9 +1072,7 @@ body {
     left: 0;
     right: 0;
     padding: 0 15px;
-    font-family: 'Century Gothic', sans-serif;
     font-size: 16px;
-    font-weight: 600;
     line-height: 1.2;
     color: #FFFFFF;
     text-align: left;
@@ -1083,7 +1081,7 @@ body {
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
-/* Кнопки навигации */
+/* Кнопки навигации (дети banner-right-col, не clippable) */
 .banner-nav-button {
     position: absolute;
     top: 50%;
@@ -1108,7 +1106,7 @@ body {
 }
 
 .banner-nav-button.disabled {
-    opacity: 0.0;
+    opacity: 0;
     cursor: not-allowed;
     pointer-events: none;
 }
@@ -1123,9 +1121,9 @@ body {
     transform: translate(-10px, -50%);
 }
 
-/* Индикаторы пагинации (кружочки) */
+/* Индикаторы пагинации (скрыты на десктопе) */
 .banner-pagination {
-    display: none; /* Скрыты на десктопе */
+    display: none;
     justify-content: center;
     align-items: center;
     gap: 8px;
@@ -1137,85 +1135,106 @@ body {
     height: 8px;
     border-radius: 50%;
     background-color: rgba(255, 255, 255, 0.5);
+    border: none;
+    padding: 0;
     cursor: pointer;
     transition: all 0.3s ease;
 }
 
 .banner-pagination-dot.active {
-    background-color: #FFFFFF;
+    background-color: #FFAFBC;
     width: 24px;
     border-radius: 4px;
+}
+
+/* Скелетон баннеров */
+.banner-skeleton-item {
+    background: linear-gradient(90deg, #E5E7EB 25%, #F3F4F6 50%, #E5E7EB 75%);
+    background-size: 200% 100%;
+    border-radius: 16px;
+    animation: skeletonLoading 1.5s infinite;
+}
+
+/* Правая колонка (слайдер): фиксированная высота 320px */
+.banner-right-col.banner-skeleton-item {
+    height: 320px;
+    aspect-ratio: unset;
+}
+
+/* Мобильный слайдер (нативный скролл) — скрыт на десктопе */
+.banner-mobile-container {
+    display: none;
+    position: relative;
 }
 
 /* Мобильные стили для баннеров */
 @media (max-width: 768px) {
     .banner-carousel {
-        margin: 0 0 20px 0; /* Нижний отступ 20px */
-        padding: 0; /* Убираем padding */
-        background-color: transparent;
-        border-radius: 0;
+        margin: 0 0 20px 0;
+        padding: 0;
+        border: none;
     }
 
-    .banner-carousel-inner {
-        padding: 0; /* Убираем отступ у контейнера */
-    }
-
-    .banner-carousel-scroll {
-        gap: 0;
-        overflow-x: auto; /* Включаем горизонтальную прокрутку */
-        scroll-snap-type: x mandatory; /* Snap scrolling по горизонтали */
-        scroll-behavior: smooth; /* Плавная прокрутка */
-        -webkit-overflow-scrolling: touch; /* Плавная прокрутка на iOS */
-        scrollbar-width: none; /* Скрываем scrollbar в Firefox */
-        -ms-overflow-style: none; /* Скрываем scrollbar в IE/Edge */
-    }
-
-    .banner-carousel-scroll::-webkit-scrollbar {
-        display: none; /* Скрываем scrollbar в Chrome/Safari */
-    }
-
-    .banner-item {
-        width: 100%;
-        scroll-snap-align: start; /* Привязка к началу каждого слайда */
-        flex-shrink: 0; /* Запрещаем сжатие */
-    }
-
-    .banner-image-wrapper {
-        border-radius: 0 0 24px 24px; /* Верхнее скругление 0, нижнее 24px */
-        cursor: default;
-    }
-
-    .banner-image-wrapper:hover .banner-image {
-        transform: none; /* Убираем эффект увеличения на мобильных */
-    }
-
-    .banner-title {
-        font-size: 24px;
-        font-weight: 600;
-        bottom: 60px; /* Поднимаем выше, чтобы было место для кружочков */
-        padding: 0 20px; /* Отступ 20px внутри картинки для текста */
-        text-shadow: none; /* Убираем тень */
-        line-height: 1.2; /* Высота линии 1.2 */
-    }
-
-    /* Скрываем стрелки навигации на мобильных */
-    .banner-nav-button {
+    /* Скрываем десктопный двухколоночный лейаут */
+    .banner-layout {
         display: none;
     }
 
-    /* Скелетон баннеров на мобильных */
-    .banner-skeleton-container {
-        grid-template-columns: 1fr;
-        gap: 0;
-        padding: 0;
+    /* Показываем мобильный нативный скролл */
+    .banner-mobile-container {
+        display: block;
     }
 
-    .banner-skeleton-item {
-        border-radius: 0 0 24px 24px;
+    .banner-mobile-scroll {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .banner-mobile-scroll::-webkit-scrollbar {
+        display: none;
+    }
+
+    .banner-mobile-item {
+        flex-shrink: 0;
         width: 100%;
+        scroll-snap-align: start;
     }
 
-    /* Показываем кружочки пагинации на мобильных */
+    /* Фиксированная высота 500px на мобильных, скругление только снизу */
+    .banner-mobile-item .banner-image-wrapper {
+        height: 500px;
+        aspect-ratio: unset;
+        border-radius: 0 0 16px 16px;
+        cursor: default;
+    }
+
+    .banner-mobile-item .banner-image-wrapper:hover .banner-image {
+        transform: none;
+    }
+
+    /* Название баннера: 24px, над кружочками */
+    .banner-title {
+        font-size: 24px;
+        bottom: 50px;
+        line-height: 1;
+    }
+
+    /* Скелетон мобильной версии */
+    .banner-mobile-skeleton {
+        height: 500px;
+        width: 100%;
+        border-radius: 0 0 16px 16px;
+        background: linear-gradient(90deg, #E5E7EB 25%, #F3F4F6 50%, #E5E7EB 75%);
+        background-size: 200% 100%;
+        animation: skeletonLoading 1.5s infinite;
+    }
+
+    /* Кружочки пагинации — внутри изображения, снизу */
     .banner-pagination {
         display: flex;
         position: absolute;
@@ -1223,7 +1242,7 @@ body {
         left: 0;
         right: 0;
         z-index: 10;
-        padding: 0 20px; /* Отступ 20px для кружочков */
+        padding: 0 20px;
     }
 }
 
@@ -1231,9 +1250,7 @@ body {
    PRODUCTS GRID - Сетка товаров
    ============================================ */
 .products-grid-title {
-    font-family: 'Century Gothic', sans-serif;
     font-size: 28px;
-    font-weight: 600;
     color: #222222;
     margin-bottom: 20px;
 }
@@ -1248,9 +1265,7 @@ body {
 
 /* Заголовок без нижнего отступа (для использования в header) */
 .products-grid-title-inline {
-    font-family: 'Century Gothic', sans-serif;
     font-size: 28px;
-    font-weight: 600;
     color: #222222;
     margin: 0;
 }
@@ -1269,7 +1284,6 @@ body {
     padding: 10px 16px;
     border-radius: 32px;
     font-size: 12px;
-    font-weight: 600;
     background-color: #FFFFFF;
     color: #CF0025;
     cursor: pointer;
@@ -1297,7 +1311,6 @@ body {
         grid-template-columns: repeat(2, 1fr);
     }
 }
-
 
 @media (min-width: 820px) {
     .products-grid {
@@ -1332,42 +1345,70 @@ body {
 
 /* Скелетон загрузки */
 .product-skeleton {
-    background-color: #ffffff;
-    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    height: 100%;
 }
 
 .product-skeleton-image {
     width: 100%;
     aspect-ratio: 3/4;
-    background-color: #E5E7EB;
-}
-
-.product-skeleton-content {
-    padding: 16px;
-}
-
-.product-skeleton-title {
-    height: 24px;
-    background-color: #E5E7EB;
-    border-radius: 4px;
-    margin-bottom: 8px;
-}
-
-.product-skeleton-price {
-    height: 16px;
-    background-color: #E5E7EB;
     border-radius: 16px;
-    width: 66.666%;
-    margin-bottom: 8px;
+    background: linear-gradient(90deg, #F0F0F0 0px, #F8F8F8 40px, #F0F0F0 80px);
+    background-size: 200px 100%;
+    animation: skeletonLoading 1.5s infinite;
 }
 
-.product-skeleton-button {
-    height: 32px;
-    background-color: #E5E7EB;
-    border-radius: 32px;
+.product-skeleton-info {
+    padding-top: 10px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.product-skeleton-name {
+    height: 14px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+    background: linear-gradient(90deg, #F0F0F0 0px, #F8F8F8 40px, #F0F0F0 80px);
+    background-size: 200px 100%;
+    animation: skeletonLoading 1.5s infinite;
+}
+
+.product-skeleton-name-short {
+    width: 65%;
+    height: 14px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    background: linear-gradient(90deg, #F0F0F0 0px, #F8F8F8 40px, #F0F0F0 80px);
+    background-size: 200px 100%;
+    animation: skeletonLoading 1.5s infinite;
+}
+
+.product-skeleton-prices {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: auto;
+}
+
+.product-skeleton-price-old {
+    width: 38px;
+    height: 10px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #F0F0F0 0px, #F8F8F8 40px, #F0F0F0 80px);
+    background-size: 200px 100%;
+    animation: skeletonLoading 1.5s infinite;
+}
+
+.product-skeleton-price-sale {
+    width: 55px;
+    height: 13px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #F0F0F0 0px, #F8F8F8 40px, #F0F0F0 80px);
+    background-size: 200px 100%;
+    animation: skeletonLoading 1.5s infinite;
 }
 
 /* ============================================
@@ -1384,7 +1425,7 @@ body {
 /* Контейнер изображения */
 .product-image-container {
     position: relative;
-    aspect-ratio: 1/1;
+    aspect-ratio: 3/4;
     overflow: hidden;
 }
 
@@ -1409,7 +1450,7 @@ body {
     position: absolute;
     top: 10px;
     left: 10px;
-    right: 15px;
+    right: 10px;
     display: flex;
     align-items: flex-start;
     gap: 5px;
@@ -1421,18 +1462,15 @@ body {
     color: #FFFFFF;
     padding: 4px 5px 4px 5px;
     border-radius: 32px;
-    font-family: 'Century Gothic', sans-serif;
     font-size: 9px;
-    font-weight: 600;
+    margin-left: auto;
 }
 
 /* Тег товара */
 .product-tag {
     padding: 4px 5px 4px 5px;
     border-radius: 32px;
-    font-family: 'Century Gothic', sans-serif;
     font-size: 9px;
-    font-weight: 600;
     color: #FFFFFF;
 }
 
@@ -1446,130 +1484,76 @@ body {
 
 /* Название товара */
 .product-name {
-    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #222222;
     margin-bottom: 10px;
-    line-height: 1.4;
+    line-height: 1.1;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
 
-/* Кнопка добавить в корзину */
-.product-add-button {
-    width: auto;
+/* Кнопка корзины на фото (снизу справа) */
+.product-cart-btn {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    width: 27px;
+    height: 27px;
     background-color: #FFFFFF;
-    color: #F2DBE3;
-    font-family: 'Century Gothic', sans-serif;
-    font-size: 10px;
-    font-weight: 600;
-    padding: 8px 12px;
+    border: none;
     border-radius: 32px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 8px;
-    margin-top: auto;
-    align-self: flex-start;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    padding: 0;
+    gap: 5px;
+    overflow: hidden;
 }
 
-.product-add-button:hover,
-.product-add-button.active {
+.product-cart-btn.active {
+    width: auto;
+    padding: 0 10px;
     background-color: #CF0025;
 }
 
-/* Цены внутри кнопки */
-.product-add-button .product-price-old {
+.product-cart-btn-ctrl {
+    color: #FFFFFF;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+}
+
+.product-cart-btn-qty {
+    color: #FFFFFF;
+    font-size: 12px;
+    line-height: 1;
+    min-width: 10px;
+    text-align: center;
+    user-select: none;
+}
+
+/* Цены под картинкой */
+.product-prices {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    margin-top: auto;
+}
+
+.product-prices .product-price-old {
     font-size: 10px;
     color: #737373;
     text-decoration: line-through;
-    font-weight: 600;
 }
 
-.product-add-button:hover .product-price-old,
-.product-add-button.active .product-price-old {
-    color: #F2DBE3;
-}
-
-.product-add-button .product-price-sale {
-    font-size: 12px;
-    font-weight: 600;
+.product-prices .product-price-sale {
+    font-size: 13px;
     color: #CF0025;
-}
-
-.product-add-button:hover .product-price-sale,
-.product-add-button.active .product-price-sale {
-    color: #F2DBE3;
-}
-
-.product-add-button .product-price-regular {
-    font-size: 12px;
-    font-weight: 600;
-    color: #CF0025;
-}
-
-.product-add-button:hover .product-price-regular,
-.product-add-button.active .product-price-regular {
-    color: #FFFFFF;
-}
-
-/* Иконка плюсика */
-.product-add-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: all 0.3s ease;
-    cursor: pointer;
-}
-
-.product-add-icon svg {
-    width: 12px;
-    height: 12px;
-    color: #CF0025;
-}
-
-.product-add-button:hover .product-add-icon svg,
-.product-add-button.active .product-add-icon svg {
-    color: #F2DBE3;
-}
-
-/* Иконка минуса */
-.product-remove-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    cursor: pointer;
-    animation: fadeInScale 0.3s ease-out;
-    transform-origin: center;
-}
-
-.product-remove-icon svg {
-    width: 12px;
-    height: 12px;
-    color: #F2DBE3;
-    transition: opacity 0.2s ease;
-}
-
-.product-remove-icon:hover svg {
-    opacity: 0.8;
-}
-
-/* Анимация появления минуса */
-@keyframes fadeInScale {
-    0% {
-        opacity: 0;
-        transform: scale(0.5);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1);
-    }
 }
 
 /* ============================================
@@ -1602,7 +1586,6 @@ body {
 .cart-title {
     color: #222222;
     font-size: 24px;
-    font-weight: 600;
     letter-spacing: -0.48px;
     line-height: 24px;
 }
@@ -1627,7 +1610,6 @@ body {
     width: 214px;
     color: #737373;
     font-size: 16px;
-    font-weight: 600;
     text-align: center;
     letter-spacing: -0.32px;
     line-height: 16px;
@@ -1659,7 +1641,6 @@ body {
 .cart-empty-button-text {
     color: #FFFFFF;
     font-size: 14px;
-    font-weight: 600;
     text-align: center;
     letter-spacing: -0.28px;
     line-height: 14px;
@@ -1701,7 +1682,7 @@ body {
     width: 100%;
     display: flex;
     gap: 16px;
-    padding: 16px;
+    padding: 16px 16px 16px 0px;
     background-color: #ffffff;
     border-radius: 8px;
     transition: opacity 0.3s ease-out;
@@ -1712,7 +1693,7 @@ body {
     width: 100px;
     height: 100px;
     object-fit: cover;
-    border-radius: 16px;
+    border-radius: 12px;
 }
 
 .cart-item-content {
@@ -1726,7 +1707,6 @@ body {
 .cart-item-name {
     color: #222222;
     font-size: 12px;
-    font-weight: 600;
     letter-spacing: -0.24px;
     line-height: 12px;
     overflow: hidden;
@@ -1735,24 +1715,36 @@ body {
 
 .cart-item-bottom {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
     margin-top: auto;
 }
 
-.cart-item-price {
-    color: #222222;
+.cart-item-prices {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+}
+
+.cart-item-price-old {
+    font-size: 12px;
+    color: #737373;
+    text-decoration: line-through;
+    line-height: 1;
+}
+
+.cart-item-price-sale {
     font-size: 14px;
-    font-weight: 600;
+    color: #CF0025;
+    line-height: 1;
     letter-spacing: -0.28px;
-    line-height: 14px;
 }
 
 /* Счетчик количества */
 .cart-item-counter {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 3px;
     padding: 8px 10px;
     background-color: #F3F3F3;
     border-radius: 8px;
@@ -1774,12 +1766,10 @@ body {
 
 .cart-item-counter-value {
     color: #CF0025;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: -0.24px;
-    line-height: 12px;
+    font-size: 16px;
     min-width: 16px;
     text-align: center;
+    margin-bottom:-2px;
 }
 
 /* Итого */
@@ -1794,7 +1784,6 @@ body {
 .cart-total-label {
     color: #222222;
     font-size: 20px;
-    font-weight: 600;
     letter-spacing: -0.40px;
     line-height: 20px;
 }
@@ -1802,7 +1791,6 @@ body {
 .cart-total-value {
     color: #222222;
     font-size: 20px;
-    font-weight: 600;
     text-align: right;
     letter-spacing: -0.40px;
     line-height: 20px;
@@ -1819,7 +1807,7 @@ body {
     justify-content: center;
     gap: 4px;
     background-color: #CF0025;
-    border-radius: 100px;
+    border-radius: 16px;
     transition: opacity 0.2s;
     cursor: pointer;
 }
@@ -1847,7 +1835,6 @@ body {
 .cart-checkout-button-text {
     color: #FFFFFF;
     font-size: 14px;
-    font-weight: 600;
     text-align: center;
     letter-spacing: -0.28px;
     line-height: 14px;
@@ -1856,7 +1843,6 @@ body {
 .cart-checkout-button-subtext {
     color: #f2dbe3;
     font-size: 10px;
-    font-weight: 600;
     text-align: center;
     letter-spacing: -0.20px;
     line-height: 10px;
@@ -1918,8 +1904,6 @@ body {
 	.cart-sidebar {
         width: 300px;
 	}
-
-
 }
 
 
@@ -1938,9 +1922,6 @@ body {
         display: none; /* Скрываем боковые панели на мобильных */
     }
 
-	.product-add-button {
-		padding: 8px;  /* уменьшить отступ на кнопке в корзину для мобильных*/
-	}
 }
 
 /* ============================================
@@ -1961,9 +1942,7 @@ body {
 
 /* Заголовок */
 .bouquet-builder-title {
-    font-family: 'Century Gothic', sans-serif;
     font-size: 28px;
-    font-weight: 600;
     color: #222222;
     text-align: center;
     margin: 0;
@@ -1971,9 +1950,7 @@ body {
 
 /* Подзаголовок */
 .bouquet-builder-subtitle {
-    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #222222;
     text-align: center;
     margin: 0;
@@ -2037,10 +2014,10 @@ body {
     padding: 20px;
 }
 
-/* Сетка колонок */
+/* Сетка: 2 равные колонки */
 .footer-grid {
     display: grid;
-    grid-template-columns: 200px 1fr 200px;
+    grid-template-columns: 1fr 1fr;
     gap: 32px;
 }
 
@@ -2052,18 +2029,14 @@ body {
 
 /* Заголовки колонок */
 .footer-heading {
-    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #FFFFFF;
     margin-bottom: 16px;
 }
 
 /* Обычный текст */
 .footer-text {
-    font-family: 'Century Gothic', sans-serif;
     font-size: 10px;
-    font-weight: 600;
     color: #FFFFFF;
     line-height: 1.5;
 }
@@ -2127,7 +2100,7 @@ body {
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 10px;
     margin-bottom: 24px;
 }
 
@@ -2138,9 +2111,7 @@ body {
 }
 
 .footer-link {
-    font-family: 'Century Gothic', sans-serif;
     font-size: 10px;
-    font-weight: 600;
     color: #FFFFFF;
     text-decoration: none;
     transition: opacity 0.2s ease;
@@ -2154,11 +2125,18 @@ body {
     opacity: 0.8;
 }
 
-/* Информационный блок */
-.footer-info {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+/* Юридический адрес в первой колонке */
+.footer-address {
+    margin-top: 24px;
+}
+
+/* Дисклеймер внизу второй колонки */
+.footer-disclaimer {
+    margin-top: auto;
+    padding-top: 16px;
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.6);
+    line-height: 1.4;
 }
 
 /* Телефон */
@@ -2167,9 +2145,7 @@ body {
 }
 
 .footer-phone {
-    font-family: 'Century Gothic', sans-serif;
     font-size: 20px;
-    font-weight: 600;
     color: #FFFFFF;
     text-decoration: none;
     transition: opacity 0.2s ease;
@@ -2188,7 +2164,7 @@ body {
 .footer-social-button {
     width: 55px;
     height: 55px;
-    border-radius: 50%;
+    border-radius: 16px;
     background-color: #FFFFFF;
     display: flex;
     align-items: center;
@@ -2208,21 +2184,18 @@ body {
 .footer-social-icon {
     width: 20px;
     height: 20px;
-    color: #FDAFC0;
+    color: #CF0025;
 }
 
-/* Адаптивность для планшетов */
-@media (max-width: 1024px) {
+/* Адаптивность для мобильных */
+@media (max-width: 768px) {
+    .footer {
+        margin: 10px;
+    }
+
     .footer-grid {
         grid-template-columns: 1fr;
         gap: 24px;
-    }
-}
-
-/* Мобильные стили для футера */
-@media (max-width: 768px) {
-    .footer {
-        margin: 10px; /* Внешний отступ 10px */
     }
 }
 
@@ -2272,9 +2245,7 @@ body {
 }
 
 .address-autocomplete-suggestion-value {
-    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #222222;
 }
 
@@ -2283,7 +2254,6 @@ body {
     top: 50%;
     right: 16px;
     transform: translateY(-50%);
-    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
     color: #737373;
 }
@@ -2402,7 +2372,6 @@ body {
     position: relative;
     z-index: 2;
     font-size: 10px;
-    font-weight: 600;
     color: #FFFFFF;
     text-decoration: none;
     transition: opacity 0.2s ease;
@@ -2416,7 +2385,6 @@ body {
     position: relative;
     z-index: 2;
     font-size: 28px;
-    font-weight: 600;
     color: #FFFFFF;
     margin: 0;
 }
@@ -2430,7 +2398,6 @@ body {
 
 .breadcrumb-link {
     font-size: 10px;
-    font-weight: 600;
     color: #737373;
     text-decoration: none;
     transition: color 0.2s ease;
@@ -2447,14 +2414,12 @@ body {
 
 .breadcrumb-current {
     font-size: 10px;
-    font-weight: 600;
     color: #737373;
 }
 
 /* Заголовок категории */
 .category-title {
     font-size: 28px;
-    font-weight: 600;
     color: #222222;
     margin-bottom: 10px;
 }
@@ -2476,9 +2441,8 @@ body {
     align-items: center;
     gap: 8px;
     padding: 10px;
-    border-radius: 32px;
+    border-radius: 8px;
     font-size: 12px;
-    font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
     border: none;
@@ -2521,7 +2485,6 @@ body {
 
 .products-count {
     font-size: 10px;
-    font-weight: 600;
     color: #737373;
 }
 
@@ -2533,16 +2496,30 @@ body {
     padding: 10px 16px;
     background-color: #FFFFFF;
     border-radius: 16px;
-    border: none;
+    border: 1px #EDEDED solid;
     cursor: pointer;
-    transition: all 0.2s ease;
     position: relative;
+    transition: background-color 0.2s ease, border-radius 0.2s ease, color 0.2s ease;
+}
+
+/* Дропдаун открыт: нижние углы = 0, фон и текст без изменений */
+.sort-button.open {
+    border-radius: 16px 16px 0 0;
+}
+
+/* Фильтр активен: фон красный, текст белый */
+.sort-button.active {
+    background-color: #CF0025;
+    border-color: #CF0025;
 }
 
 .sort-button-text {
     font-size: 12px;
-    font-weight: 600;
     color: #CF0025;
+}
+
+.sort-button.active .sort-button-text {
+    color: #FFFFFF;
 }
 
 .sort-button-icon {
@@ -2558,25 +2535,38 @@ body {
     justify-content: center;
     width: 12px;
     height: 12px;
-    color: #CF0025;
+    color: #FFFFFF;
+}
+
+/* Анимация раскрытия сверху вниз */
+@keyframes sortSlideDown {
+    from {
+        transform: scaleY(0);
+        opacity: 0;
+    }
+    to {
+        transform: scaleY(1);
+        opacity: 1;
+    }
 }
 
 /* Выпадающее меню сортировки */
 .sort-dropdown {
     position: absolute;
-    top: calc(100% + 3px);
+    top: calc(100% + 0px);
     right: 0;
     background-color: #FFFFFF;
-    border-radius: 16px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-radius: 0px 0px 16px 16px;
+    border: 1px #EDEDED solid;
     padding: 10px;
     width: 100%;
     z-index: 10;
+    transform-origin: top center;
+    animation: sortSlideDown 0.2s ease forwards;
 }
 
 .sort-option {
     font-size: 10px;
-    font-weight: 600;
     color: #222222;
     cursor: pointer;
     border-radius: 8px;
@@ -2595,7 +2585,6 @@ body {
 .sort-option-reset {
     margin-top: 15px;
     font-size: 10px;
-    font-weight: 600;
     color: #737373;
     cursor: pointer;
     border-radius: 8px;
@@ -2609,12 +2598,14 @@ body {
 /* Блок "Ищу подарок" */
 .gift-finder {
     margin-bottom: 40px;
+    background-color: #F6F6F6;
+    border: 1px solid #EDEDED;
 }
 
 .gift-finder-title {
-    font-size: 20px;
-    font-weight: 600;
-    color: #222222;
+    margin-top:-10px;
+    font-size: 28px;
+    color: #737373;
     margin-bottom: 20px;
 }
 
@@ -2649,20 +2640,16 @@ body {
 .tag-circle {
     width: 60px;
     height: 60px;
-    border-radius: 50%;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: transform 0.2s ease;
 }
 
-.tag-circle:hover {
-    transform: scale(1.05);
-}
 
 .tag-circle-name {
     font-size: 10px;
-    font-weight: 600;
     color: #222222;
     text-align: center;
     width: 100%;
@@ -2756,9 +2743,7 @@ body {
 }
 
 .mobile-bottom-menu-label {
-    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #F2DBE3;
 }
 
@@ -2785,9 +2770,7 @@ body {
 }
 
 .mobile-bottom-menu-cart-label {
-    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #CF0025;
     white-space: nowrap;
 }
@@ -2903,6 +2886,7 @@ body {
     .tag-circle {
         width: 60px;
         height: 60px;
+        border-radius: 8px;
     }
 
     .tag-circle-name {

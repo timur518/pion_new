@@ -236,7 +236,7 @@ const Header: React.FC = () => {
                                 value={searchQuery}
                                 onChange={handleSearchInputChange}
                                 onKeyDown={handleSearchKeyDown}
-                                placeholder="Поиск по цветам"
+                                placeholder="Найти букет или подарок"
                                 className="search-input"
                                 autoComplete="off"
                             />

@@ -25,6 +25,10 @@ interface ProductsGridProps {
     limit?: number;
     /** Показывать кнопку "Смотреть все" */
     showViewAll?: boolean;
+    /** Минимальная цена */
+    price_min?: number;
+    /** Максимальная цена */
+    price_max?: number;
     /** Обработчик клика по товару */
     onProductClick?: (product: Product) => void;
 }
@@ -37,6 +41,8 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({
     random,
     limit = 8,
     showViewAll = false,
+    price_min,
+    price_max,
     onProductClick
 }) => {
     const { selectedCityId } = useCity();
@@ -47,7 +53,9 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({
         category_id,
         on_sale,
         random,
-        limit
+        limit,
+        price_min,
+        price_max,
     };
 
     // Загружаем товары с заданными параметрами
@@ -62,6 +70,7 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({
             id: product.id,
             name: product.name,
             price: product.sale_price || product.price,
+            ...(product.sale_price ? { original_price: product.price } : {}),
             quantity: 1,
             image: product.image,
         });
@@ -85,10 +94,13 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({
                     {Array.from({ length: limit }, (_, i) => i + 1).map((i) => (
                         <div key={i} className="product-skeleton">
                             <div className="product-skeleton-image"></div>
-                            <div className="product-skeleton-content">
-                                <div className="product-skeleton-title"></div>
-                                <div className="product-skeleton-price"></div>
-                                <div className="product-skeleton-button"></div>
+                            <div className="product-skeleton-info">
+                                <div className="product-skeleton-name"></div>
+                                <div className="product-skeleton-name-short"></div>
+                                <div className="product-skeleton-prices">
+                                    <div className="product-skeleton-price-old"></div>
+                                    <div className="product-skeleton-price-sale"></div>
+                                </div>
                             </div>
                         </div>
                     ))}

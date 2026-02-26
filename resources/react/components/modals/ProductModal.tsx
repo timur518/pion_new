@@ -82,6 +82,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                 id: product.id,
                 name: product.name,
                 price: product.sale_price || product.price,
+                ...(product.sale_price ? { original_price: product.price } : {}),
                 quantity,
                 image: images[0]?.image || product.image,
                 category: category,

@@ -8,6 +8,7 @@ export interface CartItem {
     id: number;
     name: string;
     price: string;
+    original_price?: string; // Оригинальная цена до скидки (для отображения)
     quantity: number;
     image?: string;
     category?: string; // Добавляем категорию
@@ -15,7 +16,7 @@ export interface CartItem {
 
 interface CartContextType {
     items: CartItem[];
-    addItem: (item: { id: number; name: string; price: string; quantity: number; image?: string; category?: string }) => void;
+    addItem: (item: { id: number; name: string; price: string; original_price?: string; quantity: number; image?: string; category?: string }) => void;
     removeItem: (id: number) => void;
     updateQuantity: (id: number, quantity: number) => void;
     clearCart: () => void;

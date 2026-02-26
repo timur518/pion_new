@@ -22,10 +22,12 @@ interface ProductCardProps {
 }
 
 const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart, onClick }) => {
-    const { items, removeItem } = useCart();
+    const { items, removeItem, updateQuantity } = useCart();
 
-    // Проверяем, есть ли товар в корзине
-    const isInCart = items.some(item => item.id === product.id);
+    // Проверяем, есть ли товар в корзине и берём количество
+    const cartItem = items.find(item => item.id === product.id);
+    const isInCart = !!cartItem;
+    const cartQuantity = cartItem?.quantity ?? 0;
 
     // Вычисляем процент скидки
     const hasDiscount = product.sale_price && parseFloat(product.sale_price) < parseFloat(product.price);
@@ -41,31 +43,30 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart, onClick
     const productUrl = firstCategory ? `/${firstCategory.slug}/${product.id}` : '#';
 
     const handleCardClick = (e: React.MouseEvent) => {
-        // Если есть onClick, используем его (для модального окна)
-        // Иначе переход по ссылке произойдет автоматически
         if (onClick) {
             e.preventDefault();
             onClick(product);
         }
     };
 
-    const handleAddToCart = (e: React.MouseEvent) => {
+    const handleAdd = (e: React.MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
-        if (onAddToCart) {
+        if (isInCart) {
+            updateQuantity(product.id, cartQuantity + 1);
+        } else if (onAddToCart) {
             onAddToCart(product);
         }
     };
 
-    const handleRemoveFromCart = (e: React.MouseEvent) => {
+    const handleDecrease = (e: React.MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
-        removeItem(product.id);
-    };
-
-    const handleButtonClick = (e: React.MouseEvent) => {
-        e.preventDefault();
-        e.stopPropagation();
+        if (cartQuantity <= 1) {
+            removeItem(product.id);
+        } else {
+            updateQuantity(product.id, cartQuantity - 1);
+        }
     };
 
     return (
@@ -76,7 +77,6 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart, onClick
         >
             {/* Изображение с бейджами */}
             <div className="product-image-container">
-                {/* Первая фотография товара */}
                 {product.image ? (
                     <img
                         src={product.image}
@@ -91,69 +91,56 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart, onClick
 
                 {/* Бейджи на картинке */}
                 <div className="product-tags">
-                    {/* Бейдж скидки (слева) */}
+                    {firstTag && (
+                        <div
+                            className="product-tag"
+                            style={{ backgroundColor: firstTag.color }}
+                        >
+                            {firstTag.name}
+                        </div>
+                    )}
                     {hasDiscount && (
                         <div className="product-discount-tag">
                             -{discountPercent}%
                         </div>
                     )}
-
-                    {/* Тег товара (рядом со скидкой или слева если нет скидки) */}
-                    {firstTag && (
-                        <div
-                            className="product-tag"
-                            style={{
-                                backgroundColor: firstTag.color,
-                            }}
-                        >
-                            {firstTag.name}
-                        </div>
-                    )}
                 </div>
+
+                {/* Кнопка корзины (снизу справа на фото) */}
+                <button
+                    className={`product-cart-btn ${isInCart ? 'active' : ''}`}
+                    onClick={handleAdd}
+                >
+                    {isInCart ? (
+                        <>
+                            <span className="product-cart-btn-ctrl" onClick={handleDecrease}>−</span>
+                            <span className="product-cart-btn-qty">{cartQuantity}</span>
+                            <span className="product-cart-btn-ctrl">+</span>
+                        </>
+                    ) : (
+                        <svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5.5 1V10M1 5.5H10" stroke="#CF0025" strokeWidth="1.5" strokeLinecap="round"/>
+                        </svg>
+                    )}
+                </button>
             </div>
 
             {/* Информация о товаре */}
             <div className="product-info">
-                {/* Название товара */}
                 <h3 className="product-name">
                     {product.name}
                 </h3>
 
-                {/* Кнопка "Добавить в корзину" с ценами */}
-                <div className={`product-add-button ${isInCart ? 'active' : ''}`} onClick={handleButtonClick}>
-                    {/* Минус (слева) - показываем только если товар в корзине */}
-                    {isInCart && (
-                        <div
-                            className="product-remove-icon"
-                            onClick={handleRemoveFromCart}
-                        >
-                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M5 10H15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                            </svg>
-                        </div>
-                    )}
-
+                {/* Цены */}
+                <div className="product-prices">
                     {hasDiscount && (
-                        /* Старая цена (зачеркнутая) */
-                        <div className="product-price-old" onClick={handleAddToCart}>
+                        <span className="product-price-old">
                             {parseFloat(product.price).toLocaleString('ru-RU')} ₽
-                        </div>
+                        </span>
                     )}
-
-                    {/* Актуальная цена (по центру) - sale_price если есть, иначе price */}
-                    <div className="product-price-sale" onClick={handleAddToCart}>
+                    <span className="product-price-sale">
                         {parseFloat(product.sale_price || product.price).toLocaleString('ru-RU')} ₽
-                    </div>
-
-                    {/* Плюсик (справа) */}
-                    <div
-                        className="product-add-icon"
-                        onClick={handleAddToCart}
-                    >
-                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M10 5V15M5 10H15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                        </svg>
-                    </div>
+                    </span>
                 </div>
             </div>
         </Link>

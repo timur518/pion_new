@@ -74,6 +74,7 @@ const TagPage: React.FC = () => {
             id: product.id,
             name: product.name,
             price: product.sale_price || product.price,
+            ...(product.sale_price ? { original_price: product.price } : {}),
             quantity: 1,
             image: product.image,
         });
@@ -143,7 +144,7 @@ const TagPage: React.FC = () => {
                                     {/* Кнопка сортировки */}
                                     <div style={{ position: 'relative' }}>
                                         <button
-                                            className={`sort-button ${sortBy ? 'active' : ''}`}
+                                            className={`sort-button ${sortBy ? 'active' : ''} ${sortDropdownOpen ? 'open' : ''}`}
                                             onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
                                         >
                                             {!sortBy && (

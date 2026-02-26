@@ -181,8 +181,15 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose, onCheckout }) =>
                                                         <Plus className="w-3 h-3 text-[#fc6c5f]" />
                                                     </button>
                                                 </div>
-                                                <div className="cart-item-price">
-                                                    {parseFloat(item.price).toLocaleString('ru-RU')} ₽
+                                                <div className="cart-item-prices">
+                                                    {item.original_price && (
+                                                        <span className="cart-item-price-old">
+                                                            {parseFloat(item.original_price).toLocaleString('ru-RU')} ₽
+                                                        </span>
+                                                    )}
+                                                    <span className="cart-item-price-sale">
+                                                        {parseFloat(item.price).toLocaleString('ru-RU')} ₽
+                                                    </span>
                                                 </div>
                                             </div>
                                         </div>

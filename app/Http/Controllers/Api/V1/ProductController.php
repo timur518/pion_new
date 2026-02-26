@@ -106,6 +106,16 @@ class ProductController
             $query->whereNotNull('sale_price');
         }
 
+        // Фильтр по минимальной цене
+        if ($request->has('price_min')) {
+            $query->where('price', '>=', (float) $request->input('price_min'));
+        }
+
+        // Фильтр по максимальной цене
+        if ($request->has('price_max')) {
+            $query->where('price', '<=', (float) $request->input('price_max'));
+        }
+
         // Сортировка
         $sortBy = $request->input('sort_by', 'sort_order');
         $sortOrder = $request->input('sort_order', 'asc');

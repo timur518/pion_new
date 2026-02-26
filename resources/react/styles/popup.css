@@ -106,7 +106,7 @@
 
 /* Типография Montserrat */
 .text-montserrat {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
 }
 
 /* Круглая кнопка 35px */
@@ -145,9 +145,8 @@
     background-color: #CF0025;
     border: none;
     border-radius: 16px;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #F2DBE3;
     letter-spacing: -0.28px;
     line-height: 14px;
@@ -185,7 +184,7 @@
 
 /* Поле ввода */
 .input-field {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     padding: 12px 16px;
     border: none;
@@ -208,9 +207,8 @@
 
 /* Лейбл формы */
 .form-label {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #737373;
 }
 
@@ -220,7 +218,7 @@
     color: #C33;
     padding: 12px 16px;
     border-radius: 12px;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 13px;
     font-weight: 500;
     white-space: pre-line;
@@ -232,7 +230,7 @@
     color: #2E7D32;
     padding: 12px 16px;
     border-radius: 12px;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 13px;
     font-weight: 500;
 }
@@ -346,7 +344,7 @@
 }
 
 .modal-title {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 24px;
     font-weight: 700;
     color: #222222;
@@ -457,9 +455,8 @@
 .product-modal-tag {
     padding: 4px 5px;
     border-radius: 32px;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 9px;
-    font-weight: 600;
     color: #FFFFFF;
 }
 
@@ -467,9 +464,8 @@
     padding: 4px 5px;
     border-radius: 32px;
     background-color: #222222;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 9px;
-    font-weight: 600;
     color: #FFFFFF;
 }
 
@@ -486,9 +482,8 @@
     padding: 5px 8px;
     background-color: #FFFFFF;
     border-radius: 32px;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #CF0025;
     display: flex;
     align-items: center;
@@ -595,9 +590,8 @@
 }
 
 .product-modal-title {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 16px;
-    font-weight: 600;
     color: #222222;
     line-height: 1.3;
 }
@@ -625,9 +619,8 @@
 }
 
 .product-modal-section-title {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 10px;
-    font-weight: 600;
     color: #737373;
     margin-bottom: 8px;
 }
@@ -643,9 +636,8 @@
 }
 
 .product-modal-ingredient {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #222222;
 }
 
@@ -658,9 +650,8 @@
 
 /* Описание */
 .product-modal-description {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #222222;
     line-height: 1.5;
 }
@@ -678,17 +669,15 @@
 }
 
 .product-modal-size-value {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 16px;
-    font-weight: 600;
     color: #222222;
     line-height: 1.2;
 }
 
 .product-modal-size-label {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 10px;
-    font-weight: 600;
     color: #222222;
     line-height: 1.2;
 }
@@ -722,9 +711,8 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #CF0025;
     transition: opacity 0.2s ease;
     padding: 0;
@@ -735,9 +723,8 @@
 }
 
 .product-modal-quantity-value {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #CF0025;
     min-width: 20px;
     text-align: center;
@@ -752,17 +739,15 @@
 }
 
 .product-modal-price-old {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #737373;
     text-decoration: line-through;
 }
 
 .product-modal-price-current {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 16px;
-    font-weight: 600;
     color: #222222;
 }
 
@@ -773,9 +758,8 @@
     border-radius: 32px;
     background-color: #CF0025;
     border: none;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #F2DBE3;
     cursor: pointer;
     transition: opacity 0.2s ease;
@@ -808,9 +792,8 @@
 }
 
 .product-modal-recommendations-title {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 16px;
-    font-weight: 600;
     color: #222222;
     margin-bottom: 16px;
 }
@@ -886,9 +869,8 @@
 }
 
 .profile-modal-title {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 24px;
-    font-weight: 600;
     color: #222222;
 }
 
@@ -911,16 +893,14 @@
 }
 
 .profile-modal-phone {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #222222;
 }
 
 .profile-modal-edit-link {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 10px;
-    font-weight: 600;
     color: #737373;
     background: none;
     border: none;
@@ -936,9 +916,8 @@
 }
 
 .profile-modal-section-title {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #222222;
 }
 
@@ -991,16 +970,14 @@
 }
 
 .profile-modal-order-number {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #222222;
 }
 
 .profile-modal-order-status {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 10px;
-    font-weight: 600;
     color: #737373;
 }
 
@@ -1023,9 +1000,8 @@
 }
 
 .profile-modal-all-orders-text {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #222222;
     text-align: left;
 }
@@ -1055,9 +1031,8 @@
 }
 
 .profile-modal-addresses-empty {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #737373;
     text-align: center;
     padding: 20px 0;
@@ -1079,9 +1054,8 @@
 }
 
 .profile-modal-address-text {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #222222;
     white-space: nowrap;
     overflow: hidden;
@@ -1147,9 +1121,8 @@
 }
 
 .profile-modal-support-text {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #222222;
 }
 
@@ -1167,9 +1140,8 @@
 }
 
 .profile-modal-legal-link {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #222222;
     text-decoration: none;
     transition: color 0.2s;
@@ -1188,9 +1160,8 @@
 
 /* Выход */
 .profile-modal-logout {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #737373;
     background: none;
     border: none;
@@ -1226,9 +1197,8 @@
 }
 
 .profile-modal-loading p {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #737373;
 }
 
@@ -1248,16 +1218,14 @@
 }
 
 .profile-modal-order-info-label {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #737373;
 }
 
 .profile-modal-order-info-value {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #222222;
 }
 
@@ -1293,23 +1261,20 @@
 }
 
 .profile-modal-order-item-name {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #222222;
 }
 
 .profile-modal-order-item-quantity {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 10px;
-    font-weight: 600;
     color: #737373;
 }
 
 .profile-modal-order-item-price {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #222222;
 }
 
@@ -1321,14 +1286,13 @@
 }
 
 .profile-modal-order-total-label {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #222222;
 }
 
 .profile-modal-order-total-value {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 18px;
     font-weight: 700;
     color: #CF0025;
@@ -1388,7 +1352,7 @@
     align-items: center;
     justify-content: center;
     padding: 40px 20px;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     color: #737373;
 }
@@ -1408,7 +1372,7 @@
 }
 
 .profile-section-empty-text {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     color: #737373;
     text-align: center;
@@ -1459,14 +1423,13 @@
 
 /* Алиасы для обратной совместимости */
 .profile-section-label {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #737373;
 }
 
 .profile-section-input {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     padding: 12px 10px;
     border: none;
@@ -1489,7 +1452,7 @@
 }
 
 .profile-section-textarea {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     padding: 12px 16px;
     border: none;
@@ -1557,9 +1520,8 @@
 }
 
 .profile-section-checkbox-text {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #222222;
 }
 
@@ -1580,9 +1542,8 @@
 }
 
 .orders-history-subtitle {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #222222;
     margin: 0;
 }
@@ -1594,9 +1555,8 @@
 }
 
 .orders-history-month-title {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #737373;
     margin: 0;
 }
@@ -1663,32 +1623,28 @@
 }
 
 .orders-history-card-number {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #222222;
 }
 
 .orders-history-card-date {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 10px;
-    font-weight: 600;
     color: #737373;
     margin-top: 2px;
 }
 
 .orders-history-card-total {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 10px;
-    font-weight: 600;
     color: #737373;
     margin-top: 2px;
 }
 
 .orders-history-card-status {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 10px;
-    font-weight: 600;
     color: #737373;
     margin-top: auto;
 }
@@ -1731,9 +1687,8 @@
 
 /* Статус заказа */
 .order-detail-status-text {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #222222;
     text-align: center;
     margin-top: 0;
@@ -1741,7 +1696,7 @@
 
 /* Информация о доставке */
 .order-detail-delivery-info {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
     font-weight: 400;
     color: #737373;
@@ -1759,9 +1714,8 @@
 }
 
 .order-detail-section-title {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #222222;
     margin: 0;
 }
@@ -1780,14 +1734,13 @@
 }
 
 .order-detail-info-label {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #737373;
 }
 
 .order-detail-info-value {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     font-weight: 400;
     color: #222222;
@@ -1836,7 +1789,7 @@
 }
 
 .order-detail-checkbox-text {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     font-weight: 400;
     color: #222222;
@@ -1872,24 +1825,21 @@
 }
 
 .order-detail-item-name {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #222222;
 }
 
 .order-detail-item-quantity {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #CF0025;
     margin-top: auto;
 }
 
 .order-detail-item-price {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #222222;
     align-self: flex-end;
     margin-top: auto;
@@ -1914,9 +1864,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #222222;
 }
 
@@ -1936,9 +1885,8 @@
 }
 
 .order-detail-support-title {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #222222;
     margin: 0;
 }
@@ -2039,9 +1987,8 @@
 
 /* Описание */
 .auth-form-description {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #222222;
     text-align: center;
     margin: 0;
@@ -2072,9 +2019,8 @@
 
 /* Ссылка "Забыли пароль?" */
 .auth-form-forgot-link {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 10px;
-    font-weight: 600;
     color: #FDAFC0;
     background: none;
     border: none;
@@ -2103,17 +2049,15 @@
 }
 
 .auth-form-switch-text {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #737373;
     line-height: 1;
 }
 
 .auth-form-switch-link {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #222222;
     background: none;
     border: none;
@@ -2134,9 +2078,8 @@
 
 /* Юридическая информация */
 .auth-form-legal {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #737373;
     text-align: center;
     line-height: 1;
@@ -2170,9 +2113,8 @@
 }
 
 .auth-success-text {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #222222;
     text-align: center;
     line-height: 1.5;
@@ -2188,9 +2130,8 @@
     background-color: #CF0025;
     border: none;
     border-radius: 16px;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #F2DBE3;
     cursor: pointer;
     transition: opacity 0.2s;
@@ -2263,9 +2204,8 @@
 }
 
 .checkout-modal-title {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 24px;
-    font-weight: 600;
     color: #222222;
 }
 
@@ -2291,9 +2231,8 @@
     flex: 1;
     border: none;
     background-color: #FFFFFF;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #737373;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -2380,9 +2319,8 @@
 }
 
 .collapsible-block-title {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #222222;
 }
 
@@ -2418,9 +2356,8 @@
 }
 
 .checkout-form-label {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #737373;
 }
 
@@ -2430,7 +2367,7 @@
 }
 
 .checkout-form-input {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     padding: 10px 12px;
     border: 2px solid transparent;
@@ -2459,7 +2396,7 @@
 }
 
 .checkout-form-textarea {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     padding: 10px 12px;
     border: none;
@@ -2503,9 +2440,8 @@
 }
 
 .checkout-saved-addresses-link {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 10px;
-    font-weight: 600;
     color: #737373;
     background: none;
     border: none;
@@ -2529,9 +2465,8 @@
 }
 
 .checkout-toggle-label {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 10px;
-    font-weight: 600;
     color: #222222;
 }
 
@@ -2581,16 +2516,14 @@
 }
 
 .checkout-store-title {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #222222;
 }
 
 .checkout-show-map-link {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 10px;
-    font-weight: 600;
     color: #737373;
     background: none;
     border: none;
@@ -2642,17 +2575,15 @@
 }
 
 .checkout-store-city {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #222222;
 }
 
 .checkout-store-street,
 .checkout-store-hours {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    font-weight: 600;
     color: #222222;
 }
 
@@ -2662,7 +2593,7 @@
     align-items: flex-start;
     gap: 8px;
     cursor: pointer;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     color: #222222;
 }
@@ -2704,7 +2635,7 @@
 }
 
 .checkout-checkbox-hint {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
     color: #737373;
     margin: 0;
@@ -2746,22 +2677,20 @@
 }
 
 .checkout-cart-item-name {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 13px;
-    font-weight: 600;
     color: #222222;
 }
 
 .checkout-cart-item-quantity {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
     color: #737373;
 }
 
 .checkout-cart-item-price {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #222222;
     align-self: flex-start;
 }
@@ -2778,7 +2707,7 @@
 
 .checkout-promo-input {
     flex: 1;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
     padding: 12px 110px 12px 16px;
     border: none;
@@ -2808,9 +2737,8 @@
     background-color: #FDAFC0;
     border: none;
     border-radius: 8px;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #FFFFFF;
     cursor: pointer;
     transition: opacity 0.2s;
@@ -2831,7 +2759,7 @@
 }
 
 .checkout-promo-error {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
     font-weight: 500;
     color: #FF5255;
@@ -2840,7 +2768,7 @@
 }
 
 .checkout-promo-success {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
     font-weight: 500;
     color: #4CAF50;
@@ -2857,9 +2785,8 @@
 .checkout-total-row {
     display: flex;
     justify-content: space-between;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    font-weight: 600;
     color: #222222;
 }
 
@@ -2876,7 +2803,7 @@
     justify-content: center;
     padding: 40px;
     text-align: center;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 16px;
     color: #737373;
 }
@@ -2909,7 +2836,7 @@
 .address-autocomplete-suggestion {
     padding: 10px 12px;
     cursor: pointer;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 13px;
     color: #222222;
     transition: background-color 0.2s;
@@ -2949,7 +2876,6 @@
 
     .cart-modal-title {
         font-size: 20px;
-        font-weight: 600;
         color: #1a1a1a;
         margin: 0;
     }
@@ -3145,7 +3071,6 @@
 
     .cart-modal-title {
         font-size: 20px;
-        font-weight: 600;
         color: #1a1a1a;
         margin: 0;
     }
@@ -3505,7 +3430,7 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     margin-top: 4px;
     padding: 10px 12px;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Century Gothic', sans-serif;
     font-size: 13px;
     color: #737373;
     text-align: center;

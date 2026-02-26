@@ -665,8 +665,12 @@ curl http://127.0.0.1:8000/api/v1/stores/1/delivery-zones
 - `tag_id` (integer, optional) - фильтр по тегу
 - `search` (string, optional) - поиск по названию товара
 - `on_sale` (boolean, optional) - только товары со скидкой (sale_price не null)
+- `price_min` (number, optional) - минимальная цена (включительно)
+- `price_max` (number, optional) - максимальная цена (включительно)
 - `sort_by` (string, optional) - поле для сортировки: `sort_order` (по умолчанию), `price`, `name`, `created_at`
 - `sort_order` (string, optional) - направление сортировки: `asc` (по умолчанию), `desc`
+- `random` (boolean, optional) - случайный порядок выборки
+- `limit` (integer, optional) - максимальное количество возвращаемых товаров
 
 **Примеры запросов:**
 ```bash
@@ -684,6 +688,15 @@ curl http://127.0.0.1:8000/api/v1/products?tag_id=2
 
 # Только товары со скидкой
 curl http://127.0.0.1:8000/api/v1/products?on_sale=1
+
+# Товары до 2500 руб
+curl http://127.0.0.1:8000/api/v1/products?price_max=2500
+
+# Товары от 5000 руб
+curl http://127.0.0.1:8000/api/v1/products?price_min=5000
+
+# Товары в диапазоне цен
+curl http://127.0.0.1:8000/api/v1/products?price_min=1000&price_max=3000
 
 # Поиск по названию
 curl http://127.0.0.1:8000/api/v1/products?search=роза

@@ -116,6 +116,7 @@ const CategoryPage: React.FC = () => {
             id: product.id,
             name: product.name,
             price: product.sale_price || product.price,
+            ...(product.sale_price ? { original_price: product.price } : {}),
             quantity: 1,
             image: product.image,
         });
@@ -271,7 +272,7 @@ const CategoryPage: React.FC = () => {
                                     {/* Кнопка сортировки */}
                                     <div style={{ position: 'relative' }}>
                                         <button
-                                            className={`sort-button ${sortBy ? 'active' : ''}`}
+                                            className={`sort-button ${sortBy ? 'active' : ''} ${sortDropdownOpen ? 'open' : ''}`}
                                             onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
                                         >
                                             {!sortBy && (
@@ -353,10 +354,10 @@ const CategoryPage: React.FC = () => {
                                 )}
                             </div>
 
-                            {/* Блок "Ищу подарок" */}
+                            {/* Блок "Поводы" */}
                             {occasionTags.length > 0 && (
                                 <div className="block-container gift-finder">
-                                    <h2 className="gift-finder-title">Ищу подарок</h2>
+                                    <h2 className="gift-finder-title">Выберите по поводу</h2>
 
                                     <div className="tags-carousel">
                                         {/* Стрелка влево */}

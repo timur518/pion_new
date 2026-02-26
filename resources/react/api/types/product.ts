@@ -58,5 +58,7 @@ export interface ProductParams extends SortParams {
     on_sale?: boolean;
     random?: boolean;
     limit?: number;
+    price_min?: number;
+    price_max?: number;
 }
 

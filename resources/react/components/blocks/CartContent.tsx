@@ -163,6 +163,17 @@ const CartContent: React.FC<CartContentProps> = ({ onCheckout, showHeader = true
                                         <h2 className="cart-item-name">
                                             {item.name}
                                         </h2>
+                                        {/* Цены */}
+                                        <div className="cart-item-prices">
+                                            {item.original_price && (
+                                                <span className="cart-item-price-old">
+                                                    {parseFloat(item.original_price).toLocaleString('ru-RU')} ₽
+                                                </span>
+                                            )}
+                                            <span className="cart-item-price-sale">
+                                                {parseFloat(item.price).toLocaleString('ru-RU')} ₽
+                                            </span>
+                                        </div>
 
                                         {/* Нижняя часть: счетчик и цена */}
                                         <div className="cart-item-bottom">
@@ -187,11 +198,6 @@ const CartContent: React.FC<CartContentProps> = ({ onCheckout, showHeader = true
                                                 >
                                                     <Plus className="w-3 h-3 text-[#CF0025]" />
                                                 </button>
-                                            </div>
-
-                                            {/* Цена */}
-                                            <div className="cart-item-price">
-                                                {parseFloat(item.price).toLocaleString('ru-RU')} ₽
                                             </div>
                                         </div>
                                     </div>
