@@ -163,6 +163,16 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose, onCheckout }) =>
                                         />
                                         <div className="cart-item-content">
                                             <h2 className="cart-item-name">{item.name}</h2>
+                                            <div className="cart-item-prices">
+                                                {item.original_price && (
+                                                    <span className="cart-item-price-old">
+                                                        {parseFloat(item.original_price).toLocaleString('ru-RU')} ₽
+                                                    </span>
+                                                )}
+                                                <span className="cart-item-price-sale">
+                                                    {parseFloat(item.price).toLocaleString('ru-RU')} ₽
+                                                </span>
+                                            </div>
                                             <div className="cart-item-bottom">
                                                 <div className="cart-item-counter">
                                                     <button
@@ -170,7 +180,7 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose, onCheckout }) =>
                                                         aria-label="Уменьшить количество"
                                                         className="cart-item-counter-button"
                                                     >
-                                                        <Minus className="w-3 h-3 text-[#fc6c5f]" />
+                                                        <Minus className="w-3 h-3 text-[#CF0025]" />
                                                     </button>
                                                     <div className="cart-item-counter-value">{item.quantity}</div>
                                                     <button
@@ -178,18 +188,8 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose, onCheckout }) =>
                                                         aria-label="Увеличить количество"
                                                         className="cart-item-counter-button"
                                                     >
-                                                        <Plus className="w-3 h-3 text-[#fc6c5f]" />
+                                                        <Plus className="w-3 h-3 text-[#CF0025]" />
                                                     </button>
-                                                </div>
-                                                <div className="cart-item-prices">
-                                                    {item.original_price && (
-                                                        <span className="cart-item-price-old">
-                                                            {parseFloat(item.original_price).toLocaleString('ru-RU')} ₽
-                                                        </span>
-                                                    )}
-                                                    <span className="cart-item-price-sale">
-                                                        {parseFloat(item.price).toLocaleString('ru-RU')} ₽
-                                                    </span>
                                                 </div>
                                             </div>
                                         </div>
