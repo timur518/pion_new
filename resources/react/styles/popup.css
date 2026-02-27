@@ -3818,5 +3818,16 @@
     /* Список магазинов — второй (снизу) */
     .dp-modal-column-left {
         order: 1;
+        overflow: visible;
+    }
+
+    /* Кнопка "Выбрать магазин" — прилипает к низу экрана */
+    .dp-select-store-footer {
+        position: sticky;
+        bottom: 0;
+        z-index: 10;
+        background-color: #F3F3F3;
+        padding: 10px 0 18px;
+        margin-top: 4px;
     }
 }

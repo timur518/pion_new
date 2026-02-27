@@ -69,7 +69,7 @@ const StoreMap: React.FC<StoreMapProps> = ({ stores, cityLat, cityLng, selectedS
 
             const map = new ymaps.Map(containerRef.current, {
                 center: [centerLat, centerLng],
-                zoom: 13,
+                zoom: 10,
                 controls: ['zoomControl'],
             });
             mapRef.current = map;
@@ -289,13 +289,15 @@ const DeliveryPickupModal: React.FC<DeliveryPickupModalProps> = ({ isOpen, onClo
                                     ))}
                                 </div>
 
-                                <button
-                                    className={`btn-primary${selectedStoreId === null ? ' dp-select-btn' : ''}`}
-                                    onClick={handleSelectStore}
-                                    disabled={selectedStoreId === null}
-                                >
-                                    Выбрать магазин
-                                </button>
+                                <div className="dp-select-store-footer">
+                                    <button
+                                        className={`btn-primary${selectedStoreId === null ? ' dp-select-btn' : ''}`}
+                                        onClick={handleSelectStore}
+                                        disabled={selectedStoreId === null}
+                                    >
+                                        Выбрать магазин
+                                    </button>
+                                </div>
                             </div>
 
                             {/* Правая колонка — Яндекс Карта */}
