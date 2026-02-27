@@ -80,7 +80,7 @@ const EditProfile: React.FC<EditProfileProps> = ({ onBack }) => {
                 <div className="profile-section-form white-block">
                     <div className="profile-section-form-group">
                     <label htmlFor="email" className="profile-section-label">
-                        Email
+                        Эл. почта
                     </label>
                     <input
                         type="email"

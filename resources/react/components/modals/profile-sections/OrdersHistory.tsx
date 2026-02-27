@@ -45,10 +45,10 @@ const OrdersHistory: React.FC<OrdersHistoryProps> = ({ onBack, onViewOrder }) =>
     const getStatusColor = (status: Order['status']) => {
         const colorMap = {
             new: '#87CEEB',
-            processing: '#FDAFC0',
-            assembling: '#FDAFC0',
-            awaiting_delivery: '#FDAFC0',
-            delivering: '#FDAFC0',
+            processing: '#FFAE17',
+            assembling: '#FFAE17',
+            awaiting_delivery: '#FFAE17',
+            delivering: '#FFAE17',
             completed: '#75AC7D',
             cancelled: '#737373',
         };
@@ -181,23 +181,21 @@ const OrdersHistory: React.FC<OrdersHistoryProps> = ({ onBack, onViewOrder }) =>
                                                             {formatDateTime(order.created_at)}
                                                         </div>
                                                         <div className="orders-history-card-total">
-                                                            {parseFloat(order.total).toLocaleString('ru-RU')} р
+                                                            {parseFloat(order.total).toLocaleString('ru-RU')} ₽
                                                         </div>
                                                         <div className="orders-history-card-status">
+                                                            <div
+                                                                className="orders-history-card-status-badge"
+                                                                style={{ backgroundColor: getStatusColor(order.status) }}
+                                                            >
+                                                                <img
+                                                                    src={getStatusIcon(order.status)}
+                                                                    alt={getStatusText(order.status)}
+                                                                    style={{ maxWidth: '10px', height: 'auto' }}
+                                                                />
+                                                            </div>
                                                             {getStatusText(order.status)}
                                                         </div>
-                                                    </div>
-
-                                                    {/* Кружочек статуса */}
-                                                    <div
-                                                        className="orders-history-card-status-badge"
-                                                        style={{ backgroundColor: getStatusColor(order.status) }}
-                                                    >
-                                                        <img
-                                                            src={getStatusIcon(order.status)}
-                                                            alt={getStatusText(order.status)}
-                                                            style={{ maxWidth: '10px', height: 'auto' }}
-                                                        />
                                                     </div>
                                                 </button>
                                             );

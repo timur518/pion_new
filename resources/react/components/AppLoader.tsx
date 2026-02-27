@@ -18,52 +18,49 @@ interface AppLoaderProps {
 }
 
 const AppLoader: React.FC<AppLoaderProps> = ({ children }) => {
-    const { settings, loading: settingsLoading } = useSettings();
-    const { user, loading: authLoading } = useAuth();
-    const { cities, loading: citiesLoading } = useCities();
+    const { loading: settingsLoading } = useSettings();
+    const { loading: authLoading } = useAuth();
+    const { loading: citiesLoading } = useCities();
     const { isInitialized: cityInitialized } = useCity();
     const [showLoader, setShowLoader] = useState(true);
+    const [fadingOut, setFadingOut] = useState(false);
 
     useEffect(() => {
         // Проверяем, что все критичные данные загружены
         if (!settingsLoading && !authLoading && !citiesLoading && cityInitialized) {
-            // Небольшая задержка для плавности
-            const timer = setTimeout(() => {
-                setShowLoader(false);
-            }, 300);
-            return () => clearTimeout(timer);
+            // Запускаем fade-out анимацию
+            const fadeTimer = setTimeout(() => setFadingOut(true), 300);
+            // Убираем из DOM после завершения анимации
+            const removeTimer = setTimeout(() => setShowLoader(false), 800);
+            return () => {
+                clearTimeout(fadeTimer);
+                clearTimeout(removeTimer);
+            };
         }
     }, [settingsLoading, authLoading, citiesLoading, cityInitialized]);
-
-    const isLoading = settingsLoading || authLoading || citiesLoading || !cityInitialized;
 
     return (
         <>
             {/* Прелоадер поверх контента */}
             {showLoader && (
-                <div className="fixed inset-0 z-50 min-h-screen flex items-center justify-center bg-gradient-to-br from-pink-50 via-purple-50 to-pink-50 transition-opacity duration-300">
-                    <div className="text-center">
-                        {/* Индикатор загрузки */}
-                        <div className="flex flex-col items-center gap-4">
-                            {/* Спиннер */}
-                            <div className="relative w-16 h-16">
-                                <div className="absolute inset-0 border-4 border-pink-100 rounded-full"></div>
-                                <div className="absolute inset-0 border-4 border-pink-300 rounded-full border-t-transparent animate-spin"></div>
-                            </div>
+                <div
+                    className="fixed inset-0 z-50 min-h-screen flex items-center justify-center transition-opacity duration-500"
+                    style={{
+                        background: 'linear-gradient(45deg, #F58998, #F5CCD2)',
+                        opacity: fadingOut ? 0 : 1,
+                    }}
+                >
+                    <div className="flex flex-col items-center gap-4">
+                        {/* Крутящаяся картинка */}
+                        <img
+                            src="/images/preloader.png"
+                            alt="Загрузка"
+                            className="w-24 h-24 animate-spin"
+                            style={{ animationDuration: '1.5s' }}
+                        />
 
-                            {/* Текст загрузки */}
-                            <div className="text-sm text-gray-600">
-                                {settingsLoading && <p>Сажаем семена...</p>}
-                                {authLoading && <p>Поливаем ростки...</p>}
-                                {citiesLoading && <p>Проверяем грядки...</p>}
-                                {!settingsLoading && !authLoading && !citiesLoading && !cityInitialized && (
-                                    <p>Ищем ваш город...</p>
-                                )}
-                                {!settingsLoading && !authLoading && !citiesLoading && cityInitialized && (
-                                    <p>Запускаемся...</p>
-                                )}
-                            </div>
-                        </div>
+                        {/* Текст загрузки */}
+                        <p className="text-white text-base font-medium tracking-wide">Загрузка...</p>
                     </div>
                 </div>
             )}

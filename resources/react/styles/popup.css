@@ -163,7 +163,7 @@
 }
 
 .btn-primary:disabled {
-    background-color: #CCCCCC;
+    background-color: #FFAFBC;;
     cursor: not-allowed;
     opacity: 0.6;
 }
@@ -173,6 +173,7 @@
     background-color: #FFFFFF;
     border-radius: 16px;
     padding: 16px;
+    border: 1px solid #EDEDED;
 }
 
 /* Серый блок с закруглением */
@@ -330,7 +331,7 @@
     width: 380px;
     height: 600px;
     max-height: 600px;
-    background-color: #F9F9F9;
+    background-color: #F3F3F3;
     overflow: hidden;
 }
 
@@ -929,8 +930,8 @@
 }
 
 .profile-modal-orders {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
+    display: flex;
+    flex-direction: column;
     gap: 12px;
 }
 
@@ -975,46 +976,39 @@
     color: #222222;
 }
 
+.profile-modal-order-date {
+    font-family: 'Century Gothic', sans-serif;
+    font-size: 10px;
+    color: #737373;
+}
+
+.profile-modal-order-status-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.profile-modal-order-status-badge {
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .profile-modal-order-status {
     font-family: 'Century Gothic', sans-serif;
     font-size: 10px;
     color: #737373;
 }
 
-.profile-modal-all-orders {
-    display: flex;
-    flex-direction: column;
+/* Кнопка "Посмотреть все заказы" */
+.profile-modal-view-all-orders {
     justify-content: space-between;
-    align-items: flex-start;
-    background-color: #F9F9F9;
-    border-radius: 16px;
-    padding: 10px;
-    border: none;
-    cursor: pointer;
-    transition: background-color 0.2s;
-    height: 100%;
-}
-
-.profile-modal-all-orders:hover {
-    background-color: #F0F0F0;
-}
-
-.profile-modal-all-orders-text {
-    font-family: 'Century Gothic', sans-serif;
-    font-size: 12px;
-    color: #222222;
-    text-align: left;
-}
-
-.profile-modal-all-orders-arrow {
-    width: 35px;
-    height: 35px;
-    background-color: #FFFFFF;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    align-self: flex-end;
+    padding: 0 20px;
+    height: 45px;
 }
 
 /* Мои адреса - использует .white-block */
@@ -1039,15 +1033,17 @@
 }
 
 .profile-modal-address-card {
-    background-color: #F9F9F9;
-    border-radius: 24px;
-    padding: 10px;
+    background-color: #F3F3F3;
+    border-radius: 16px;
+    padding: 14px 10px;
     border: none;
     cursor: pointer;
     text-align: left;
     transition: background-color 0.2s;
     width: 100%;
 }
+
+.profile-modal-add-address {height: 45px;}
 
 .profile-modal-address-card:hover {
     background-color: #F0F0F0;
@@ -1087,12 +1083,12 @@
 .profile-modal-support-icon {
     width: 50px;
     height: 50px;
-    border-radius: 50%;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    background-color: #F9F9F9;
+    background-color: #F3F3F3;
     transition: background-color 0.2s;
     position: relative;
 }
@@ -1101,23 +1097,13 @@
     background-color: #F0F0F0;
 }
 
-/* Белый круг внутри серого */
-.profile-modal-support-icon::before {
-    content: '';
-    position: absolute;
-    width: 35px;
-    height: 35px;
-    border-radius: 50%;
-    background-color: #FFFFFF;
-}
-
 .profile-modal-support-icon svg,
 .profile-modal-support-icon img {
     width: 20px;
     height: 20px;
     position: relative;
     z-index: 1;
-    color: #FDAFC0;
+    color: #BE072E;
 }
 
 .profile-modal-support-text {
@@ -1434,7 +1420,7 @@
     padding: 12px 10px;
     border: none;
     border-radius: 16px;
-    background-color: #F9F9F9;
+    background-color: #F3F3F3;
     color: #222222;
     transition: background-color 0.2s;
     box-sizing: border-box;
@@ -1457,7 +1443,7 @@
     padding: 12px 16px;
     border: none;
     border-radius: 16px;
-    background-color: #F9F9F9;
+    background-color: #F3F3F3;
     color: #222222;
     transition: background-color 0.2s;
     resize: vertical;
@@ -1568,7 +1554,6 @@
 }
 
 .orders-history-card {
-    position: relative;
     background-color: #F9F9F9;
     border-radius: 16px;
     border: none;
@@ -1647,14 +1632,14 @@
     font-size: 10px;
     color: #737373;
     margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .orders-history-card-status-badge {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    width: 26px;
-    height: 26px;
+    width: 23px;
+    height: 23px;
     border-radius: 50%;
     flex-shrink: 0;
     display: flex;
@@ -1833,7 +1818,7 @@
 .order-detail-item-quantity {
     font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
-    color: #CF0025;
+    color: #BE072E;
     margin-top: auto;
 }
 
@@ -1899,7 +1884,7 @@
 .order-detail-support-button {
     width: 50px;
     height: 50px;
-    border-radius: 50%;
+    border-radius: 8px;
     background-color: #FFFFFF;
     display: flex;
     align-items: center;
@@ -1926,7 +1911,7 @@
 }
 
 .order-detail-support-icon path {
-    fill: #FDAFC0;
+    fill: #BE072E;
 }
 
 /* Скелетон для загрузки подразделов */
@@ -2372,7 +2357,7 @@
     padding: 10px 12px;
     border: 2px solid transparent;
     border-radius: 8px;
-    background-color: #F9F9F9;
+    background-color: #F3F3F3;
     color: #222222;
     transition: background-color 0.2s, border-color 0.2s;
 }
@@ -2401,7 +2386,7 @@
     padding: 10px 12px;
     border: none;
     border-radius: 8px;
-    background-color: #F9F9F9;
+    background-color: #F3F3F3;
     color: #222222;
     resize: vertical;
     min-height: 60px;
@@ -2700,7 +2685,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    background-color: #F9F9F9;
+    background-color: #F3F3F3;
     border-radius: 8px;
     overflow: hidden;
 }
@@ -2734,7 +2719,7 @@
     top: 50%;
     transform: translateY(-50%);
     padding: 8px 16px;
-    background-color: #FDAFC0;
+    background-color: #BE072E;
     border: none;
     border-radius: 8px;
     font-family: 'Century Gothic', sans-serif;
@@ -2755,7 +2740,7 @@
 }
 
 .checkout-promo-button-remove {
-    background-color: #FF5255;
+    background-color: #FDAFC0;
 }
 
 .checkout-promo-error {
@@ -3136,17 +3121,9 @@
         max-height: none !important;
     }
 
-    /* Фиксируем высоту карточек заказов на мобильных */
+    /* Карточка заказа на мобильных */
     .profile-modal-order-card {
-        height: 100px !important;
-        min-height: 100px !important;
-        max-height: 100px !important;
-    }
-
-    .profile-modal-all-orders {
-        height: 100px !important;
-        min-height: 100px !important;
-        max-height: 100px !important;
+        min-height: 100px;
     }
 
     /* ============================================
@@ -3785,7 +3762,7 @@
 
     .dp-modal-container.expanded {
         width: 100%;
-        height: 85vh;
+        height: auto;
         max-height: 85vh;
         border-radius: 24px 24px 0 0;
         padding: 0;
@@ -3793,6 +3770,7 @@
 
     .dp-stores-screen {
         overflow-y: auto;
+        min-height: 0;
     }
 
     .dp-modal-columns {

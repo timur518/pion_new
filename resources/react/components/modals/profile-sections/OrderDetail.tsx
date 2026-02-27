@@ -43,10 +43,10 @@ const OrderDetail: React.FC<OrderDetailProps> = ({ orderId, onBack }) => {
     const getStatusColor = (status: Order['status']) => {
         const colorMap = {
             new: '#87CEEB',
-            processing: '#FDAFC0',
-            assembling: '#FDAFC0',
-            awaiting_delivery: '#FDAFC0',
-            delivering: '#FDAFC0',
+            processing: '#FFAE17',
+            assembling: '#FFAE17',
+            awaiting_delivery: '#FFAE17',
+            delivering: '#FFAE17',
             completed: '#75AC7D',
             cancelled: '#737373',
         };

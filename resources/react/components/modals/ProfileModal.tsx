@@ -10,6 +10,10 @@ import { Telegram } from '@/components/icons';
 import { ProfileSectionSkeleton } from './profile-sections';
 import { PublicOfferModal, PrivacyPolicyModal, CookiePolicyModal, DataProcessingConsentModal, DeliveryPaymentModal } from './legal-modals';
 import waIcon from '/public/images/icons/wa.svg';
+import inprocessIcon from '/public/images/icons/inprocess.svg';
+import completedIcon from '/public/images/icons/completed.svg';
+import cancelledIcon from '/public/images/icons/cancelled.svg';
+import hourglassIcon from '/public/images/icons/hourglass.svg';
 
 // Ленивая загрузка подразделов
 const EditProfile = lazy(() => import('./profile-sections/EditProfile'));
@@ -58,6 +62,36 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, initialOrd
             cancelled: 'Отменен',
         };
         return statusMap[status] || status;
+    };
+
+    const getStatusColor = (status: string) => {
+        const colorMap: Record<string, string> = {
+            new: '#87CEEB',
+            processing: '#FFAE17',
+            assembling: '#FFAE17',
+            awaiting_delivery: '#FFAE17',
+            delivering: '#FFAE17',
+            completed: '#75AC7D',
+            cancelled: '#737373',
+        };
+        return colorMap[status] || '#737373';
+    };
+
+    const getStatusIcon = (status: string) => {
+        if (status === 'new') return hourglassIcon;
+        if (status === 'completed') return completedIcon;
+        if (status === 'cancelled') return cancelledIcon;
+        return inprocessIcon;
+    };
+
+    const formatOrderDateTime = (dateString: string) => {
+        const date = new Date(dateString);
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        return `${day}.${month}.${year} в ${hours}:${minutes}`;
     };
 
     // Обновление данных при открытии модального окна
@@ -234,26 +268,39 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, initialOrd
                                                 <div className="profile-modal-order-number">
                                                     Заказ №{lastActiveOrder.order_number}
                                                 </div>
-                                                <div className="profile-modal-order-status">
-                                                    {getStatusText(lastActiveOrder.status)}
+                                                <div className="profile-modal-order-date">
+                                                    {formatOrderDateTime(lastActiveOrder.created_at)}
+                                                </div>
+                                                <div className="profile-modal-order-status-row">
+                                                    <div
+                                                        className="profile-modal-order-status-badge"
+                                                        style={{ backgroundColor: getStatusColor(lastActiveOrder.status) }}
+                                                    >
+                                                        <img
+                                                            src={getStatusIcon(lastActiveOrder.status)}
+                                                            alt={getStatusText(lastActiveOrder.status)}
+                                                            style={{ maxWidth: '10px', height: 'auto' }}
+                                                        />
+                                                    </div>
+                                                    <span className="profile-modal-order-status">
+                                                        {getStatusText(lastActiveOrder.status)}
+                                                    </span>
                                                 </div>
                                             </div>
                                         </button>
                                     )}
-
-                                    {/* Все заказы */}
-                                    <button
-                                        onClick={() => navigateToSection('orders-history')}
-                                        className="profile-modal-all-orders"
-                                    >
-                                        <span className="profile-modal-all-orders-text">Все заказы</span>
-                                        <div className="profile-modal-all-orders-arrow">
-                                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                                                <path d="M4 2L8 6L4 10" stroke="#737373" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                            </svg>
-                                        </div>
-                                    </button>
                                 </div>
+
+                                {/* Кнопка "Посмотреть все заказы" */}
+                                <button
+                                    onClick={() => navigateToSection('orders-history')}
+                                    className="profile-modal-view-all-orders btn-primary"
+                                >
+                                    <span>Посмотреть все заказы</span>
+                                    <svg width="8" height="14" viewBox="0 0 8 14" fill="none">
+                                        <path d="M1.5 1L7.5 7L1.5 13" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                    </svg>
+                                </button>
                             </div>
                         </div>
 
@@ -365,7 +412,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, initialOrd
 
                                 {/* 7. Выход */}
                                 <button onClick={handleLogout} className="profile-modal-logout">
-                                    Выйти
+                                    Выйти из аккаунта
                                 </button>
                             </div>
                         )}

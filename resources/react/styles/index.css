@@ -209,7 +209,7 @@ body {
 .city-selector-icon {
     width: 35px;
     height: 35px;
-    margin: 10px 5px 10px 10px;
+    margin: 8px 5px 10px 5px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -577,11 +577,11 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
-    background: rgba(252, 108, 95, 0.15);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(255, 175, 188, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border: none;
-    border-radius: 32px;
+    border-radius: 16px;
     padding: 8px 12px 8px 8px;
     cursor: pointer;
     transition: opacity 0.2s ease;
@@ -685,11 +685,11 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(252, 108, 95, 0.15);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(255, 175, 188, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border: none;
-    border-radius: 50%;
+    border-radius: 16px;
     width: 40px;
     height: 40px;
     cursor: pointer;
@@ -2748,7 +2748,7 @@ body {
 
 .mobile-bottom-menu-content {
     background-color: #CF0025;
-    border-radius: 100px;
+    border-radius: 16px;
     padding: 10px 10px 10px 20px; /* Слева 20px, остальные 10px */
     display: grid;
     grid-template-columns: 1fr 1fr auto;
@@ -2766,19 +2766,19 @@ body {
     border: none;
     cursor: pointer;
     padding: 0;
-    color: #F2DBE3;
+    color: #FFFFFF;
 }
 
 .mobile-bottom-menu-icon {
     width: 18px;
     height: 18px;
-    /* Меняем цвет иконки на #F2DBE3 */
     filter: brightness(0) saturate(100%) invert(93%) sepia(8%) saturate(1044%) hue-rotate(287deg) brightness(98%) contrast(93%);
 }
 
 .mobile-bottom-menu-label {
     font-size: 12px;
-    color: #F2DBE3;
+    color: #FFFFFF;
+    margin-bottom:-3px;
 }
 
 /* Кнопка корзины */
@@ -2788,7 +2788,7 @@ body {
     gap: 8px;
     background-color: #FFFFFF;
     border: none;
-    border-radius: 32px;
+    border-radius: 8px;
     padding: 13px 10px; /* Верхний и нижний отступ увеличен на 5px (было 8px, стало 13px) */
     cursor: pointer;
     transition: opacity 0.2s ease;
@@ -2807,6 +2807,7 @@ body {
     font-size: 12px;
     color: #CF0025;
     white-space: nowrap;
+    margin-bottom:-3px;
 }
 /* Показываем меню на планшетах */
 @media (max-width: 1250px){

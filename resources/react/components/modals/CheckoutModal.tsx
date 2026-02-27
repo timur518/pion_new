@@ -695,11 +695,11 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                             )}
                                         </div>
                                         <div className="checkout-store-address">
-                                            <svg className="checkout-store-icon" width="15" height="17" viewBox="0 0 15 17" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M2.65795 2.61188C3.88387 1.41048 5.53439 0.741414 7.25084 0.750083C8.96729 0.758752 10.611 1.44445 11.8247 2.65818C13.0384 3.87191 13.7241 5.51559 13.7328 7.23204C13.7415 8.94849 13.0724 10.599 11.871 11.8249L8.42762 15.2683C8.1191 15.5767 7.70072 15.75 7.26447 15.75C6.82823 15.75 6.40984 15.5767 6.10133 15.2683L2.65795 11.8249C1.4363 10.6032 0.75 8.94616 0.75 7.21841C0.75 5.49065 1.4363 3.83365 2.65795 2.61188Z" stroke="#222222" strokeWidth="1.5" strokeLinejoin="round"/>
-                                                <path d="M7.26466 9.68605C8.62757 9.68605 9.73244 8.58119 9.73244 7.21827C9.73244 5.85535 8.62757 4.75049 7.26466 4.75049C5.90174 4.75049 4.79688 5.85535 4.79688 7.21827C4.79688 8.58119 5.90174 9.68605 7.26466 9.68605Z" stroke="#222222" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                            <svg width="11" height="14" className="checkout-store-icon" viewBox="0 0 11 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M5.5 0C2.46747 0 5.59926e-05 2.5123 5.59926e-05 5.5965C-0.0198813 10.108 5.291 13.8488 5.5 14C5.5 14 11.0199 10.108 10.9999 5.6C10.9999 2.5123 8.53253 0 5.5 0ZM5.5 8.4C3.98064 8.4 2.75003 7.147 2.75003 5.6C2.75003 4.053 3.98064 2.8 5.5 2.8C7.01936 2.8 8.24997 4.053 8.24997 5.6C8.24997 7.147 7.01936 8.4 5.5 8.4Z" fill="#CF0025"/>
                                             </svg>
-                                            <div className="checkout-store-details">
+
+                                        <div className="checkout-store-details">
                                                 <div className="checkout-store-city">{stores.length > 0 ? stores[0].city?.name : 'Город'}</div>
                                                 <div className="checkout-store-street">{stores.length > 0 ? stores[0].address : 'Адрес магазина'}</div>
                                                 {stores.length > 0 && stores[0].working_hours && (
