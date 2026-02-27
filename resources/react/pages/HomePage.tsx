@@ -108,8 +108,8 @@ const HomePage: React.FC = () => {
                                 onProductClick={handleProductClick}
                             />
 
-                            {/* Собрать букет */}
-                            <BouquetBuilder />
+                            {/* Собрать букет
+                            <BouquetBuilder /> */}
 
                             {/* Footer внутри центральной колонки */}
                             <Footer />
