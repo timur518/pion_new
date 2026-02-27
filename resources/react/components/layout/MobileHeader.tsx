@@ -9,7 +9,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCities } from '@/contexts';
-import { useCity } from '@/hooks';
+import { useCity, useStores, useModals } from '@/hooks';
 import { productService } from '@/api/services';
 import { SearchSuggestions } from '@/components/common';
 import type { SearchSuggestion } from '@/components/common/SearchSuggestions';
@@ -18,11 +18,9 @@ import markerIcon from '/public/images/icons/marker.svg';
 const MobileHeader: React.FC = () => {
     const navigate = useNavigate();
     const { cities, loading: citiesLoading } = useCities();
-    const { selectedCityId, setSelectedCityId, isInitialized: cityInitialized } = useCity();
-
-    // City dropdown state
-    const [isCityDropdownOpen, setIsCityDropdownOpen] = useState(false);
-    const cityDropdownRef = useRef<HTMLDivElement>(null);
+    const { selectedCityId, selectedStoreId, isInitialized: cityInitialized } = useCity();
+    const { stores } = useStores({ city_id: selectedCityId || undefined });
+    const { openDeliveryPickupModal } = useModals();
 
     // Search state
     const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -37,12 +35,9 @@ const MobileHeader: React.FC = () => {
     const searchInputRef = useRef<HTMLInputElement>(null);
     const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-    // Закрытие dropdown и поиска при клике вне
+    // Закрытие поиска при клике вне
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
-            if (cityDropdownRef.current && !cityDropdownRef.current.contains(event.target as Node)) {
-                setIsCityDropdownOpen(false);
-            }
             if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
                 setShowSuggestions(false);
                 // Закрываем поиск если кликнули вне и поле пустое
@@ -122,6 +117,7 @@ const MobileHeader: React.FC = () => {
     }, [searchQuery, selectedCityId]);
 
     const currentCity = cities.find(city => city.id === selectedCityId);
+    const currentStore = stores.find(s => s.id === selectedStoreId) ?? (stores.length > 0 ? stores[0] : null);
 
     const getCityDisplayText = () => {
         if (citiesLoading || !cityInitialized) {
@@ -197,36 +193,20 @@ const MobileHeader: React.FC = () => {
     return (
         <header className="mobile-header">
             <div className="mobile-header-content">
-                {/* Кнопка выбора города */}
-                <div className={`relative mobile-city-wrapper ${isSearchOpen ? 'hidden' : ''}`} ref={cityDropdownRef}>
+                {/* Кнопка выбора города — открывает попап */}
+                <div className={`mobile-city-wrapper ${isSearchOpen ? 'hidden' : ''}`}>
                     <button
-                        onClick={() => setIsCityDropdownOpen(!isCityDropdownOpen)}
-                        className={`mobile-city-button ${isCityDropdownOpen ? 'open' : ''}`}
+                        onClick={() => openDeliveryPickupModal()}
+                        className="mobile-city-button"
                     >
                         <img src={markerIcon} alt="Город" className="mobile-city-icon" />
                         <span className="mobile-city-text">
-                            {getCityDisplayText()}
+                            <span className="mobile-city-name">{getCityDisplayText()}</span>
+                            {currentStore?.address && (
+                                <span className="mobile-city-address">{currentStore.address}</span>
+                            )}
                         </span>
                     </button>
-
-                    {/* Dropdown городов */}
-                    <div className={`mobile-city-dropdown ${isCityDropdownOpen ? 'open' : ''}`}>
-                        {cities.map((city) => (
-                            <button
-                                key={city.id}
-                                onClick={() => {
-                                    setSelectedCityId(city.id);
-                                    setIsCityDropdownOpen(false);
-                                }}
-                                className={`mobile-city-dropdown-item ${
-                                    city.id === selectedCityId ? 'active' : ''
-                                }`}
-                            >
-                                <img src={markerIcon} alt="Город" className="mobile-city-dropdown-icon" />
-                                <span className="mobile-city-dropdown-text">{city.name}</span>
-                            </button>
-                        ))}
-                    </div>
                 </div>
 
                 {/* Обёртка для поиска и подсказок */}

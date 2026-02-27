@@ -595,12 +595,32 @@ body {
     width: 20px;
     height: 20px;
     filter: brightness(0) invert(1); /* Делаем иконку белой */
+    margin-top: 1px;
+    flex-shrink: 0;
 }
 
 .mobile-city-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+}
+
+.mobile-city-name {
     font-size: 14px;
     color: #FFFFFF;
     white-space: nowrap;
+    line-height: 1.2;
+}
+
+.mobile-city-address {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.75);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 160px;
+    line-height: 1.2;
 }
 
 /* Dropdown городов (мобильный) */
