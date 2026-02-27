@@ -3791,9 +3791,14 @@
         padding: 0;
     }
 
+    .dp-stores-screen {
+        overflow-y: auto;
+    }
+
     .dp-modal-columns {
         grid-template-columns: 1fr;
-        overflow-y: auto;
+        overflow: visible;
+        flex: none;
         -ms-overflow-style: none;
         scrollbar-width: none;
     }
@@ -3802,7 +3807,16 @@
         display: none;
     }
 
+    /* Карта — первой (сверху) */
     .dp-modal-column-right {
+        order: -1;
+        height: 220px;
         min-height: 220px;
+        border-radius: 16px;
+    }
+
+    /* Список магазинов — второй (снизу) */
+    .dp-modal-column-left {
+        order: 1;
     }
 }

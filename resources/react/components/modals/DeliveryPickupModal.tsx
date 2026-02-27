@@ -148,7 +148,7 @@ const DeliveryPickupModal: React.FC<DeliveryPickupModalProps> = ({ isOpen, onClo
 
     const { cities } = useCities();
     const { stores } = useStores();
-    const { setSelectedCityId } = useCity();
+    const { setSelectedCityId, setSelectedStoreId: setAppStoreId } = useCity();
 
     useEffect(() => {
         if (isOpen) {
@@ -196,8 +196,9 @@ const DeliveryPickupModal: React.FC<DeliveryPickupModalProps> = ({ isOpen, onClo
 
     const handleCityClick = (cityData: CityData) => {
         if (cityData.stores.length === 1) {
-            // Один магазин — сразу выбираем город и закрываем
+            // Один магазин — сразу выбираем город, магазин и закрываем
             setSelectedCityId(cityData.cityId);
+            setAppStoreId(cityData.stores[0].id);
             handleClose();
         } else {
             // Несколько магазинов — показываем список выбора
@@ -222,6 +223,7 @@ const DeliveryPickupModal: React.FC<DeliveryPickupModalProps> = ({ isOpen, onClo
     const handleSelectStore = () => {
         if (selectedStoreId === null || !selectedCityData) return;
         setSelectedCityId(selectedCityData.cityId);
+        setAppStoreId(selectedStoreId);
         handleClose();
     };
 

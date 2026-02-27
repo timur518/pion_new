@@ -9,9 +9,13 @@ import { CookieManager } from '@/api/utils/cookieManager';
 import { AuthContext } from './AuthContext';
 import { authService } from '@/api/services';
 
+const STORE_STORAGE_KEY = 'pionflo_selected_store_id';
+
 interface CityContextType {
     selectedCityId: number | null;
     setSelectedCityId: (cityId: number) => void;
+    selectedStoreId: number | null;
+    setSelectedStoreId: (storeId: number | null) => void;
     isInitialized: boolean;
 }
 
@@ -25,6 +29,10 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
     const { cities, loading: citiesLoading } = useCities();
     const [searchParams, setSearchParams] = useSearchParams();
     const [selectedCityId, setSelectedCityId] = useState<number | null>(null);
+    const [selectedStoreId, setSelectedStoreId] = useState<number | null>(() => {
+        const saved = localStorage.getItem(STORE_STORAGE_KEY);
+        return saved ? parseInt(saved, 10) : null;
+    });
     const [isInitialized, setIsInitialized] = useState(false);
     const authContext = useContext(AuthContext);
 
@@ -107,6 +115,12 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
 
     // Обновляем город при изменении пользователем
     const handleSetSelectedCityId = async (cityId: number) => {
+        // Если сменился город — сбрасываем выбранный магазин
+        if (cityId !== selectedCityId) {
+            setSelectedStoreId(null);
+            localStorage.removeItem(STORE_STORAGE_KEY);
+        }
+
         setSelectedCityId(cityId);
 
         // Обновляем URL параметр
@@ -128,10 +142,22 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
         }
     };
 
+    // Устанавливаем выбранный магазин и сохраняем в localStorage
+    const handleSetSelectedStoreId = (storeId: number | null) => {
+        setSelectedStoreId(storeId);
+        if (storeId === null) {
+            localStorage.removeItem(STORE_STORAGE_KEY);
+        } else {
+            localStorage.setItem(STORE_STORAGE_KEY, String(storeId));
+        }
+    };
+
     return (
         <CityContext.Provider value={{
             selectedCityId,
             setSelectedCityId: handleSetSelectedCityId,
+            selectedStoreId,
+            setSelectedStoreId: handleSetSelectedStoreId,
             isInitialized
         }}>
             {children}

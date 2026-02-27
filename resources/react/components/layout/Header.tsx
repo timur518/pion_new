@@ -24,7 +24,7 @@ const Header: React.FC = () => {
     const { settings } = useSettings();
     const { cities, loading: citiesLoading } = useCities();
     const { user } = useAuth();
-    const { selectedCityId, isInitialized: cityInitialized } = useCity();
+    const { selectedCityId, selectedStoreId, isInitialized: cityInitialized } = useCity();
     const { stores } = useStores({ city_id: selectedCityId || undefined });
     const navigate = useNavigate();
 
@@ -51,7 +51,7 @@ const Header: React.FC = () => {
     }, []);
 
     const currentCity = cities.find(city => city.id === selectedCityId);
-    const currentStore = stores.length > 0 ? stores[0] : null;
+    const currentStore = stores.find(s => s.id === selectedStoreId) ?? (stores.length > 0 ? stores[0] : null);
     const telegramUrl = currentStore?.social_links?.telegram_chat;
 
     // Определяем текст для отображения
