@@ -224,8 +224,8 @@ const TagPage: React.FC = () => {
                                 )}
                             </div>
 
-                            {/* Блок "Собрать свой букет" */}
-                            <BouquetBuilder />
+                            {/* Блок "Собрать свой букет"
+                            <BouquetBuilder /> */}
 
                             {/* Footer */}
                             <Footer />

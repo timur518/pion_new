@@ -147,7 +147,7 @@
     border-radius: 16px;
     font-family: 'Century Gothic', sans-serif;
     font-size: 14px;
-    color: #F2DBE3;
+    color: #FFFFFF;
     letter-spacing: -0.28px;
     line-height: 14px;
     cursor: pointer;
@@ -3434,4 +3434,375 @@
     font-size: 13px;
     color: #737373;
     text-align: center;
+}
+
+
+/* ============================================
+   DELIVERY PICKUP MODAL - Выбор способа получения
+   ============================================ */
+
+/* Оверлей */
+.dp-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    animation: modalFadeIn 0.3s ease forwards;
+}
+
+.dp-modal-overlay.closing {
+    animation: modalFadeOut 0.3s ease forwards;
+}
+
+/* Контейнер — компактный (список городов) */
+.dp-modal-container {
+    position: relative;
+    width: 400px;
+    max-height: 520px;
+    background-color: #F3F3F3;
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                max-height 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    animation: modalSlideIn 0.3s ease forwards;
+}
+
+/* Расширенный контейнер (магазины города) */
+.dp-modal-container.expanded {
+    width: 755px;
+    max-height: 650px;
+    height: 650px;
+}
+
+.dp-modal-container.closing {
+    animation: modalSlideOut 0.3s ease forwards;
+}
+
+/* Кнопка закрыть */
+.dp-modal-close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    z-index: 2;
+    cursor: pointer;
+    border: none;
+}
+
+/* Компактный вид — контент (список городов) */
+.dp-modal-content {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow: hidden;
+    transition: opacity 0.18s ease;
+}
+
+/* Обёртка экрана магазинов — flex-колонка */
+.dp-stores-screen {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+    transition: opacity 0.18s ease;
+}
+
+/* Шапка экрана магазинов: кнопка «назад» + название города — во всю ширину */
+.dp-modal-header-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    padding: 20px 20px 10px 20px;
+}
+
+.dp-modal-title--stores {
+    padding-right: 45px; /* место под крестик */
+    font-size: 18px;
+}
+
+/* Кнопка «назад» */
+.dp-back-btn {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+}
+
+.dp-back-btn:hover {
+    background-color: #F0F0F0;
+}
+
+/* Стрелка вправо у города с несколькими магазинами */
+.dp-city-chevron {
+    flex-shrink: 0;
+    opacity: 0.5;
+}
+
+/* Заголовок */
+.dp-modal-title {
+    font-family: 'Century Gothic', sans-serif;
+    font-size: 20px;
+    color: #222222;
+    line-height: 1.3;
+    padding-right: 45px;
+}
+
+/* Кнопки "Выбрать адрес" и "Выбрать магазин" */
+.dp-select-btn {
+    background-color: #FFAFBC;
+}
+
+/* Белый блок адреса доставки */
+.dp-delivery-block {
+    background-color: #FFFFFF;
+    border-radius: 16px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.dp-delivery-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    font-family: 'Century Gothic', sans-serif;
+    font-size: 14px;
+    color: #222222;
+    background: transparent;
+    padding: 0;
+}
+
+.dp-delivery-input::placeholder {
+    color: #CCCCCC;
+}
+
+.dp-delivery-hint {
+    font-family: 'Century Gothic', sans-serif;
+    font-size: 11px;
+    color: #ABABAB;
+    margin: 0 0 6px;
+}
+
+/* Статус проверки зоны доставки */
+.dp-delivery-status {
+    font-family: 'Century Gothic', sans-serif;
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+}
+
+.dp-delivery-status.checking {
+    color: #888888;
+    background-color: #F3F3F3;
+}
+
+.dp-delivery-status.ok {
+    color: #1a7a3c;
+    background-color: #eaf6ee;
+}
+
+.dp-delivery-status.error {
+    color: #CF0025;
+    background-color: #fff0f2;
+}
+
+/* Дисклеймер */
+.dp-disclaimer {
+    font-family: 'Century Gothic', sans-serif;
+    font-size: 11px;
+    color: #ABABAB;
+    text-align: center;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* ---- Расширенный вид (самовывоз) ---- */
+
+.dp-modal-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    flex: 1;
+    padding: 0 20px 20px 20px;
+    overflow: hidden;
+}
+
+.dp-modal-column-left {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+}
+
+.dp-modal-column-right {
+    background-color: #FFFFFF;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+/* Список магазинов */
+.dp-stores-block {
+    flex: 1;
+    min-height: 0;
+    background-color: #FFFFFF;
+    border-radius: 16px;
+    padding: 15px;
+    overflow-y: auto;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.dp-stores-block::-webkit-scrollbar {
+    display: none;
+}
+
+.dp-stores-empty {
+    font-family: 'Century Gothic', sans-serif;
+    font-size: 13px;
+    color: #ABABAB;
+    text-align: center;
+    padding: 20px 0;
+}
+
+/* Группа по городу */
+.dp-stores-city-group {
+    margin-bottom: 16px;
+}
+
+.dp-stores-city-group:last-child {
+    margin-bottom: 0;
+}
+
+.dp-stores-city-name {
+    font-family: 'Century Gothic', sans-serif;
+    font-size: 11px;
+    color: #ABABAB;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    padding-left: 4px;
+}
+
+/* Карточка магазина */
+.dp-store-item {
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 10px;
+    background: #F3F3F3;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.dp-store-item-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.dp-store-check {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: #CF0025;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dp-store-item:last-child {
+    margin-bottom: 0;
+}
+
+.dp-store-item:hover {
+    background-color: #F9F9F9;
+}
+
+.dp-store-item.active {
+    background-color: rgba(190, 7, 46, 0.08);
+}
+
+.dp-store-address {
+    font-family: 'Century Gothic', sans-serif;
+    font-size: 13px;
+    color: #222222;
+}
+
+.dp-store-hours {
+    font-family: 'Century Gothic', sans-serif;
+    font-size: 11px;
+    color: #737373;
+    margin-top: 2px;
+}
+
+
+/* ============================================
+   DELIVERY PICKUP MODAL — Мобильная версия
+   ============================================ */
+
+@media (max-width: 768px) {
+    .dp-modal-overlay {
+        align-items: flex-end;
+    }
+
+    .dp-modal-container {
+        width: 100%;
+        border-radius: 24px 24px 0 0;
+        animation: slideInFromBottom 0.3s ease forwards;
+    }
+
+    .dp-modal-container.closing {
+        animation: slideOutToBottom 0.3s ease forwards;
+    }
+
+    .dp-modal-container.expanded {
+        width: 100%;
+        height: 85vh;
+        max-height: 85vh;
+        border-radius: 24px 24px 0 0;
+        padding: 0;
+    }
+
+    .dp-modal-columns {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .dp-modal-columns::-webkit-scrollbar {
+        display: none;
+    }
+
+    .dp-modal-column-right {
+        min-height: 220px;
+    }
 }

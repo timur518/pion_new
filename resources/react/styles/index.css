@@ -187,12 +187,13 @@ body {
     display: flex;
     align-items: center;
     vertical-align: middle;
-    gap: 8px;
     background-color: #F3F3F3;
     border: none;
     border-radius: 16px;
     padding: 0;
-    width: 200px;
+    width: auto;
+    min-width: 160px;
+    max-width: 280px;
     cursor: pointer;
     transition: opacity 0.2s ease, border-radius 0.3s ease;
 }
@@ -208,7 +209,7 @@ body {
 .city-selector-icon {
     width: 35px;
     height: 35px;
-    margin: 10px;
+    margin: 10px 5px 10px 10px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -222,12 +223,25 @@ body {
 }
 
 .city-selector-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-right: 12px;
+}
+
+.city-selector-name {
     font-size: 14px;
+    line-height: 1;
     color: #737373;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    padding-right: 8px;
+}
+
+.city-selector-address {
+    font-size: 11px;
+    line-height: 1;
+    color: #ABABAB;
+    white-space: nowrap;
+    margin-top: 3px;
 }
 
 /* Dropdown городов */

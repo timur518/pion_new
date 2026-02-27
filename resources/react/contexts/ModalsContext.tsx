@@ -18,6 +18,7 @@ import {
     CheckoutModal,
     CategoriesModal,
     CartModal,
+    DeliveryPickupModal,
 } from '@/components/modals';
 import { MobileBottomMenu } from '@/components';
 
@@ -31,6 +32,7 @@ interface ModalsContextType {
     openCheckoutModal: () => void;
     openCategoriesModal: () => void;
     openCartModal: () => void;
+    openDeliveryPickupModal: () => void;
 
     // Закрытие модальных окон
     closeAllModals: () => void;
@@ -66,6 +68,7 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
     const [checkoutModalOpen, setCheckoutModalOpen] = useState(false);
     const [categoriesModalOpen, setCategoriesModalOpen] = useState(false);
     const [cartModalOpen, setCartModalOpen] = useState(false);
+    const [deliveryPickupModalOpen, setDeliveryPickupModalOpen] = useState(false);
 
     // Обработка URL параметров при возврате из YooKassa
     useEffect(() => {
@@ -128,6 +131,7 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
     const openCheckoutModal = useCallback(() => setCheckoutModalOpen(true), []);
     const openCategoriesModal = useCallback(() => setCategoriesModalOpen(true), []);
     const openCartModal = useCallback(() => setCartModalOpen(true), []);
+    const openDeliveryPickupModal = useCallback(() => setDeliveryPickupModalOpen(true), []);
 
     const closeAllModals = useCallback(() => {
         setAuthModalOpen(false);
@@ -137,6 +141,7 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
         setCheckoutModalOpen(false);
         setCategoriesModalOpen(false);
         setCartModalOpen(false);
+        setDeliveryPickupModalOpen(false);
     }, []);
 
     // Обработчики
@@ -277,6 +282,7 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
         openCheckoutModal,
         openCategoriesModal,
         openCartModal,
+        openDeliveryPickupModal,
         closeAllModals,
     };
 
@@ -329,6 +335,11 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
                     setCartModalOpen(false);
                     setCheckoutModalOpen(true);
                 }}
+            />
+
+            <DeliveryPickupModal
+                isOpen={deliveryPickupModalOpen}
+                onClose={() => setDeliveryPickupModalOpen(false)}
             />
 
             {/* Мобильное нижнее меню */}

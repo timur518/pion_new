@@ -20,15 +20,14 @@ import markerIcon from '/public/images/icons/marker.svg';
 import profileIcon from '/public/images/icons/profile.svg';
 
 const Header: React.FC = () => {
-    const { openAuthModal, openProfileModal } = useModals();
+    const { openAuthModal, openProfileModal, openDeliveryPickupModal } = useModals();
     const { settings } = useSettings();
     const { cities, loading: citiesLoading } = useCities();
     const { user } = useAuth();
-    const { selectedCityId, setSelectedCityId, isInitialized: cityInitialized } = useCity();
+    const { selectedCityId, isInitialized: cityInitialized } = useCity();
     const { stores } = useStores({ city_id: selectedCityId || undefined });
     const navigate = useNavigate();
 
-    const [isCityDropdownOpen, setIsCityDropdownOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [searchSuggestions, setSearchSuggestions] = useState<SearchSuggestion[]>([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
@@ -36,16 +35,12 @@ const Header: React.FC = () => {
     const [isSearching, setIsSearching] = useState(false);
     const [isWaitingForSearch, setIsWaitingForSearch] = useState(false);
 
-    const cityDropdownRef = useRef<HTMLDivElement>(null);
     const searchContainerRef = useRef<HTMLDivElement>(null);
     const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
     // Закрытие dropdown при клике вне его
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
-            if (cityDropdownRef.current && !cityDropdownRef.current.contains(event.target as Node)) {
-                setIsCityDropdownOpen(false);
-            }
             if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
                 setShowSuggestions(false);
             }
@@ -192,40 +187,22 @@ const Header: React.FC = () => {
                     </Link>
 
                     {/* Выбор города */}
-                    <div className="relative flex-shrink-0" ref={cityDropdownRef}>
+                    <div className="flex-shrink-0">
                         <button
-                            onClick={() => setIsCityDropdownOpen(!isCityDropdownOpen)}
-                            className={`city-selector-button ${isCityDropdownOpen ? 'open' : ''}`}
+                            onClick={() => openDeliveryPickupModal()}
+                            className="city-selector-button"
                         >
                             {/* Иконка в белом кружке 35px */}
                             <div className="city-selector-icon">
                                 <img src={markerIcon} alt="Город" />
                             </div>
                             <span className="city-selector-text">
-                                {getCityDisplayText()}
+                                <span className="city-selector-name">{getCityDisplayText()}</span>
+                                {currentStore?.address && (
+                                    <span className="city-selector-address">{currentStore.address}</span>
+                                )}
                             </span>
                         </button>
-
-                        {/* Dropdown городов */}
-                        <div className={`city-dropdown ${isCityDropdownOpen ? 'open' : ''}`}>
-                                {cities.map((city) => (
-                                    <button
-                                        key={city.id}
-                                        onClick={() => {
-                                            setSelectedCityId(city.id);
-                                            setIsCityDropdownOpen(false);
-                                        }}
-                                        className={`city-dropdown-item ${
-                                            city.id === selectedCityId ? 'active' : ''
-                                        }`}
-                                    >
-                                        <div className="city-dropdown-icon">
-                                            <img src={markerIcon} alt="Город" />
-                                        </div>
-                                        <span className="city-dropdown-text">{city.name}</span>
-                                    </button>
-                                ))}
-                        </div>
                     </div>
 
                     {/* Поиск */}

@@ -11,6 +11,7 @@ export { default as ProductModal } from './ProductModal';
 export { default as CheckoutModal } from './CheckoutModal';
 export { default as CategoriesModal } from './CategoriesModal';
 export { default as CartModal } from './CartModal';
+export { default as DeliveryPickupModal } from './DeliveryPickupModal';
 
 // Legal Modals - Модальные окна юридической информации
 export { PublicOfferModal, PrivacyPolicyModal, CookiePolicyModal, DataProcessingConsentModal, DeliveryPaymentModal } from './legal-modals';
