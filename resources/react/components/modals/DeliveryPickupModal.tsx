@@ -320,7 +320,7 @@ const DeliveryPickupModal: React.FC<DeliveryPickupModalProps> = ({ isOpen, onClo
                         <h2 className="dp-modal-title">Выберите город</h2>
                         <div className="dp-stores-block">
                             {storesByCity.length === 0 ? (
-                                <p className="dp-stores-empty">Города не найдены</p>
+                                <p className="dp-stores-empty">Загрузка...</p>
                             ) : storesByCity.map(cityData => (
                                 <button
                                     key={cityData.cityId}
