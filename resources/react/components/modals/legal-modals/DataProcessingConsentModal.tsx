@@ -5,12 +5,21 @@
 import React from 'react';
 import Modal from '../Modal';
 
+interface StoreInfo {
+    legalName: string | null;
+    inn: string | null;
+    ogrn: string | null;
+    email: string | null;
+    phone: string | null;
+}
+
 interface DataProcessingConsentModalProps {
     isOpen: boolean;
     onClose: () => void;
+    storeInfo?: StoreInfo;
 }
 
-const DataProcessingConsentModal: React.FC<DataProcessingConsentModalProps> = ({ isOpen, onClose }) => {
+const DataProcessingConsentModal: React.FC<DataProcessingConsentModalProps> = ({ isOpen, onClose, storeInfo }) => {
     return (
         <Modal isOpen={isOpen} onClose={onClose} size="sm" mobileSlideUp={true}>
             <div className="legal-modal-container hide-scrollbar">
@@ -32,8 +41,8 @@ const DataProcessingConsentModal: React.FC<DataProcessingConsentModalProps> = ({
                     <p>В соответствии со статьями 23, 24 Конституции Российской Федерации, Федеральным законом от 27.07.2006 № 152-ФЗ «О персональных данных», а также Политикой в отношении обработки персональных данных, размещенной на Сайте (далее — Политика), я, субъект персональных данных (далее — Пользователь), отправляя информацию через формы на Сайте и/или оформляя заказ, даю свое согласие на обработку моих персональных данных на следующих условиях.</p>
 
                     <h3>1. Оператор персональных данных</h3>
-                    <p>Оператор: ИП МАКЕЕВА ВАЛЕНТИНА ИОСИФОВНА, ОГРНИП 320312300051153, ИНН 312319309994, e-mail: florasof.ru@yandex.com, телефон: +79803755575.</p>
-                    <p>Сайт/приложение: https://florasof.ru (далее — «Сайт»).</p>
+                    <p>Оператор: {storeInfo?.legalName}{storeInfo?.ogrn ? `, ОГРН ${storeInfo.ogrn}` : ''}{storeInfo?.inn ? `, ИНН ${storeInfo.inn}` : ''}{storeInfo?.email ? `, e-mail: ${storeInfo.email}` : ''}{storeInfo?.phone ? `, телефон: ${storeInfo.phone}` : ''}.</p>
+                    <p>Сайт/приложение: https://pionflo.ru (далее — «Сайт»).</p>
                     <p>Города обслуживания: Белгород и Воронеж (далее совместно — «Зона доставки»), а также иные территории, если указаны на Сайте на дату заказа.</p>
 
                     <h3>2. Перечень персональных данных</h3>
@@ -83,10 +92,10 @@ const DataProcessingConsentModal: React.FC<DataProcessingConsentModalProps> = ({
                     <p>— нажатия кнопки отправки формы/оформления заказа на Сайте.</p>
 
                     <h3>11. Ссылка на Политику</h3>
-                    <p>Политика в отношении обработки персональных данных размещена на Сайте: https://florasof.ru.</p>
+                    <p>Политика в отношении обработки персональных данных размещена на Сайте: https://pionflo.ru.</p>
 
                     <h3>12. Контакты для обращений</h3>
-                    <p>E-mail для обращений по персональным данным (в т.ч. отзыв согласия): florasof.ru@yandex.com</p>
+                    <p>E-mail для обращений по персональным данным (в т.ч. отзыв согласия): {storeInfo?.email || '—'}</p>
                 </div>
             </div>
         </Modal>

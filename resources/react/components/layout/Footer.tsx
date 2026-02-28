@@ -14,7 +14,7 @@ import waIcon from '/public/images/icons/wa.svg';
 import maxIcon from '/public/images/icons/max.svg';
 
 const Footer: React.FC = () => {
-    const { selectedCityId } = useCity();
+    const { selectedCityId, selectedStoreId } = useCity();
     const { stores } = useStores({ city_id: selectedCityId || undefined });
 
     const [isPublicOfferOpen, setIsPublicOfferOpen] = useState(false);
@@ -23,9 +23,19 @@ const Footer: React.FC = () => {
     const [isDataProcessingConsentOpen, setIsDataProcessingConsentOpen] = useState(false);
     const [isDeliveryPaymentOpen, setIsDeliveryPaymentOpen] = useState(false);
 
-    const storeId = stores.length > 0 ? stores[0].id : null;
-    const { store: storeDetail } = useStore(storeId);
-    const currentStore = stores.length > 0 ? stores[0] : null;
+    // Используем выбранный магазин, иначе первый в городе
+    const effectiveStoreId = selectedStoreId || (stores.length > 0 ? stores[0].id : null);
+    const { store: storeDetail } = useStore(effectiveStoreId);
+    const currentStore = stores.find(s => s.id === effectiveStoreId) || (stores.length > 0 ? stores[0] : null);
+
+    // Данные юр. лица для передачи в модалки
+    const storeInfo = {
+        legalName: storeDetail?.legal_info?.legal_name || null,
+        inn: storeDetail?.legal_info?.inn || null,
+        ogrn: storeDetail?.legal_info?.ogrn || null,
+        email: storeDetail?.email || null,
+        phone: storeDetail?.phone || null,
+    };
 
     return (
         <footer className="footer">
@@ -151,30 +161,35 @@ const Footer: React.FC = () => {
             <PublicOfferModal
                 isOpen={isPublicOfferOpen}
                 onClose={() => setIsPublicOfferOpen(false)}
+                storeInfo={storeInfo}
             />
 
             {/* Модальное окно политики конфиденциальности */}
             <PrivacyPolicyModal
                 isOpen={isPrivacyPolicyOpen}
                 onClose={() => setIsPrivacyPolicyOpen(false)}
+                storeInfo={storeInfo}
             />
 
             {/* Модальное окно политики Cookies */}
             <CookiePolicyModal
                 isOpen={isCookiePolicyOpen}
                 onClose={() => setIsCookiePolicyOpen(false)}
+                storeInfo={storeInfo}
             />
 
             {/* Модальное окно согласия на обработку */}
             <DataProcessingConsentModal
                 isOpen={isDataProcessingConsentOpen}
                 onClose={() => setIsDataProcessingConsentOpen(false)}
+                storeInfo={storeInfo}
             />
 
             {/* Модальное окно доставки и оплаты */}
             <DeliveryPaymentModal
                 isOpen={isDeliveryPaymentOpen}
                 onClose={() => setIsDeliveryPaymentOpen(false)}
+                storeInfo={storeInfo}
             />
         </footer>
     );

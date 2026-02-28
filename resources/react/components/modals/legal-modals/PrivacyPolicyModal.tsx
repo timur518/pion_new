@@ -5,12 +5,21 @@
 import React from 'react';
 import Modal from '../Modal';
 
+interface StoreInfo {
+    legalName: string | null;
+    inn: string | null;
+    ogrn: string | null;
+    email: string | null;
+    phone: string | null;
+}
+
 interface PrivacyPolicyModalProps {
     isOpen: boolean;
     onClose: () => void;
+    storeInfo?: StoreInfo;
 }
 
-const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({ isOpen, onClose }) => {
+const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({ isOpen, onClose, storeInfo }) => {
     return (
         <Modal isOpen={isOpen} onClose={onClose} size="sm" mobileSlideUp={true}>
             <div className="legal-modal-container hide-scrollbar">
@@ -27,11 +36,11 @@ const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({ isOpen, onClose
                 {/* Контент политики */}
                 <div className="legal-modal-text">
                     <p className="legal-modal-subtitle">Политика конфиденциальности интернет-магазина цветов и подарков</p>
-                    <p className="legal-modal-revision">Редакция №1 от 21.01.2026</p>
+                    <p className="legal-modal-revision">Редакция №1 от 01.02.2026</p>
 
                     <p>Настоящая Политика разработана в соответствии с Федеральным законом от 27.07.2006 №152-ФЗ «О персональных данных» и иными применимыми НПА РФ.</p>
-                    <p>Оператор: ИП МАКЕЕВА ВАЛЕНТИНА ИОСИФОВНА, ОГРНИП 320312300051153, ИНН 312319309994, e-mail: florasof.ru@yandex.com, телефон: +79803755575.</p>
-                    <p>Сайт/приложение: https://florasof.ru (далее — «Сайт»).</p>
+                    <p>Оператор: {storeInfo?.legalName}{storeInfo?.ogrn ? `, ОГРН ${storeInfo.ogrn}` : ''}{storeInfo?.inn ? `, ИНН ${storeInfo.inn}` : ''}{storeInfo?.email ? `, e-mail: ${storeInfo.email}` : ''}{storeInfo?.phone ? `, телефон: ${storeInfo.phone}` : ''}.</p>
+                    <p>Сайт/приложение: https://pionflo.ru (далее — «Сайт»).</p>
                     <p>Города обслуживания: Белгород и Воронеж (далее совместно — «Зона доставки»), а также иные территории, если указаны на Сайте на дату заказа.</p>
 
                     <h3>1. Общие положения</h3>
@@ -144,8 +153,8 @@ const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({ isOpen, onClose
 
                     <h3>12. Порядок реализации прав субъекта и обращения</h3>
                     <p>12.1. Субъект персональных данных может направить запрос/обращение:</p>
-                    <p>— на e-mail: florasof.ru@yandex.com</p>
-                    <p>— через форму обратной связи на Сайте: https://florasof.ru</p>
+                    <p>— на e-mail: {storeInfo?.email || '—'}</p>
+                    <p>— через форму обратной связи на Сайте: https://pionflo.ru</p>
                     <p>12.2. В запросе рекомендуется указать: ФИО, контакт для ответа, суть требования, а также сведения, позволяющие идентифицировать субъекта (например, номер заказа/телефон).</p>
                     <p>12.3. Оператор вправе запросить дополнительную информацию, необходимую для идентификации субъекта и выполнения требований закона.</p>
                     <p>12.4. Отзыв согласия (если обработка основана на согласии) направляется теми же каналами. При этом Оператор вправе продолжить обработку при наличии иных законных оснований, предусмотренных 152-ФЗ.</p>
@@ -158,23 +167,17 @@ const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({ isOpen, onClose
                     <p>14.1. Оператор и иные лица, получившие доступ к персональным данным, обязаны не раскрывать третьим лицам и не распространять персональные данные без законного основания, если иное не предусмотрено федеральным законом.</p>
 
                     <h3>15. Cookie и аналогичные технологии</h3>
-                    <p>15.1. На Сайте используются cookie и аналогичные технологии. Порядок их использования и управления описан в Политике использования cookie, размещенной на сайте https://florasof.ru.</p>
+                    <p>15.1. На Сайте используются cookie и аналогичные технологии. Порядок их использования и управления описан в Политике использования cookie, размещенной на сайте https://pionflo.ru.</p>
 
                     <h3>16. Заключительные положения</h3>
                     <p>16.1. Политика действует бессрочно до замены новой редакцией.</p>
                     <p>16.2. Оператор вправе вносить изменения в Политику. Новая редакция вступает в силу с момента публикации на Сайте, если иное не предусмотрено новой редакцией.</p>
-                    <p>16.3. Актуальная версия Политики размещается на Сайте по адресу: https://florasof.ru.</p>
+                    <p>16.3. Актуальная версия Политики размещается на Сайте по адресу: https://pionflo.ru.</p>
 
                     <h3>17. Реквизиты Оператора</h3>
-                    <p>Наименование: ИНДИВИДУАЛЬНЫЙ ПРЕДПРИНИМАТЕЛЬ МАКЕЕВА ВАЛЕНТИНА ИОСИФОВНА</p>
-                    <p>ИНН: 312319309994</p>
-                    <p>ОГРНИП: 320312300051153</p>
-                    <p>Расчётный счёт: 40802810507000059225</p>
-                    <p>Банк: БЕЛГОРОДСКОЕ ОТДЕЛЕНИЕ N8592 ПАО СБЕРБАНК</p>
-                    <p>БИК банка: 041403633</p>
-                    <p>Корсчёт: 30101810100000000633</p>
-                    <p>ИНН банка: 7707083893</p>
-                    <p>КПП банка: 312302001</p>
+                    {storeInfo?.legalName && <p>Наименование: {storeInfo.legalName}</p>}
+                    {storeInfo?.inn && <p>ИНН: {storeInfo.inn}</p>}
+                    {storeInfo?.ogrn && <p>ОГРН: {storeInfo.ogrn}</p>}
                 </div>
             </div>
         </Modal>

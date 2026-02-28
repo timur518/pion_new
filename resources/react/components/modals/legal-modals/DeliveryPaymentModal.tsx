@@ -6,12 +6,21 @@
 import React from 'react';
 import Modal from '../Modal';
 
+interface StoreInfo {
+    legalName: string | null;
+    inn: string | null;
+    ogrn: string | null;
+    email: string | null;
+    phone: string | null;
+}
+
 interface DeliveryPaymentModalProps {
     isOpen: boolean;
     onClose: () => void;
+    storeInfo?: StoreInfo;
 }
 
-const DeliveryPaymentModal: React.FC<DeliveryPaymentModalProps> = ({ isOpen, onClose }) => {
+const DeliveryPaymentModal: React.FC<DeliveryPaymentModalProps> = ({ isOpen, onClose, storeInfo }) => {
     return (
         <Modal isOpen={isOpen} onClose={onClose} size="sm" mobileSlideUp={true}>
             <div className="legal-modal-container hide-scrollbar">
@@ -28,13 +37,6 @@ const DeliveryPaymentModal: React.FC<DeliveryPaymentModalProps> = ({ isOpen, onC
                 {/* Контент */}
                 <div className="legal-modal-text">
                     <h3>Доставка</h3>
-
-                    <p>Мы доставляем цветы, букеты и подарки по городам:</p>
-                    <ul>
-                        <li>Белгород</li>
-                        <li>Воронеж</li>
-                        <li>населенные пункты вокруг этих городов в радиусе 100км.</li>
-                    </ul>
 
                     <h4>Зона доставки</h4>
                     <p>Доставка доступна в пределах зоны обслуживания наших магазинов в каждом городе.</p>
@@ -54,12 +56,8 @@ const DeliveryPaymentModal: React.FC<DeliveryPaymentModalProps> = ({ isOpen, onC
                     <p>Стоимость зависит от города, адреса и выбранного интервала. Итоговая сумма указывается до оплаты в корзине/оформлении заказа.</p>
 
                     <h4>Самовывоз</h4>
-                    <p>Вы можете оформить заказ с самовывозом из магазина:</p>
-                    <ul>
-                        <li><strong>Белгород:</strong> ул. Н.Лихарева, д. 17</li>
-                        <li><strong>Воронеж:</strong> ул. Дзержинского, 4</li>
-                    </ul>
-                    <p>Готовность заказа к самовывозу подтверждаем по телефону/в мессенджере.</p>
+                    <p>Вы можете оформить заказ с самовывозом из магазинов представленных к выбору при оформлении заказа</p>
+                    <p>Готовность заказа к самовывозу подтверждаем по телефону/в мессенджере/в личном кабинете покупателя.</p>
 
                     <h4>Важные условия доставки</h4>
                     <ul>
@@ -85,8 +83,12 @@ const DeliveryPaymentModal: React.FC<DeliveryPaymentModalProps> = ({ isOpen, onC
                     <h4>Отмена до доставки</h4>
                     <p>Вы можете отменить заказ, связавшись с нами:</p>
                     <ul>
-                        <li>по телефону: <a href="tel:+79192810505">+7 (919) 281-05-05</a></li>
-                        <li>email: <a href="mailto:florasof.ru@yandex.com">florasof.ru@yandex.com</a></li>
+                        {storeInfo?.phone && (
+                            <li>по телефону: <a href={`tel:${storeInfo.phone.replace(/\D/g, '')}`}>{storeInfo.phone}</a></li>
+                        )}
+                        {storeInfo?.email && (
+                            <li>email: <a href={`mailto:${storeInfo.email}`}>{storeInfo.email}</a></li>
+                        )}
                     </ul>
                     <p>Если заказ ещё не передан в сборку/доставку, мы отменим его и оформим возврат.</p>
 
@@ -96,45 +98,27 @@ const DeliveryPaymentModal: React.FC<DeliveryPaymentModalProps> = ({ isOpen, onC
                     <h4>Специфика товаров (цветы)</h4>
                     <p>Цветы — товар с ограниченным сроком хранения. Если возникла претензия по качеству, пожалуйста, сообщите нам в течение 2–6 часов с момента получения и приложите фото — мы предложим замену/компенсацию по ситуации.</p>
 
-                    <h3>Контакты и реквизиты</h3>
+                    <h3>Контакты </h3>
                     <table className="legal-modal-table">
                         <tbody>
-                            <tr>
-                                <td><strong>Наименование</strong></td>
-                                <td>ИНДИВИДУАЛЬНЫЙ ПРЕДПРИНИМАТЕЛЬ МАКЕЕВА ВАЛЕНТИНА ИОСИФОВНА</td>
-                            </tr>
-                            <tr>
-                                <td><strong>ИНН</strong></td>
-                                <td>312319309994</td>
-                            </tr>
-                            <tr>
-                                <td><strong>ОГРНИП</strong></td>
-                                <td>320312300051153</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Расчётный счёт</strong></td>
-                                <td>40802810507000059225</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Банк</strong></td>
-                                <td>БЕЛГОРОДСКОЕ ОТДЕЛЕНИЕ N8592 ПАО СБЕРБАНК</td>
-                            </tr>
-                            <tr>
-                                <td><strong>БИК банка</strong></td>
-                                <td>041403633</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Корсчёт</strong></td>
-                                <td>30101810100000000633</td>
-                            </tr>
-                            <tr>
-                                <td><strong>ИНН банка</strong></td>
-                                <td>7707083893</td>
-                            </tr>
-                            <tr>
-                                <td><strong>КПП банка</strong></td>
-                                <td>312302001</td>
-                            </tr>
+                            {storeInfo?.legalName && (
+                                <tr>
+                                    <td><strong>Наименование</strong></td>
+                                    <td>{storeInfo.legalName}</td>
+                                </tr>
+                            )}
+                            {storeInfo?.inn && (
+                                <tr>
+                                    <td><strong>ИНН</strong></td>
+                                    <td>{storeInfo.inn}</td>
+                                </tr>
+                            )}
+                            {storeInfo?.ogrn && (
+                                <tr>
+                                    <td><strong>ОГРН</strong></td>
+                                    <td>{storeInfo.ogrn}</td>
+                                </tr>
+                            )}
                         </tbody>
                     </table>
                 </div>

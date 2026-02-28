@@ -5,12 +5,21 @@
 import React from 'react';
 import Modal from '../Modal';
 
+interface StoreInfo {
+    legalName: string | null;
+    inn: string | null;
+    ogrn: string | null;
+    email: string | null;
+    phone: string | null;
+}
+
 interface CookiePolicyModalProps {
     isOpen: boolean;
     onClose: () => void;
+    storeInfo?: StoreInfo;
 }
 
-const CookiePolicyModal: React.FC<CookiePolicyModalProps> = ({ isOpen, onClose }) => {
+const CookiePolicyModal: React.FC<CookiePolicyModalProps> = ({ isOpen, onClose, storeInfo }) => {
     return (
         <Modal isOpen={isOpen} onClose={onClose} size="sm" mobileSlideUp={true}>
             <div className="legal-modal-container hide-scrollbar">
@@ -29,7 +38,7 @@ const CookiePolicyModal: React.FC<CookiePolicyModalProps> = ({ isOpen, onClose }
                     <p className="legal-modal-subtitle">Политика использования файлов cookie</p>
                     <p className="legal-modal-revision">Редакция №1 от 21.01.2026</p>
 
-                    <p>Настоящая Политика использования cookie (далее — Политика) объясняет, как ИП МАКЕЕВА ВАЛЕНТИНА ИОСИФОВНА, ОГРНИП 320312300051153, ИНН 312319309994, e-mail: florasof.ru@yandex.com, телефон: +79803755575 (далее — Мы, Оператор) использует файлы cookie и аналогичные технологии на сайте https://florasof.ru (далее — Сайт). Политика разработана в соответствии с законодательством Российской Федерации о персональных данных.</p>
+                    <p>Настоящая Политика использования cookie (далее — Политика) объясняет, как {storeInfo?.legalName}{storeInfo?.ogrn ? `, ОГРНИП ${storeInfo.ogrn}` : ''}{storeInfo?.inn ? `, ИНН ${storeInfo.inn}` : ''}{storeInfo?.email ? `, e-mail: ${storeInfo.email}` : ''}{storeInfo?.phone ? `, телефон: ${storeInfo.phone}` : ''} (далее — Мы, Оператор) использует файлы cookie и аналогичные технологии на сайте https://pionflo.ru (далее — Сайт). Политика разработана в соответствии с законодательством Российской Федерации о персональных данных.</p>
 
                     <h3>1. Что такое cookie</h3>
                     <p>Cookie — это небольшие текстовые файлы/идентификаторы, которые сохраняются на устройстве пользователя при посещении сайта. Они помогают обеспечивать работу Сайта, сохранять настройки, анализировать использование Сайта и улучшать сервис.</p>
@@ -133,21 +142,15 @@ const CookiePolicyModal: React.FC<CookiePolicyModalProps> = ({ isOpen, onClose }
                     <p>— получить информацию о используемых cookie;</p>
                     <p>— отказаться от необязательных cookie и изменить выбор;</p>
                     <p>— направить запрос по вопросам обработки данных, связанных с cookie.</p>
-                    <p>Для реализации прав и запросов: e-mail: florasof.ru@yandex.com.</p>
+                    <p>Для реализации прав и запросов: e-mail: {storeInfo?.email || '—'}.</p>
 
                     <h3>11. Дополнительные условия и ссылки</h3>
-                    <p>Подробности о том, как мы обрабатываем персональные данные, приведены в Политике конфиденциальности (Политике в отношении обработки персональных данных): https://florasof.ru.</p>
+                    <p>Подробности о том, как мы обрабатываем персональные данные, приведены в Политике конфиденциальности (Политике в отношении обработки персональных данных): https://pionflo.ru.</p>
 
-                    <h3>12. Контактная информация и реквизиты</h3>
-                    <p>Наименование: ИНДИВИДУАЛЬНЫЙ ПРЕДПРИНИМАТЕЛЬ МАКЕЕВА ВАЛЕНТИНА ИОСИФОВНА</p>
-                    <p>ИНН: 312319309994</p>
-                    <p>ОГРНИП: 320312300051153</p>
-                    <p>Расчётный счёт: 40802810507000059225</p>
-                    <p>Банк: БЕЛГОРОДСКОЕ ОТДЕЛЕНИЕ N8592 ПАО СБЕРБАНК</p>
-                    <p>БИК банка: 041403633</p>
-                    <p>Корсчёт: 30101810100000000633</p>
-                    <p>ИНН банка: 7707083893</p>
-                    <p>КПП банка: 312302001</p>
+                    <h3>12. Контактная информация</h3>
+                    {storeInfo?.legalName && <p>Наименование: {storeInfo.legalName}</p>}
+                    {storeInfo?.inn && <p>ИНН: {storeInfo.inn}</p>}
+                    {storeInfo?.ogrn && <p>ОГРНИП: {storeInfo.ogrn}</p>}
 
                     <h3>13. Применимое законодательство</h3>
                     <p>Настоящая Политика регулируется законодательством Российской Федерации, включая Федеральный закон №152-ФЗ «О персональных данных».</p>

@@ -5,12 +5,21 @@
 import React from 'react';
 import Modal from '../Modal';
 
+interface StoreInfo {
+    legalName: string | null;
+    inn: string | null;
+    ogrn: string | null;
+    email: string | null;
+    phone: string | null;
+}
+
 interface PublicOfferModalProps {
     isOpen: boolean;
     onClose: () => void;
+    storeInfo?: StoreInfo;
 }
 
-const PublicOfferModal: React.FC<PublicOfferModalProps> = ({ isOpen, onClose }) => {
+const PublicOfferModal: React.FC<PublicOfferModalProps> = ({ isOpen, onClose, storeInfo }) => {
     return (
         <Modal isOpen={isOpen} onClose={onClose} size="sm" mobileSlideUp={true}>
             <div className="legal-modal-container hide-scrollbar">
@@ -27,10 +36,10 @@ const PublicOfferModal: React.FC<PublicOfferModalProps> = ({ isOpen, onClose }) 
                 {/* Контент оферты */}
                 <div className="legal-modal-text">
                         <p className="legal-modal-subtitle">о заключении договора розничной купли-продажи товаров дистанционным способом</p>
-                        <p className="legal-modal-revision">Редакция №1 от 21.01.2026</p>
+                        <p className="legal-modal-revision">Редакция №1 от 01.02.2026</p>
 
-                        <p>Продавец: ИП МАКЕЕВА ВАЛЕНТИНА ИОСИФОВНА, ОГРНИП 320312300051153, ИНН 312319309994, e-mail: florasof.ru@yandex.com, телефон: +79803755575.</p>
-                        <p>Сайт/приложение: https://florasof.ru (далее — «Сайт»).</p>
+                        <p>Продавец: {storeInfo?.legalName}{storeInfo?.ogrn ? `, ОГРН ${storeInfo.ogrn}` : ''}{storeInfo?.inn ? `, ИНН ${storeInfo.inn}` : ''}{storeInfo?.email ? `, e-mail: ${storeInfo.email}` : ''}{storeInfo?.phone ? `, телефон: ${storeInfo.phone}` : ''}.</p>
+                        <p>Сайт/приложение: https://pionflo.ru (далее — «Сайт»).</p>
                         <p>Города обслуживания: Белгород и Воронеж (далее совместно — «Зона доставки»), а также иные территории, если указаны на Сайте на дату заказа.</p>
                         <p>Настоящий документ является публичной офертой в смысле законодательства РФ. Размещение текста оферты на Сайте и оформление Заказа означает предложение заключить договор на условиях оферты; совершение действий по оформлению и/или оплате Заказа — акцепт (принятие) оферты.</p>
 
@@ -108,20 +117,14 @@ const PublicOfferModal: React.FC<PublicOfferModalProps> = ({ isOpen, onClose }) 
                         <p>10.2. При форс-мажоре Продавец уведомляет Покупателя и предлагает перенос/замену/отмену с возвратом по разделу 8.</p>
 
                         <h3>11. Порядок направления претензий и разрешение споров</h3>
-                        <p>11.1. Претензии направляются по e-mail: florasof.ru@yandex.com и/или через форму обратной связи на Сайте, а также иным способом, указанным на Сайте.</p>
+                        <p>11.1. Претензии направляются по e-mail: {storeInfo?.email || '—'} и/или через форму обратной связи на Сайте, а также иным способом, указанным на Сайте.</p>
                         <p>11.2. В претензии указываются: номер заказа, дата/время доставки, суть требования, фото/видео (при наличии), контакт для ответа.</p>
                         <p>11.3. Споры по возможности решаются в досудебном порядке; при недостижении согласия — в суде по правилам подсудности, установленным законодательством РФ о защите прав потребителей.</p>
 
                         <h3>12. Реквизиты продавца</h3>
-                        <p>Наименование: ИНДИВИДУАЛЬНЫЙ ПРЕДПРИНИМАТЕЛЬ МАКЕЕВА ВАЛЕНТИНА ИОСИФОВНА</p>
-                        <p>ИНН: 312319309994</p>
-                        <p>ОГРНИП: 320312300051153</p>
-                        <p>Расчётный счёт: 40802810507000059225</p>
-                        <p>Банк: БЕЛГОРОДСКОЕ ОТДЕЛЕНИЕ N8592 ПАО СБЕРБАНК</p>
-                        <p>БИК банка: 041403633</p>
-                        <p>Корсчёт: 30101810100000000633</p>
-                        <p>ИНН банка: 7707083893</p>
-                        <p>КПП банка: 312302001</p>
+                        {storeInfo?.legalName && <p>Наименование: {storeInfo.legalName}</p>}
+                        {storeInfo?.inn && <p>ИНН: {storeInfo.inn}</p>}
+                        {storeInfo?.ogrn && <p>ОГРНИП: {storeInfo.ogrn}</p>}
 
                     <h3>13. Заключительные положения</h3>
                     <p>13.1. Оферта действует до ее отзыва/изменения Продавцом. Новая редакция вступает в силу с момента публикации на Сайте и применяется к заказам, оформленным после публикации.</p>
