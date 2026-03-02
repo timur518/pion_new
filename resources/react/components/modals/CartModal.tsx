@@ -131,7 +131,7 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose, onCheckout }) =>
                                 <img src={cartIcon} alt="Корзина" className="w-[66px] h-[60px]" />
                             </div>
                             <p className="cart-empty-text">
-                                Выберите нужный букет, а мы с заботой соберем его для вас
+                                Выберите нужный букет,<br />а мы с заботой соберем его для вас
                             </p>
                         </div>
                         <button

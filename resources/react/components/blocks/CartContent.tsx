@@ -122,7 +122,7 @@ const CartContent: React.FC<CartContentProps> = ({ onCheckout, showHeader = true
                         </div>
 
                         <p className="cart-empty-text">
-                            Выберите нужный букет, а мы с заботой соберем его для вас
+                            Выберите нужный букет, <br />а мы с заботой соберем его для вас
                         </p>
                     </div>
 

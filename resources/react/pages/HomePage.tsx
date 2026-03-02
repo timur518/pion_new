@@ -49,6 +49,7 @@ const HomePage: React.FC = () => {
                             <ProductsGrid
                                 title="До 2 500 ₽"
                                 price_max={2500}
+                                exclude_category_id={15}
                                 limit={8}
                                 showViewAll={false}
                                 onProductClick={handleProductClick}
@@ -58,6 +59,7 @@ const HomePage: React.FC = () => {
                             <ProductsGrid
                                 title="До 3 500 ₽"
                                 price_max={3500}
+                                exclude_category_id={15}
                                 limit={8}
                                 showViewAll={false}
                                 onProductClick={handleProductClick}
@@ -67,6 +69,7 @@ const HomePage: React.FC = () => {
                             <ProductsGrid
                                 title="До 5 000 ₽"
                                 price_max={5000}
+                                exclude_category_id={15}
                                 limit={8}
                                 showViewAll={false}
                                 onProductClick={handleProductClick}
@@ -76,6 +79,7 @@ const HomePage: React.FC = () => {
                             <ProductsGrid
                                 title="От 5 000 ₽"
                                 price_min={5000}
+                                exclude_category_id={15}
                                 limit={8}
                                 showViewAll={false}
                                 onProductClick={handleProductClick}
@@ -85,6 +89,7 @@ const HomePage: React.FC = () => {
                             <ProductsGrid
                                 title="WOW-букеты"
                                 category_id={9}
+                                exclude_category_id={15}
                                 limit={8}
                                 showViewAll={false}
                                 onProductClick={handleProductClick}
@@ -94,6 +99,7 @@ const HomePage: React.FC = () => {
                             <ProductsGrid
                                 title="Акции"
                                 on_sale={true}
+                                exclude_category_id={15}
                                 limit={8}
                                 showViewAll={false}
                                 onProductClick={handleProductClick}
@@ -103,6 +109,7 @@ const HomePage: React.FC = () => {
                             <ProductsGrid
                                 title="Цветы в вазах"
                                 category_id={13}
+                                exclude_category_id={15}
                                 limit={8}
                                 showViewAll={false}
                                 onProductClick={handleProductClick}

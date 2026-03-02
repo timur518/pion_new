@@ -42,6 +42,13 @@ class ProductController
             });
         }
 
+        // Исключение категории
+        if ($request->has('exclude_category_id')) {
+            $query->whereDoesntHave('categories', function ($q) use ($request) {
+                $q->where('categories.id', $request->input('exclude_category_id'));
+            });
+        }
+
         // Фильтрация по тегу
         if ($request->has('tag_id')) {
             $query->whereHas('tags', function ($q) use ($request) {
@@ -170,6 +177,7 @@ class ProductController
                             'id' => $tag->id,
                             'name' => $tag->name,
                             'color' => $tag->color,
+                            'is_occasion' => (bool) $tag->is_occasion,
                         ];
                     }),
                 ];

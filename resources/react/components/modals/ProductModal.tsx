@@ -34,7 +34,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
     const [startY, setStartY] = useState(0);
 
     const { product: productDetail, loading } = useProductDetail(product?.id || null);
-    const { products: recommendations } = useProducts({ limit: 12, category_id: 13, sort_by: 'price', sort_order: 'asc' });
+    const { products: recommendations } = useProducts({ limit: 12, category_id: 15, sort_by: 'price', sort_order: 'asc' });
     const { addItem } = useCart();
 
     // Проверяем, есть ли у product массив images (если он передан как ProductDetail из ProductPage)
@@ -64,7 +64,10 @@ const ProductModal: React.FC<ProductModalProps> = ({
         : 0;
 
     const images = productDetail?.images || productImages || (product.image ? [{ id: 0, image: product.image, sort_order: 0 }] : []);
-    const firstTag = detail.tags?.length > 0 ? detail.tags[0] : null;
+    // Приоритет: тег без пометки "Это повод?", иначе первый попавшийся
+    const firstTag = detail.tags?.length > 0
+        ? (detail.tags.find(t => !t.is_occasion) ?? detail.tags[0])
+        : null;
 
     const handleAddToCart = () => {
         // Отправка события "Добавление в корзину" в Яндекс Метрику
@@ -274,22 +277,45 @@ const ProductModal: React.FC<ProductModalProps> = ({
                         </button>
                     </div>
 
-                    {/* Состав */}
-                    {productDetail?.ingredients && productDetail.ingredients.length > 0 && (
-                        <div className="product-modal-section">
-                            <h3 className="product-modal-section-title">Состав</h3>
-                            <ul className="product-modal-ingredients">
-                                {productDetail.ingredients.map((ing) => (
-                                    <li key={ing.id} className="product-modal-ingredient">
-                                        {ing.name} — {ing.quantity} шт
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
+                    {/* Размеры */}
+                    {(detail.width || detail.height) && (
+                        <>
+                            <div className="product-modal-section">
+                                <h3 className="product-modal-section-title">Размеры</h3>
+                                <div className="product-modal-sizes">
+                                    {detail.height && (
+                                        <div className="product-modal-size-item">
+                                            <div className="product-modal-size-value">{detail.height} см</div>
+                                            <div className="product-modal-size-label">Высота</div>
+                                        </div>
+                                    )}
+                                    {detail.width && (
+                                        <div className="product-modal-size-item">
+                                            <div className="product-modal-size-value">{detail.width} см</div>
+                                            <div className="product-modal-size-label">Ширина</div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                            <div className="product-modal-divider" />
+                        </>
                     )}
 
+                    {/* Состав */}
                     {productDetail?.ingredients && productDetail.ingredients.length > 0 && (
-                        <div className="product-modal-divider" />
+                        <>
+                            <div className="product-modal-section">
+                                <h3 className="product-modal-section-title">Состав</h3>
+                                <ul className="product-modal-ingredients">
+                                    {productDetail.ingredients.map((ing) => (
+                                        <li key={ing.id} className="product-modal-ingredient">
+                                            {ing.name} — {ing.quantity} шт
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                            <div className="product-modal-divider" />
+                        </>
                     )}
 
                     {/* Описание */}
@@ -304,27 +330,6 @@ const ProductModal: React.FC<ProductModalProps> = ({
                             </div>
                             <div className="product-modal-divider" />
                         </>
-                    )}
-
-                    {/* Размеры */}
-                    {(detail.width || detail.height) && (
-                        <div className="product-modal-section">
-                            <h3 className="product-modal-section-title">Размеры</h3>
-                            <div className="product-modal-sizes">
-                                {detail.height && (
-                                    <div className="product-modal-size-item">
-                                        <div className="product-modal-size-value">{detail.height} см</div>
-                                        <div className="product-modal-size-label">Высота</div>
-                                    </div>
-                                )}
-                                {detail.width && (
-                                    <div className="product-modal-size-item">
-                                        <div className="product-modal-size-value">{detail.width} см</div>
-                                        <div className="product-modal-size-label">Ширина</div>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
                     )}
 
                     {/* Количество и цены */}

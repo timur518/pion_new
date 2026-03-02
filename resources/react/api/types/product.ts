@@ -33,6 +33,7 @@ export interface ProductTag {
     id: number;
     name: string;
     color: string;
+    is_occasion: boolean;
 }
 
 export interface ProductImage extends BaseModel {
@@ -53,6 +54,7 @@ export interface ProductIngredient extends BaseModel {
 export interface ProductParams extends SortParams {
     city_id?: number;
     category_id?: number;
+    exclude_category_id?: number;
     tag_id?: number;
     search?: string;
     on_sale?: boolean;

@@ -15,6 +15,8 @@ interface ProductsGridProps {
     title?: string;
     /** ID категории для фильтрации */
     category_id?: number;
+    /** ID категории для исключения из выборки */
+    exclude_category_id?: number;
     /** Slug категории для формирования ссылки "Смотреть все" */
     category_slug?: string;
     /** Показывать только товары со скидкой */
@@ -36,6 +38,7 @@ interface ProductsGridProps {
 const ProductsGrid: React.FC<ProductsGridProps> = ({
     title = 'Наши товары',
     category_id,
+    exclude_category_id,
     category_slug,
     on_sale,
     random,
@@ -51,6 +54,7 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({
     const params: ProductParams = {
         city_id: selectedCityId || undefined,
         category_id,
+        exclude_category_id,
         on_sale,
         random,
         limit,

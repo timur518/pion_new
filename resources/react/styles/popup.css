@@ -303,7 +303,7 @@
 .modal-container {
     position: relative;
     background-color: #FFFFFF;
-    border-radius: 24px;
+    border-radius: 16px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     width: 100%;
     max-height: 90vh;
@@ -400,8 +400,8 @@
 
 /* Колонка 1: Слайдер фотографий */
 .product-modal-slider {
-    background-color: #F9F9F9;
-    border-radius: 24px 0 0 24px;
+    background-color: #F3F3F3;
+    border-radius: 16px 0 0 16px;
     padding: 20px 0 20px 20px;
     display: flex;
     flex-direction: column;
@@ -415,7 +415,7 @@
 .product-modal-image-container {
     position: relative;
     height: 100%;
-    border-radius: 24px;
+    border-radius: 16px;
     overflow: hidden;
     background: linear-gradient(135deg, #FFF5F7 0%, #F3E8FF 100%);
     user-select: none;
@@ -450,6 +450,7 @@
     right: 15px;
     display: flex;
     align-items: flex-start;
+    justify-content: space-between;
     gap: 5px;
 }
 
@@ -476,13 +477,14 @@
     bottom: 15px;
     left: 15px;
     display: flex;
-    gap: 8px;
+    flex-direction: column;
+    gap: 5px;
 }
 
 .product-modal-dimension-item {
     padding: 5px 8px;
     background-color: #FFFFFF;
-    border-radius: 32px;
+    border-radius: 8px;
     font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
     color: #CF0025;
@@ -571,8 +573,8 @@
 
 /* Колонка 2: Информация */
 .product-modal-info {
-    background-color: #F9F9F9;
-    border-radius: 0 24px 24px 0;
+    background-color: #F3F3F3;
+    border-radius: 0 16px 16px 0;
     padding: 20px;
     display: flex;
     flex-direction: column;
@@ -756,7 +758,7 @@
 .product-modal-add-button {
     width: 100%;
     padding: 16px;
-    border-radius: 32px;
+    border-radius: 16px;
     background-color: #CF0025;
     border: none;
     font-family: 'Century Gothic', sans-serif;
@@ -801,7 +803,7 @@
 
 .product-modal-recommendations-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 12px;
 }
 
@@ -2909,6 +2911,7 @@
         display: flex;
         flex-direction: column;
         gap: 12px;
+        border-radius: 16px 16px 0px 0px;
         padding: 16px 20px 20px 20px;
         background-color: #F9F9F9;
         flex-shrink: 0;
@@ -2951,7 +2954,7 @@
         max-width: 100%;
         width: 100%;
         margin: 0;
-        border-radius: 24px 24px 0 0;
+        border-radius: 16px 16px 0 0;
         height: fit-content; /*лучше сделать автоматическкую высоту. когда товар 1 в корзине, она занимает слишком много места */
         max-height: 90vh;
         overflow: hidden;
@@ -3306,7 +3309,7 @@
     }
 
     .product-modal-image-container {
-        border-radius: 0 0 24px 24px;
+        border-radius: 0 0 16px 16px;
     }
 
     /* Бейджи на мобильных */
@@ -3323,6 +3326,7 @@
     .product-modal-discount {
         font-size: 12px;
         padding: 5px 8px;
+        margin-top: 45px;
     }
 
     /* Информация о товаре */
@@ -3361,7 +3365,7 @@
     }
 
     .product-modal-recommendations-grid {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr;
         gap: 10px;
     }
 
@@ -3383,7 +3387,7 @@
         display: flex;
         flex-direction: column;
         flex-shrink: 0;
-        background-color: #F9F9F9;
+        background-color: #F3F3F3;
         padding: 16px 20px 20px 20px;
         gap: 0;
         border-radius: 24px 24px 0 0;
@@ -3409,8 +3413,9 @@
 	.product-modal-recommendations {
         padding: 0 20px 16px 20px;
         width: 100%;
-
     }
+
+    .product-modal-title {margin-bottom:20px}
 
 }
 
