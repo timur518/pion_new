@@ -12,7 +12,7 @@ import inprocessIcon from '/public/images/icons/inprocess.svg';
 import completedIcon from '/public/images/icons/completed.svg';
 import cancelledIcon from '/public/images/icons/cancelled.svg';
 import hourglassIcon from '/public/images/icons/hourglass.svg';
-import waIcon from '/public/images/icons/wa.svg';
+import maxIcon from '/public/images/icons/max.svg';
 
 interface OrderDetailProps {
     orderId: number;
@@ -237,16 +237,16 @@ const OrderDetail: React.FC<OrderDetailProps> = ({ orderId, onBack }) => {
                         <div className="order-detail-support">
                             <h3 className="order-detail-support-title">Вопросы по заказу</h3>
                             <div className="order-detail-support-buttons">
-                                {order.store?.social_links?.whatsapp && (
+                                {order.store?.social_links?.max_chat && (
                                     <a
-                                        href={order.store.social_links.whatsapp}
+                                        href={order.store.social_links.max_chat}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="order-detail-support-button"
-                                        title="WhatsApp"
+                                        title="Max"
                                     >
                                         <div className="order-detail-support-icon">
-                                            <img src={waIcon} alt="WhatsApp" />
+                                            <img src={maxIcon} alt="Max" />
                                         </div>
                                     </a>
                                 )}

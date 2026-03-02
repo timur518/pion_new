@@ -44,7 +44,7 @@ export interface Order extends BaseModel, Timestamps {
         id: number;
         phone: string | null;
         social_links: {
-            whatsapp: string | null;
+            max_chat: string | null;
             telegram_chat: string | null;
         };
     };

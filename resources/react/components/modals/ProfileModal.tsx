@@ -9,7 +9,7 @@ import { useAuth, useOrders, useAddresses } from '@/hooks';
 import { Telegram } from '@/components/icons';
 import { ProfileSectionSkeleton } from './profile-sections';
 import { PublicOfferModal, PrivacyPolicyModal, CookiePolicyModal, DataProcessingConsentModal, DeliveryPaymentModal } from './legal-modals';
-import waIcon from '/public/images/icons/wa.svg';
+import maxIcon from '/public/images/icons/max.svg';
 import inprocessIcon from '/public/images/icons/inprocess.svg';
 import completedIcon from '/public/images/icons/completed.svg';
 import cancelledIcon from '/public/images/icons/cancelled.svg';
@@ -361,10 +361,10 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, initialOrd
                                     </a>
 
                                     <a href="#" className="profile-modal-support-item">
-                                        <div className="profile-modal-support-icon profile-modal-support-icon-whatsapp">
-                                            <img src={waIcon} alt="WhatsApp" />
+                                        <div className="profile-modal-support-icon profile-modal-support-icon-max">
+                                            <img src={maxIcon} alt="Max" />
                                         </div>
-                                        <span className="profile-modal-support-text">Написать в WhatsApp</span>
+                                        <span className="profile-modal-support-text">Написать в Max</span>
                                     </a>
                                 </div>
                             </div>
