@@ -72,6 +72,6 @@ class Store extends Model
 
     public function orders(): HasMany
     {
-        return $this->hasMany(Order::class, 'city_id', 'city_id');
+        return $this->hasMany(Order::class, 'store_id');
     }
 }

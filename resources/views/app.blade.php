@@ -30,56 +30,8 @@
 
     {{-- Подключаем наш entry --}}
      @vite('resources/react/main.tsx')
-
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Montserrat', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .message-container {
-            text-align: center;
-            color: white;
-            padding: 40px;
-            animation: fadeIn 1.5s ease-in;
-        }
-        .message-container h1 {
-            font-size: 3rem;
-            font-weight: 700;
-            margin: 0 0 20px 0;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-        }
-        .message-container p {
-            font-size: 1.5rem;
-            font-weight: 400;
-            opacity: 0.9;
-        }
-        .flower-icon {
-            font-size: 5rem;
-            margin-bottom: 20px;
-            animation: bounce 2s infinite;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-20px); }
-        }
-    </style>
 </head>
 <body>
-{{--  <div class="message-container">
-    <div class="flower-icon">🌸</div>
-    <h1>Скоро здесь появится что-то прекрасное!</h1>
-    <p>Мы работаем над чем-то особенным для вас</p>
-</div> --}}
 <div id="root"></div>
 </body>
 </html>
