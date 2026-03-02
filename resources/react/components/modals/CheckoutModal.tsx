@@ -3,12 +3,81 @@
  * Размер: 755x650px, прижат к правой части сайта
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth, useAddresses, useCity, useStores } from '@/hooks';
 import { storeService, orderService } from '@/api/services';
 import { DeliveryPeriod } from '@/api/types';
 import CollapsibleBlock from '../common/CollapsibleBlock';
 import AddressAutocomplete from '../common/AddressAutocomplete';
+
+const YMAPS_API_KEY = import.meta.env.VITE_YANDEX_MAPS_API_KEY as string;
+
+/* ─── Яндекс Карта с меткой магазина ─── */
+interface CheckoutStoreMapProps {
+    latitude: string | null | undefined;
+    longitude: string | null | undefined;
+    address: string;
+}
+
+const CheckoutStoreMap: React.FC<CheckoutStoreMapProps> = ({ latitude, longitude, address }) => {
+    const containerRef = useRef<HTMLDivElement>(null);
+    const mapRef = useRef<any>(null);
+
+    const loadYmaps = useCallback((): Promise<any> => {
+        return new Promise((resolve, reject) => {
+            if ((window as any).ymaps) {
+                (window as any).ymaps.ready(() => resolve((window as any).ymaps));
+                return;
+            }
+            const script = document.createElement('script');
+            script.src = `https://api-maps.yandex.ru/2.1/?apikey=${YMAPS_API_KEY}&lang=ru_RU`;
+            script.async = true;
+            script.onload = () => (window as any).ymaps.ready(() => resolve((window as any).ymaps));
+            script.onerror = reject;
+            document.head.appendChild(script);
+        });
+    }, []);
+
+    useEffect(() => {
+        if (!containerRef.current) return;
+        const lat = parseFloat(latitude ?? '');
+        const lng = parseFloat(longitude ?? '');
+        if (isNaN(lat) || isNaN(lng)) return;
+
+        let destroyed = false;
+
+        loadYmaps().then((ymaps: any) => {
+            if (destroyed || !containerRef.current) return;
+
+            const map = new ymaps.Map(containerRef.current, {
+                center: [lat, lng],
+                zoom: 15,
+                controls: ['zoomControl'],
+            });
+            mapRef.current = map;
+
+            const placemark = new ymaps.Placemark(
+                [lat, lng],
+                { balloonContent: address },
+                {
+                    preset: 'islands#redDotIconWithCaption',
+                    iconColor: '#CF0025',
+                }
+            );
+            map.geoObjects.add(placemark);
+        }).catch(console.error);
+
+        return () => {
+            destroyed = true;
+            if (mapRef.current) {
+                mapRef.current.destroy();
+                mapRef.current = null;
+            }
+        };
+    }, [latitude, longitude, address, loadYmaps]);
+
+    return <div ref={containerRef} style={{ width: '100%', height: '100%' }} />;
+};
 
 interface CartItem {
     id: number;
@@ -690,8 +759,12 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                     </div>
                                     <div className="checkout-store-info">
                                         <div className={`checkout-store-map ${showMap ? 'expanded' : ''}`}>
-                                            {stores.length > 0 && stores[0].yandex_maps_code && (
-                                                <div dangerouslySetInnerHTML={{ __html: stores[0].yandex_maps_code }} />
+                                            {showMap && stores.length > 0 && stores[0].latitude && stores[0].longitude && (
+                                                <CheckoutStoreMap
+                                                    latitude={stores[0].latitude}
+                                                    longitude={stores[0].longitude}
+                                                    address={stores[0].address}
+                                                />
                                             )}
                                         </div>
                                         <div className="checkout-store-address">
