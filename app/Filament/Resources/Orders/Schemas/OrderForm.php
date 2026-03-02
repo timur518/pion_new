@@ -7,6 +7,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentType;
 use App\Models\City;
 use App\Models\Product;
+use App\Models\Store;
 use App\Models\User;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
@@ -101,6 +102,11 @@ class OrderForm
                         Select::make('city_id')
                             ->label('Город')
                             ->options(City::where('is_active', true)->pluck('name', 'id'))
+                            ->searchable()
+                            ->preload(),
+                        Select::make('store_id')
+                            ->label('Магазин')
+                            ->options(Store::where('is_active', true)->pluck('name', 'id'))
                             ->searchable()
                             ->preload(),
                         Select::make('delivery_type')

@@ -80,6 +80,11 @@ class ViewOrder extends ViewRecord
                             ->badge()
                             ->color('info')
                             ->placeholder('—'),
+                        TextEntry::make('store.name')
+                            ->label('Магазин')
+                            ->badge()
+                            ->color('info')
+                            ->placeholder('—'),
                         TextEntry::make('delivery_address')
                             ->label('Адрес доставки')
                             ->badge()
