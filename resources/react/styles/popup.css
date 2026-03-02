@@ -392,7 +392,7 @@
 /* Основной контейнер с 3 колонками */
 .product-modal-content {
     display: grid;
-    grid-template-columns: 350px 324px 350px;
+    grid-template-columns: 350px 484px 190px;
     gap: 0;
     height: 550px;
     max-height: 550px;
