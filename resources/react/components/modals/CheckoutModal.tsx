@@ -104,9 +104,14 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
 }) => {
     const { user } = useAuth();
     const { addresses } = useAddresses();
-    const { selectedCityId } = useCity();
+    const { selectedCityId, selectedStoreId } = useCity();
     const { stores, loading: storesLoading } = useStores({ city_id: selectedCityId || undefined });
+
+    // Выбранный магазин: по selectedStoreId или первый в городе
+    const activeStore = stores.find(s => s.id === selectedStoreId) ?? stores[0] ?? null;
+
     const [showMap, setShowMap] = useState(false);
+    const [mapReady, setMapReady] = useState(false);
     const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>('delivery');
     const [promoCode, setPromoCode] = useState('');
     const [discount, setDiscount] = useState(0);
@@ -157,6 +162,9 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
             document.body.style.top = `-${scrollY}px`;
             document.body.style.width = '100%';
         } else {
+            // Сбрасываем состояние карты при закрытии
+            setShowMap(false);
+            setMapReady(false);
             // Восстанавливаем скролл при закрытии
             const scrollY = document.body.style.top;
             document.body.style.position = '';
@@ -192,9 +200,9 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 return;
             }
 
-            if (stores.length > 0) {
+            if (activeStore) {
                 try {
-                    const periods = await storeService.getDeliveryPeriods(stores[0].id);
+                    const periods = await storeService.getDeliveryPeriods(activeStore.id);
                     setDeliveryPeriods(periods);
                 } catch (error) {
                     console.error('Ошибка загрузки периодов доставки:', error);
@@ -206,7 +214,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
         };
 
         loadDeliveryPeriods();
-    }, [stores, selectedCityId, isOpen, storesLoading]);
+    }, [activeStore, selectedCityId, isOpen, storesLoading]);
 
     // Расчет стоимости доставки при изменении координат
     useEffect(() => {
@@ -220,7 +228,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
             clarifyWithRecipient ||
             !recipientData.latitude ||
             !recipientData.longitude ||
-            stores.length === 0
+            !activeStore
         ) {
             return;
         }
@@ -232,7 +240,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
             try {
                 const response = await orderService.calculateDelivery({
-                    store_id: stores[0].id,
+                    store_id: activeStore.id,
                     latitude: recipientData.latitude,
                     longitude: recipientData.longitude,
                     subtotal: subtotal,
@@ -271,7 +279,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
         recipientData.longitude,
         deliveryMode,
         clarifyWithRecipient,
-        stores,
+        activeStore,
         subtotal,
     ]);
 
@@ -752,18 +760,27 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                         <button
                                             type="button"
                                             className="checkout-show-map-link"
-                                            onClick={() => setShowMap(!showMap)}
+                                            onClick={() => {
+                                                const next = !showMap;
+                                                setShowMap(next);
+                                                if (next) {
+                                                    // Ждём завершения CSS-анимации раскрытия контейнера
+                                                    setTimeout(() => setMapReady(true), 320);
+                                                } else {
+                                                    setMapReady(false);
+                                                }
+                                            }}
                                         >
                                             {showMap ? 'Скрыть карту' : 'Показать на карте'}
                                         </button>
                                     </div>
                                     <div className="checkout-store-info">
                                         <div className={`checkout-store-map ${showMap ? 'expanded' : ''}`}>
-                                            {showMap && stores.length > 0 && stores[0].latitude && stores[0].longitude && (
+                                            {mapReady && activeStore?.latitude && activeStore?.longitude && (
                                                 <CheckoutStoreMap
-                                                    latitude={stores[0].latitude}
-                                                    longitude={stores[0].longitude}
-                                                    address={stores[0].address}
+                                                    latitude={activeStore.latitude}
+                                                    longitude={activeStore.longitude}
+                                                    address={activeStore.address}
                                                 />
                                             )}
                                         </div>
@@ -773,10 +790,10 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                             </svg>
 
                                         <div className="checkout-store-details">
-                                                <div className="checkout-store-city">{stores.length > 0 ? stores[0].city?.name : 'Город'}</div>
-                                                <div className="checkout-store-street">{stores.length > 0 ? stores[0].address : 'Адрес магазина'}</div>
-                                                {stores.length > 0 && stores[0].working_hours && (
-                                                    <div className="checkout-store-hours">{stores[0].working_hours}</div>
+                                                <div className="checkout-store-city">{activeStore?.city?.name ?? 'Город'}</div>
+                                                <div className="checkout-store-street">{activeStore?.address ?? 'Адрес магазина'}</div>
+                                                {activeStore?.working_hours && (
+                                                    <div className="checkout-store-hours">{activeStore.working_hours}</div>
                                                 )}
                                             </div>
                                         </div>
