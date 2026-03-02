@@ -759,7 +759,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(252, 108, 95, 0.2);
+    background: #ffafbc;
     border: none;
     border-radius: 50%;
     width: 36px;
@@ -818,7 +818,7 @@ body {
 
 /* Кнопка поиска внутри раскрытого контейнера */
 .mobile-search-container.expanded .mobile-search-button {
-    background: rgba(252, 108, 95, 0.2);
+    background: #ffafbc;
     width: 40px;
     height: 40px;
     flex-shrink: 0;
