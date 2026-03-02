@@ -3344,6 +3344,7 @@
         padding: 20px;
         padding-bottom: 16px;
         height: auto;
+        max-height: none;
         overflow-y: visible;
         flex-shrink: 0;
         width: 100%;
