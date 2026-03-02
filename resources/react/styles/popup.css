@@ -3281,15 +3281,13 @@
     /* Контент модалки - скроллится */
     .product-modal-content {
         display: flex;
-        flex-direction: row;
-		flex-wrap: wrap;
+        flex-direction: column;
         flex: 1;
         overflow-y: auto;
         overflow-x: hidden;
         -ms-overflow-style: none;
         scrollbar-width: none;
         padding-bottom: 0;
-		max-height: 80vh;  /* высота сонтента, чтобы всегда было видно футер окна */
     }
 
     .product-modal-content::-webkit-scrollbar {
@@ -3342,7 +3340,7 @@
         height: auto;
         overflow-y: visible;
         flex-shrink: 0;
-		width: 55%;
+        width: 100%;
     }
 
     /* Скрываем десктопную кнопку закрытия */
@@ -3361,7 +3359,7 @@
         height: auto;
         overflow-y: visible;
         flex-shrink: 0;
-		width: 45%;
+        width: 100%;
     }
 
     .product-modal-recommendations-title {
@@ -3369,7 +3367,7 @@
     }
 
     .product-modal-recommendations-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr 1fr;
         gap: 10px;
     }
 
@@ -3406,17 +3404,8 @@
 	.product-modal-wrapper {
 		max-height: 80vh;
 	}
-	 /* Контент модалки - скроллится */
-    .product-modal-content {
-       flex-wrap: unset;
-        flex-direction: column;
-    }
-	.product-modal-info {
-		width: 100%;
-	}
 	.product-modal-recommendations {
         padding: 0 20px 16px 20px;
-        width: 100%;
     }
 
     .product-modal-title {margin-bottom:20px}
