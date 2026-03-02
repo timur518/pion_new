@@ -3046,6 +3046,12 @@
         padding-bottom: 20px; /* Отступ снизу для последнего элемента */
     }
 
+    /* Контейнер товара в модалке - фиксированная высота для правильного скролла */
+    .modal-container.mobile-slide-up:has(.product-modal-wrapper) {
+        height: 90vh;
+        max-height: 90vh;
+    }
+
     /* Контейнер корзины в модалке - настройки для скролла */
     .modal-container.mobile-slide-up:has(.cart-modal-wrapper) {
         height: 80vh;
@@ -3396,20 +3402,17 @@
     }
 }
 @media (max-width: 768px) {
-	 .modal-container.mobile-slide-up {
-        /* height: 80vh; */
+    .modal-container.mobile-slide-up {
         max-height: 80vh;
-
     }
-	.product-modal-wrapper {
-		max-height: 80vh;
-	}
-	.product-modal-recommendations {
+    .modal-container.mobile-slide-up:has(.product-modal-wrapper) {
+        height: 80vh;
+        max-height: 80vh;
+    }
+    .product-modal-recommendations {
         padding: 0 20px 16px 20px;
     }
-
     .product-modal-title {margin-bottom:20px}
-
 }
 
 .address-autocomplete-suggestion-value {
