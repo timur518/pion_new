@@ -106,7 +106,7 @@ class OrderForm
                             ->preload(),
                         Select::make('store_id')
                             ->label('Магазин')
-                            ->options(Store::where('is_active', true)->pluck('name', 'id'))
+                            ->options(Store::where('is_active', true)->pluck('address', 'id'))
                             ->searchable()
                             ->preload(),
                         Select::make('delivery_type')
