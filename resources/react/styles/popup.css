@@ -3224,7 +3224,7 @@
     .checkout-summary-bottom {
         position: sticky !important;
         bottom: 0 !important;
-        background-color: #F9F9F9 !important;
+        background-color: #F3F3F3 !important;
         padding: 16px 20px 20px 20px !important;
         margin: 0 -20px -20px -20px !important;
         z-index: 10 !important;
