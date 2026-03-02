@@ -24,6 +24,8 @@ class CategoryForm
                             ->directory('categories')
                             ->visibility('public')
                             ->imageEditor()
+                            ->optimize('webp', 85)
+                            ->maxImageWidth(1024)
                             ->helperText('Необязательно'),
                         FileUpload::make('menu_image')
                             ->label('Картинка в меню')
