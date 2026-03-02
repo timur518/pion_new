@@ -92,7 +92,7 @@ class ViewOrder extends ViewRecord
                             ->icon('heroicon-o-map-pin')
                             ->copyable()
                             ->placeholder('—')
-                            ->columnSpan(2),
+                            ->columnSpan(1),
                         TextEntry::make('delivery_type')
                             ->label('Тип доставки')
                             ->badge()
