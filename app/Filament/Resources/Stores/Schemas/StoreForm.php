@@ -90,10 +90,12 @@ class StoreForm
                                     ->step(0.0000001),
                                 TextInput::make('yandex_maps_url')
                                     ->label('Ссылка на Яндекс Карты')
+                                    ->helperText('Не обязательно. Не используется нигде.')
                                     ->url()
                                     ->columnSpanFull(),
                                 Textarea::make('yandex_maps_code')
                                     ->label('Код Яндекс Карты')
+                                    ->helperText('Не обязательно. Не используется нигде.')
                                     ->rows(4)
                                     ->columnSpanFull(),
                             ])
