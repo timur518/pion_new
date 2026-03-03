@@ -18,8 +18,8 @@ class CityForm
                     ->maxLength(255),
                 TextInput::make('region')
                     ->label('Область/регион')
-                    ->placeholder('Белгородская')
-                    ->helperText('Название региона для фильтрации в DaData (например: "Белгородская", "Воронежская")')
+                    ->placeholder('Татарстан')
+                    ->helperText('Название региона для фильтрации в подсказках (например: "Ростовская", "Тюменская")')
                     ->maxLength(255),
                 TextInput::make('latitude')
                     ->label('Широта')
