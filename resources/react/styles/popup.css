@@ -574,7 +574,7 @@
 .product-modal-info {
     background-color: #F3F3F3;
     border-radius: 0 16px 16px 0;
-    padding: 20px;
+    padding: 20px 20px 0 20px;
     display: flex;
     flex-direction: column;
     overflow-y: auto;
