@@ -127,14 +127,7 @@ const MobileHeader: React.FC = () => {
     };
 
     const handleSearchButtonClick = () => {
-        if (isSearchOpen) {
-            // Если поиск уже открыт и есть запрос - выполняем поиск
-            if (searchQuery.trim()) {
-                navigate(`/catalog?search=${encodeURIComponent(searchQuery)}`);
-                closeSearch();
-            }
-        } else {
-            // Открываем поиск
+        if (!isSearchOpen) {
             setIsSearchOpen(true);
         }
     };
@@ -163,13 +156,10 @@ const MobileHeader: React.FC = () => {
             return;
         }
 
-        if (e.key === 'Enter' && searchQuery.trim()) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
             if (selectedSuggestionIndex >= 0 && selectedSuggestionIndex < searchSuggestions.length) {
-                e.preventDefault();
                 handleSuggestionClick(searchSuggestions[selectedSuggestionIndex]);
-            } else {
-                navigate(`/catalog?search=${encodeURIComponent(searchQuery)}`);
-                closeSearch();
             }
             return;
         }

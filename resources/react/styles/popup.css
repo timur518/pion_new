@@ -395,7 +395,6 @@
     grid-template-columns: 350px 324px 210px;
     gap: 0;
     height: 550px;
-    max-height: 550px;
 }
 
 /* Колонка 1: Слайдер фотографий */

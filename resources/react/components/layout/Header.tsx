@@ -125,11 +125,6 @@ const Header: React.FC = () => {
 
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
-        if (searchQuery.trim()) {
-            // Переходим на страницу поиска или каталога с фильтром
-            navigate(`/catalog?search=${encodeURIComponent(searchQuery)}`);
-            setShowSuggestions(false);
-        }
     };
 
     const handleSuggestionClick = (suggestion: SearchSuggestion) => {
@@ -159,8 +154,8 @@ const Header: React.FC = () => {
                 setSelectedSuggestionIndex(prev => prev > 0 ? prev - 1 : -1);
                 break;
             case 'Enter':
+                e.preventDefault();
                 if (selectedSuggestionIndex >= 0 && selectedSuggestionIndex < searchSuggestions.length) {
-                    e.preventDefault();
                     handleSuggestionClick(searchSuggestions[selectedSuggestionIndex]);
                 }
                 break;
