@@ -3024,7 +3024,6 @@
 
     /* Модалка категорий на мобильных */
     .categories-modal-nav {
-        margin-top: 15px;
         flex: 1;
         overflow-y: scroll;
         -webkit-overflow-scrolling: touch;
