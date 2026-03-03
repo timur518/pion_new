@@ -1094,6 +1094,7 @@ body {
     background: linear-gradient(to top, rgba(0, 0, 0, 0.55) 0%, transparent 50%);
     pointer-events: none;
     border-radius: inherit;
+    z-index: 1;
 }
 
 /* Изображение баннера */
@@ -1123,6 +1124,7 @@ body {
     color: #FFFFFF;
     text-align: left;
     pointer-events: none;
+    z-index: 2;
     user-select: none;
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
