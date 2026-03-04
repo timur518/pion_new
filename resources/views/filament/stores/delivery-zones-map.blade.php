@@ -1,4 +1,5 @@
 @php
+    $palette = ['#ef4444','#3b82f6','#10b981','#f59e0b','#8b5cf6','#ec4899','#06b6d4'];
     $zones = $store->deliveryZones()->whereNotNull('polygon_coordinates')->orderBy('sort_order')->get();
     $lat = $store->latitude ? (float) $store->latitude : null;
     $lng = $store->longitude ? (float) $store->longitude : null;
@@ -16,6 +17,15 @@
     $lng = $lng ?? 37.6156;
 
     $mapId = 'yz-map-' . $store->id;
+
+    $zonesData = $zones->values()->map(function ($z, $i) use ($palette) {
+        return [
+            'name'   => $z->name,
+            'coords' => $z->polygon_coordinates,
+            'cost'   => (float) $z->delivery_cost,
+            'color'  => $palette[$i % count($palette)],
+        ];
+    })->values()->all();
 @endphp
 
 <div style="padding: 0 0 12px;">
@@ -26,10 +36,7 @@
     @else
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
             @foreach($zones as $i => $zone)
-                @php
-                    $palette = ['#ef4444','#3b82f6','#10b981','#f59e0b','#8b5cf6','#ec4899','#06b6d4'];
-                    $color = $palette[$i % count($palette)];
-                @endphp
+                @php $color = $palette[$i % count($palette)]; @endphp
                 <span style="display:inline-flex;align-items:center;gap:5px;background:#f3f4f6;border-radius:6px;padding:3px 10px;font-size:13px;">
                     <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:{{ $color }};"></span>
                     {{ $zone->name }}
@@ -54,15 +61,7 @@
     var storeAddress = @json($store->address ?? '');
     var apiKey = @json(env('VITE_YANDEX_MAPS_API_KEY'));
 
-    var zonesData = @json($zones->map(function ($z, $i) use ($palette) {
-        $palette = ['#ef4444','#3b82f6','#10b981','#f59e0b','#8b5cf6','#ec4899','#06b6d4'];
-        return [
-            'name'   => $z->name,
-            'coords' => $z->polygon_coordinates,
-            'cost'   => (float) $z->delivery_cost,
-            'color'  => $palette[$i % count($palette)],
-        ];
-    }));
+    var zonesData = @json($zonesData);
 
     function initMap(ymaps) {
         var container = document.getElementById(mapId);
