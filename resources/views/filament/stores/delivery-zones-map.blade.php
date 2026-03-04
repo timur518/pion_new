@@ -107,10 +107,8 @@
         }
     }
 
-    function load() {
-        if (window.ymaps && window.ymaps.Map) {
-            window.ymaps.ready(function () { initMap(window.ymaps); });
-        } else if (window.ymaps) {
+    function runYmaps() {
+        if (window.ymaps) {
             window.ymaps.ready(function () { initMap(window.ymaps); });
         } else {
             var s = document.createElement('script');
@@ -120,12 +118,30 @@
         }
     }
 
-    // Ждём появления контейнера (Filament открывает модал с анимацией)
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', load);
-    } else {
-        setTimeout(load, 100);
+    // Ждём пока контейнер получит реальные размеры (Filament открывает модал с анимацией ~300ms)
+    function waitForSize() {
+        var container = document.getElementById(mapId);
+        if (!container) { setTimeout(waitForSize, 50); return; }
+
+        if (container.offsetWidth > 0 && container.offsetHeight > 0) {
+            runYmaps();
+            return;
+        }
+
+        var ro = new ResizeObserver(function (entries) {
+            var entry = entries[0];
+            if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
+                ro.disconnect();
+                runYmaps();
+            }
+        });
+        ro.observe(container);
+
+        // Страховочный таймаут на случай если ResizeObserver не сработает
+        setTimeout(function () { ro.disconnect(); runYmaps(); }, 800);
     }
+
+    waitForSize();
 })();
 </script>
 
