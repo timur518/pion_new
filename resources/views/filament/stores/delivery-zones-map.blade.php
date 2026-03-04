@@ -51,50 +51,77 @@
     @endif
 
     <div
+        x-data="storeZonesMap"
+        x-init="run()"
         style="width:100%;height:480px;border-radius:8px;"
-        x-data="{
-            apiKey: @json(env('VITE_YANDEX_MAPS_API_KEY')),
-            storeLat: {{ $lat }},
-            storeLng: {{ $lng }},
-            storeAddress: @json($store->address ?? ''),
-            zonesData: @json($zonesData),
-            map: null,
-            initMap(ymaps) {
-                this.map = new ymaps.Map(this.$el, {
-                    center: [this.storeLat, this.storeLng],
-                    zoom: 12,
-                    controls: ['zoomControl', 'fullscreenControl'],
-                });
-                this.zonesData.forEach((zone) => {
-                    if (!zone.coords || zone.coords.length < 3) return;
-                    let polygon = new ymaps.Polygon([zone.coords],
-                        { hintContent: zone.name, balloonContent: zone.name + (zone.cost > 0 ? ' — ' + zone.cost.toLocaleString('ru-RU') + ' ₽' : ' — Бесплатно') },
-                        { fillColor: zone.color, fillOpacity: 0.25, strokeColor: zone.color, strokeWidth: 2, strokeOpacity: 0.9 }
-                    );
-                    this.map.geoObjects.add(polygon);
-                });
-                if (this.storeLat && this.storeLng) {
-                    let pm = new ymaps.Placemark([this.storeLat, this.storeLng],
-                        { balloonContent: this.storeAddress },
-                        { preset: 'islands#redDotIconWithCaption', iconColor: '#ef4444' }
-                    );
-                    this.map.geoObjects.add(pm);
-                }
-                setTimeout(() => this.map && this.map.container.fitToViewport(), 200);
-            },
-            run() {
-                if (window.ymaps) {
-                    window.ymaps.ready(() => this.initMap(window.ymaps));
-                } else {
-                    let s = document.createElement('script');
-                    s.src = 'https://api-maps.yandex.ru/2.1/?apikey=' + this.apiKey + '&lang=ru_RU';
-                    s.onload = () => window.ymaps.ready(() => this.initMap(window.ymaps));
-                    document.head.appendChild(s);
-                }
-            }
-        }"
-        x-init="$nextTick(() => run())"
-        x-on:remove.window="map && map.destroy()"
     ></div>
 </div>
+
+@script
+<script>
+Alpine.data('storeZonesMap', () => ({
+    apiKey:       @json(env('VITE_YANDEX_MAPS_API_KEY')),
+    storeLat:     @json($lat),
+    storeLng:     @json($lng),
+    storeAddress: @json($store->address ?? ''),
+    zonesData:    @json($zonesData),
+    map: null,
+
+    initMap(ymaps) {
+        this.map = new ymaps.Map(this.$el, {
+            center: [this.storeLat, this.storeLng],
+            zoom: 12,
+            controls: ['zoomControl', 'fullscreenControl'],
+        });
+
+        this.zonesData.forEach((zone) => {
+            if (!zone.coords || zone.coords.length < 3) return;
+            let polygon = new ymaps.Polygon(
+                [zone.coords],
+                {
+                    hintContent: zone.name,
+                    balloonContent: zone.name + (zone.cost > 0
+                        ? ' — ' + zone.cost.toLocaleString('ru-RU') + ' ₽'
+                        : ' — Бесплатно'),
+                },
+                {
+                    fillColor: zone.color,
+                    fillOpacity: 0.25,
+                    strokeColor: zone.color,
+                    strokeWidth: 2,
+                    strokeOpacity: 0.9,
+                }
+            );
+            this.map.geoObjects.add(polygon);
+        });
+
+        if (this.storeLat && this.storeLng) {
+            let pm = new ymaps.Placemark(
+                [this.storeLat, this.storeLng],
+                { balloonContent: this.storeAddress },
+                { preset: 'islands#redDotIconWithCaption', iconColor: '#ef4444' }
+            );
+            this.map.geoObjects.add(pm);
+        }
+
+        setTimeout(() => this.map && this.map.container.fitToViewport(), 200);
+    },
+
+    run() {
+        if (window.ymaps) {
+            window.ymaps.ready(() => this.initMap(window.ymaps));
+        } else {
+            let s = document.createElement('script');
+            s.src = 'https://api-maps.yandex.ru/2.1/?apikey=' + this.apiKey + '&lang=ru_RU';
+            s.onload = () => window.ymaps.ready(() => this.initMap(window.ymaps));
+            document.head.appendChild(s);
+        }
+    },
+
+    destroy() {
+        if (this.map) { this.map.destroy(); this.map = null; }
+    },
+}));
+</script>
+@endscript
 
