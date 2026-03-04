@@ -50,103 +50,51 @@
         </div>
     @endif
 
-    <div id="{{ $mapId }}" style="width:100%;height:480px;border-radius:8px;overflow:hidden;"></div>
-</div>
-
-<script>
-(function () {
-    var mapId = @json($mapId);
-    var storeLat = {{ $lat }};
-    var storeLng = {{ $lng }};
-    var storeAddress = @json($store->address ?? '');
-    var apiKey = @json(env('VITE_YANDEX_MAPS_API_KEY'));
-
-    var zonesData = @json($zonesData);
-
-    function initMap(ymaps) {
-        var container = document.getElementById(mapId);
-        if (!container) return;
-
-        var map = new ymaps.Map(container, {
-            center: [storeLat, storeLng],
-            zoom: 12,
-            controls: ['zoomControl', 'fullscreenControl'],
-        });
-
-        // Рисуем полигоны зон
-        zonesData.forEach(function (zone) {
-            if (!zone.coords || zone.coords.length < 3) return;
-
-            var polygon = new ymaps.Polygon(
-                [zone.coords],
-                {
-                    hintContent: zone.name,
-                    balloonContent: zone.name + (zone.cost > 0
-                        ? ' — ' + zone.cost.toLocaleString('ru-RU') + ' ₽'
-                        : ' — Бесплатно'),
-                },
-                {
-                    fillColor: zone.color,
-                    fillOpacity: 0.25,
-                    strokeColor: zone.color,
-                    strokeWidth: 2,
-                    strokeOpacity: 0.9,
+    <div
+        style="width:100%;height:480px;border-radius:8px;"
+        x-data="{
+            apiKey: @json(env('VITE_YANDEX_MAPS_API_KEY')),
+            storeLat: {{ $lat }},
+            storeLng: {{ $lng }},
+            storeAddress: @json($store->address ?? ''),
+            zonesData: @json($zonesData),
+            map: null,
+            initMap(ymaps) {
+                this.map = new ymaps.Map(this.$el, {
+                    center: [this.storeLat, this.storeLng],
+                    zoom: 12,
+                    controls: ['zoomControl', 'fullscreenControl'],
+                });
+                this.zonesData.forEach((zone) => {
+                    if (!zone.coords || zone.coords.length < 3) return;
+                    let polygon = new ymaps.Polygon([zone.coords],
+                        { hintContent: zone.name, balloonContent: zone.name + (zone.cost > 0 ? ' — ' + zone.cost.toLocaleString('ru-RU') + ' ₽' : ' — Бесплатно') },
+                        { fillColor: zone.color, fillOpacity: 0.25, strokeColor: zone.color, strokeWidth: 2, strokeOpacity: 0.9 }
+                    );
+                    this.map.geoObjects.add(polygon);
+                });
+                if (this.storeLat && this.storeLng) {
+                    let pm = new ymaps.Placemark([this.storeLat, this.storeLng],
+                        { balloonContent: this.storeAddress },
+                        { preset: 'islands#redDotIconWithCaption', iconColor: '#ef4444' }
+                    );
+                    this.map.geoObjects.add(pm);
                 }
-            );
-            map.geoObjects.add(polygon);
-        });
-
-        // Маркер магазина
-        if (storeLat && storeLng) {
-            var placemark = new ymaps.Placemark(
-                [storeLat, storeLng],
-                { balloonContent: storeAddress },
-                { preset: 'islands#redDotIconWithCaption', iconColor: '#ef4444' }
-            );
-            map.geoObjects.add(placemark);
-        }
-
-        // Пересчитываем размер после завершения анимации модала Filament
-        setTimeout(function () {
-            map.container.fitToViewport();
-        }, 300);
-    }
-
-    function runYmaps() {
-        if (window.ymaps) {
-            window.ymaps.ready(function () { initMap(window.ymaps); });
-        } else {
-            var s = document.createElement('script');
-            s.src = 'https://api-maps.yandex.ru/2.1/?apikey=' + apiKey + '&lang=ru_RU';
-            s.onload = function () { window.ymaps.ready(function () { initMap(window.ymaps); }); };
-            document.head.appendChild(s);
-        }
-    }
-
-    // Ждём пока контейнер получит реальные размеры (Filament открывает модал с анимацией ~300ms)
-    function waitForSize() {
-        var container = document.getElementById(mapId);
-        if (!container) { setTimeout(waitForSize, 50); return; }
-
-        if (container.offsetWidth > 0 && container.offsetHeight > 0) {
-            runYmaps();
-            return;
-        }
-
-        var ro = new ResizeObserver(function (entries) {
-            var entry = entries[0];
-            if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
-                ro.disconnect();
-                runYmaps();
+                setTimeout(() => this.map && this.map.container.fitToViewport(), 200);
+            },
+            run() {
+                if (window.ymaps) {
+                    window.ymaps.ready(() => this.initMap(window.ymaps));
+                } else {
+                    let s = document.createElement('script');
+                    s.src = 'https://api-maps.yandex.ru/2.1/?apikey=' + this.apiKey + '&lang=ru_RU';
+                    s.onload = () => window.ymaps.ready(() => this.initMap(window.ymaps));
+                    document.head.appendChild(s);
+                }
             }
-        });
-        ro.observe(container);
-
-        // Страховочный таймаут на случай если ResizeObserver не сработает
-        setTimeout(function () { ro.disconnect(); runYmaps(); }, 800);
-    }
-
-    waitForSize();
-})();
-</script>
+        }"
+        x-init="$nextTick(() => run())"
+        x-on:remove.window="map && map.destroy()"
+    ></div>
+</div>
 
