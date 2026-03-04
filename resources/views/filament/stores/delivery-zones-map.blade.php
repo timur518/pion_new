@@ -77,9 +77,21 @@ Alpine.data('storeZonesMap', () => ({
             controls: ['zoomControl', 'fullscreenControl'],
         });
 
+        // Добавляем geoObjects только после первого boundschange —
+        // это гарантирует, что внутренний layout-менеджер карты полностью готов.
+        // Добавление объектов раньше вызывает "o.calculate is not a function".
+        this.map.events.once('boundschange', () => {
+            if (!this.map) return;
+            this.addGeoObjects(ymaps);
+        });
+    },
+
+    addGeoObjects(ymaps) {
         this.zonesData.forEach((zone) => {
             if (!zone.coords || zone.coords.length < 3) return;
-            const coords = zone.coords.filter(p => Array.isArray(p) && p.length >= 2 && !isNaN(p[0]) && !isNaN(p[1]));
+            const coords = zone.coords.filter(
+                p => Array.isArray(p) && p.length >= 2 && !isNaN(p[0]) && !isNaN(p[1])
+            );
             if (coords.length < 3) return;
             let polygon = new ymaps.Polygon(
                 [coords],
@@ -108,8 +120,6 @@ Alpine.data('storeZonesMap', () => ({
             );
             this.map.geoObjects.add(pm);
         }
-
-        setTimeout(() => this.map && this.map.container.fitToViewport(), 200);
     },
 
     run() {
