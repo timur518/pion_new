@@ -24,6 +24,14 @@
             'color'  => $palette[$i % count($palette)],
         ];
     })->all();
+
+    $cfgJson = json_encode([
+        'lat'    => $lat,
+        'lng'    => $lng,
+        'addr'   => $store->address ?? '',
+        'apiKey' => env('VITE_YANDEX_MAPS_API_KEY'),
+        'zones'  => $zonesData,
+    ], JSON_UNESCAPED_UNICODE);
 @endphp
 
 <div style="padding:0 0 12px;">
@@ -47,34 +55,47 @@
     @endif
 
     {{--
-        ВАЖНО: Яндекс Карты 2.1 читают DOM-дерево вверх для расчёта viewport.
-        overflow:hidden на любом предке ломает o.calculate → используем clip-path.
+        Данные карты в JSON-script — читаются из JS по ID.
+        Это позволяет x-init ссылаться на данные без атрибутов с кавычками.
     --}}
-    <div id="{{ $mapId }}"
-         style="width:100%;height:480px;clip-path:inset(0 round 8px);">
-    </div>
+    <script type="application/json" id="smap-cfg-{{ $store->id }}">{!! $cfgJson !!}</script>
+
+    {{--
+        wire:key гарантирует, что при смене магазина Livewire/Alpine
+        воспринимает элемент как НОВЫЙ и заново запускает x-init.
+
+        x-init срабатывает при каждой вставке элемента в DOM (в отличие от @script,
+        который запускается только при первом mount компонента).
+
+        clip-path вместо overflow:hidden — иначе Яндекс Карты 2.1
+        ломают o.calculate при инициализации render-flow.
+    --}}
+    <div
+        wire:key="{{ $mapId }}"
+        id="{{ $mapId }}"
+        x-data
+        x-init="setTimeout(function(){ window.smapInit && window.smapInit('{{ $mapId }}', {{ $store->id }}) }, 350)"
+        style="width:100%;height:480px;clip-path:inset(0 round 8px);"
+    ></div>
 
 </div>
 
 @script
 <script>
+{{--
+    @script выполняется один раз при mount компонента.
+    Определяем window.smapInit — глобальную функцию, которую вызывает x-init
+    при каждом открытии попапа (в том числе второго, третьего и т.д.).
+--}}
 (function () {
-    var cfg = {
-        id:      @json($mapId),
-        lat:     @json($lat),
-        lng:     @json($lng),
-        address: @json($store->address ?? ''),
-        apiKey:  @json(env('VITE_YANDEX_MAPS_API_KEY')),
-        zones:   @json($zonesData),
-    };
+    window._smapInstances = window._smapInstances || {};
 
-    function addGeoObjects(map, Y) {
+    function smapAddObjects(map, Y, cfg) {
         cfg.zones.forEach(function (zone) {
             if (!zone.coords || zone.coords.length < 3) return;
 
             var coords = zone.coords.filter(function (p) {
-                return Array.isArray(p) && p.length >= 2
-                    && !isNaN(p[0]) && !isNaN(p[1]);
+                return Array.isArray(p) && p.length >= 2 && !isNaN(p[0]) && !isNaN(p[1]);
             });
             if (coords.length < 3) return;
 
@@ -87,10 +108,10 @@
                         : ' — Бесплатно'),
                 },
                 {
-                    fillColor:    zone.color,
-                    fillOpacity:  0.25,
-                    strokeColor:  zone.color,
-                    strokeWidth:  2,
+                    fillColor:     zone.color,
+                    fillOpacity:   0.25,
+                    strokeColor:   zone.color,
+                    strokeWidth:   2,
                     strokeOpacity: 0.9,
                 }
             ));
@@ -99,31 +120,45 @@
         if (cfg.lat && cfg.lng) {
             map.geoObjects.add(new Y.Placemark(
                 [cfg.lat, cfg.lng],
-                { balloonContent: cfg.address },
+                { balloonContent: cfg.addr },
                 { preset: 'islands#redDotIconWithCaption', iconColor: '#ef4444' }
             ));
         }
     }
 
-    function createMap(Y) {
-        var el = document.getElementById(cfg.id);
-        if (!el) return;
-
-        var map = new Y.Map(el, {
-            center:   [cfg.lat, cfg.lng],
-            zoom:     12,
-            controls: ['zoomControl', 'fullscreenControl'],
+    window.smapInit = function (mapId, storeId) {
+        // Уничтожаем все предыдущие инстансы карт перед созданием новой
+        Object.keys(window._smapInstances).forEach(function (id) {
+            try { window._smapInstances[id].destroy(); } catch (e) {}
         });
+        window._smapInstances = {};
 
-        // Ждём первого события карты — в этот момент layout-менеджер гарантированно готов,
-        // и geoObjects можно добавлять без риска "o.calculate is not a function".
-        // actionend надёжнее boundschange: срабатывает только после завершения действия.
-        map.action.events.once('end', function () {
-            addGeoObjects(map, Y);
-        });
-    }
+        var cfgEl = document.getElementById('smap-cfg-' + storeId);
+        if (!cfgEl) return;
 
-    function init() {
+        var cfg;
+        try { cfg = JSON.parse(cfgEl.textContent); } catch (e) { return; }
+
+        function createMap(Y) {
+            var el = document.getElementById(mapId);
+            if (!el) return;
+
+            var map = new Y.Map(el, {
+                center:   [cfg.lat, cfg.lng],
+                zoom:     12,
+                controls: ['zoomControl', 'fullscreenControl'],
+            });
+
+            window._smapInstances[mapId] = map;
+
+            // boundschange срабатывает при первом рендере карты,
+            // когда вычисляется viewport — layout-менеджер к этому моменту готов.
+            // В отличие от action.events('end'), не требует взаимодействия пользователя.
+            map.events.once('boundschange', function () {
+                smapAddObjects(map, Y, cfg);
+            });
+        }
+
         if (window.ymaps) {
             window.ymaps.ready(function () { createMap(window.ymaps); });
         } else {
@@ -134,11 +169,7 @@
             };
             document.head.appendChild(s);
         }
-    }
-
-    // Ждём завершения анимации открытия модала Filament (~300ms),
-    // затем инициализируем карту.
-    setTimeout(init, 350);
+    };
 })();
 </script>
 @endscript
