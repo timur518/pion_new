@@ -18,8 +18,9 @@ class DeliveryService
      */
     public function calculateDeliveryCost(float $latitude, float $longitude, int $storeId, float $subtotal): array
     {
-        // Находим зону доставки по координатам
-        $zone = $this->findDeliveryZone($latitude, $longitude, $storeId);
+        // Получаем город выбранного магазина и ищем зону по всем магазинам города
+        $store = Store::findOrFail($storeId);
+        $zone = $this->findDeliveryZone($latitude, $longitude, (int) $store->city_id);
 
         // Если зона не найдена
         if (!$zone) {
@@ -65,17 +66,27 @@ class DeliveryService
     }
 
     /**
-     * Найти зону доставки по координатам
+     * Найти зону доставки по координатам среди всех активных магазинов города
      *
      * @param float $latitude Широта
      * @param float $longitude Долгота
-     * @param int $storeId ID магазина
+     * @param int $cityId ID города
      * @return DeliveryZone|null
      */
-    public function findDeliveryZone(float $latitude, float $longitude, int $storeId): ?DeliveryZone
+    public function findDeliveryZone(float $latitude, float $longitude, int $cityId): ?DeliveryZone
     {
-        // Получаем все зоны доставки магазина
-        $zones = DeliveryZone::where('store_id', $storeId)
+        // Получаем ID всех активных магазинов города
+        $storeIds = Store::where('city_id', $cityId)
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->pluck('id');
+
+        if ($storeIds->isEmpty()) {
+            return null;
+        }
+
+        // Получаем все зоны доставки этих магазинов
+        $zones = DeliveryZone::whereIn('store_id', $storeIds)
             ->whereNotNull('polygon_coordinates')
             ->orderBy('sort_order')
             ->get();
