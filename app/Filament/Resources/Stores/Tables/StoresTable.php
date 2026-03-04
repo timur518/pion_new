@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Stores\Tables;
 
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -59,6 +60,17 @@ class StoresTable
                     ]),
             ])
             ->recordActions([
+                Action::make('delivery_zones')
+                    ->label('Зоны')
+                    ->icon('heroicon-o-map')
+                    ->color('info')
+                    ->modalHeading(fn ($record) => 'Зоны доставки: ' . $record->address)
+                    ->modalContent(fn ($record) => view('filament.stores.delivery-zones-map', [
+                        'store' => $record->load('deliveryZones'),
+                    ]))
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Закрыть')
+                    ->modalWidth('4xl'),
                 EditAction::make(),
                 DeleteAction::make()->label(''),
             ])
