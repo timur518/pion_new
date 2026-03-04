@@ -7,6 +7,7 @@ use App\Http\Requests\Order\StoreOrderRequest;
 use App\Http\Resources\OrderResource;
 use App\Mail\NewOrderMail;
 use App\Mail\OrderPaymentCancelledMail;
+use App\Models\DeliveryZone;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Store;
@@ -202,6 +203,17 @@ class OrderController extends Controller
 
                     $deliveryCost = $deliveryResult['delivery_cost'];
                     $deliveryZoneId = $deliveryResult['zone_id'];
+
+                    // Определяем магазин по найденной зоне доставки
+                    if ($deliveryZoneId) {
+                        $zone = DeliveryZone::find($deliveryZoneId);
+                        if ($zone && $zone->store_id) {
+                            $zoneStore = Store::find($zone->store_id);
+                            if ($zoneStore) {
+                                $store = $zoneStore;
+                            }
+                        }
+                    }
                 }
                 // Если "Уточнить у получателя", стоимость доставки остается 0
             }
