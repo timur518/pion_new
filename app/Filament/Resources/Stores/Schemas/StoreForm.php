@@ -140,8 +140,8 @@ class StoreForm
                                                     ->required(),
                                                 Textarea::make('polygon_coordinates')
                                                     ->label('Координаты полигона')
-                                                    ->rows(3)
-                                                    ->helperText('JSON массив координат: [[lat,lng],[lat,lng],...]')
+                                                    ->rows(5)
+                                                    ->helperText('Вставьте GeoJSON Feature/FeatureCollection из Яндекс Карт — координаты перевернутся автоматически. Или массив [[lat,lng],...]')
                                                     ->formatStateUsing(function ($state) {
                                                         if (is_array($state)) {
                                                             return json_encode($state, JSON_UNESCAPED_UNICODE);
@@ -152,16 +152,41 @@ class StoreForm
                                                         if (empty($state)) {
                                                             return null;
                                                         }
-                                                        // Если это уже массив, возвращаем как есть
+                                                        // Если это уже массив [lat,lng], возвращаем как есть
                                                         if (is_array($state)) {
                                                             return $state;
                                                         }
                                                         // Пытаемся декодировать JSON
                                                         $decoded = json_decode($state, true);
-                                                        if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                                                        if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
+                                                            return null;
+                                                        }
+
+                                                        // Яндекс GeoJSON FeatureCollection — берём первый Polygon
+                                                        if (isset($decoded['type']) && $decoded['type'] === 'FeatureCollection') {
+                                                            foreach ($decoded['features'] as $feature) {
+                                                                if (isset($feature['geometry']['type']) && $feature['geometry']['type'] === 'Polygon') {
+                                                                    $decoded = $feature;
+                                                                    break;
+                                                                }
+                                                            }
+                                                        }
+
+                                                        // Яндекс GeoJSON Feature с Polygon — конвертируем [lng,lat] → [lat,lng]
+                                                        if (isset($decoded['type']) && $decoded['type'] === 'Feature'
+                                                            && isset($decoded['geometry']['type']) && $decoded['geometry']['type'] === 'Polygon'
+                                                            && isset($decoded['geometry']['coordinates'][0])) {
+                                                            return array_map(
+                                                                fn($point) => [$point[1], $point[0]],
+                                                                $decoded['geometry']['coordinates'][0]
+                                                            );
+                                                        }
+
+                                                        // Обычный массив координат [[lat,lng],...] — возвращаем как есть
+                                                        if (isset($decoded[0]) && is_array($decoded[0])) {
                                                             return $decoded;
                                                         }
-                                                        // Если не удалось декодировать, возвращаем null
+
                                                         return null;
                                                     }),
                                                 TextInput::make('delivery_cost')
