@@ -105,6 +105,11 @@
             );
             map.geoObjects.add(placemark);
         }
+
+        // Пересчитываем размер после завершения анимации модала Filament
+        setTimeout(function () {
+            map.container.fitToViewport();
+        }, 300);
     }
 
     function runYmaps() {
