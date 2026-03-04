@@ -8,6 +8,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useDaData, DaDataSuggestion } from '@/hooks';
 import { useCities } from '@/contexts';
+import { useCity } from '@/hooks';
 import { Address } from '@/api/types';
 
 interface AddressData {
@@ -42,26 +43,23 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
     id = 'address',
     name = 'address',
 }) => {
-    // Получаем список городов из базы данных
+    // Получаем список всех городов и ID выбранного города
     const { cities } = useCities();
+    const { selectedCityId } = useCity();
 
-    // Формируем список регионов для фильтрации (мемоизируем)
+    // Формируем регион только для выбранного города
     const allowedRegions = useMemo(() => {
-        // Получаем уникальные регионы из городов
-        const regions = cities
-            .map(city => city.region)
-            .filter((region): region is string => region !== null && region !== '')
-            .map(region => {
-                // Убираем слова "область" и "обл" из названия региона
-                // DaData ожидает короткое название: "Белгородская", а не "Белгородская область"
-                return region
-                    .replace(/\s+область$/i, '')
-                    .replace(/\s+обл\.?$/i, '')
-                    .trim();
-            });
-        const uniqueRegions = [...new Set(regions)]; // Убираем дубликаты
-        return uniqueRegions;
-    }, [cities]);
+        const selectedCity = cities.find(c => c.id === selectedCityId);
+        if (!selectedCity?.region) return [];
+
+        // DaData ожидает короткое название: "Белгородская", а не "Белгородская область"
+        const region = selectedCity.region
+            .replace(/\s+область$/i, '')
+            .replace(/\s+обл\.?$/i, '')
+            .trim();
+
+        return [region];
+    }, [cities, selectedCityId]);
 
     const { getSuggestions, loading } = useDaData(allowedRegions);
     const [suggestions, setSuggestions] = useState<DaDataSuggestion[]>([]);
