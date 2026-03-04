@@ -50,11 +50,14 @@
         </div>
     @endif
 
-    <div
-        x-data="storeZonesMap"
-        x-init="run()"
-        style="width:100%;height:480px;border-radius:8px;"
-    ></div>
+    {{-- Обёртка со скруглением. Сам div карты НЕ должен иметь border-radius/overflow:hidden --}}
+    <div style="border-radius:8px;overflow:hidden;width:100%;height:480px;">
+        <div
+            x-data="storeZonesMap"
+            x-init="run()"
+            style="width:100%;height:100%;"
+        ></div>
+    </div>
 </div>
 
 @script
@@ -76,8 +79,10 @@ Alpine.data('storeZonesMap', () => ({
 
         this.zonesData.forEach((zone) => {
             if (!zone.coords || zone.coords.length < 3) return;
+            const coords = zone.coords.filter(p => Array.isArray(p) && p.length >= 2 && !isNaN(p[0]) && !isNaN(p[1]));
+            if (coords.length < 3) return;
             let polygon = new ymaps.Polygon(
-                [zone.coords],
+                [coords],
                 {
                     hintContent: zone.name,
                     balloonContent: zone.name + (zone.cost > 0
