@@ -117,7 +117,8 @@ class StoreForm
                                                 TextInput::make('time_range')
                                                     ->label('Время доставки')
                                                     ->required()
-                                                    ->placeholder('09:00 - 12:00'),
+                                                    ->placeholder('09:00 - 12:00')
+                                                    ->live(onBlur: true),
                                                 TextInput::make('sort_order')
                                                     ->label('Порядок')
                                                     ->numeric()
@@ -126,6 +127,8 @@ class StoreForm
                                             ->columns(2)
                                             ->reorderable()
                                             ->collapsible()
+                                            ->collapsed()
+                                            ->itemLabel(fn(array $state): ?string => $state['time_range'] ?? null)
                                             ->defaultItems(0)
                                             ->addActionLabel('Добавить период'),
                                     ]),
@@ -137,7 +140,8 @@ class StoreForm
                                             ->schema([
                                                 TextInput::make('name')
                                                     ->label('Название зоны')
-                                                    ->required(),
+                                                    ->required()
+                                                    ->live(onBlur: true),
                                                 Textarea::make('polygon_coordinates')
                                                     ->label('Координаты полигона')
                                                     ->rows(5)
@@ -206,6 +210,12 @@ class StoreForm
                                             ->columns(2)
                                             ->reorderable()
                                             ->collapsible()
+                                            ->collapsed()
+                                            ->itemLabel(fn(array $state): ?string =>
+                                                isset($state['name']) && $state['name'] !== ''
+                                                    ? $state['name'] . ' — ' . (isset($state['delivery_cost']) && $state['delivery_cost'] !== '' ? '₽' . $state['delivery_cost'] : '₽0')
+                                                    : null
+                                            )
                                             ->defaultItems(0)
                                             ->addActionLabel('Добавить зону'),
                                     ]),
