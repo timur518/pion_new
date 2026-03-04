@@ -694,7 +694,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                 }}
                                                 savedAddresses={addresses}
                                                 className={`checkout-form-input ${validationErrors['recipient_address'] ? 'error' : ''}`}
-                                                placeholder="Начните вводить..."
+                                                placeholder="Город, улица, дом, кв."
                                                 required
                                                 disabled={clarifyWithRecipient}
                                             />
