@@ -72,6 +72,24 @@ class SiteSettings extends Page implements HasForms
                                             ->maxLength(255),
                                     ])
                                     ->columns(2),
+
+                                Section::make('Деплой')
+                                    ->description('Обновление кода из репозитория')
+                                    ->icon('heroicon-o-arrow-down-tray')
+                                    ->schema([])
+                                    ->footer([
+                                        Action::make('git_pull')
+                                            ->label('git pull origin main')
+                                            ->icon('heroicon-o-arrow-path')
+                                            ->color('warning')
+                                            ->size(Size::Large)
+                                            ->requiresConfirmation()
+                                            ->modalHeading('Обновить код из репозитория?')
+                                            ->modalDescription('Будет выполнена команда git pull origin main. Убедитесь, что на сервере нет незакоммиченных изменений.')
+                                            ->modalSubmitActionLabel('Да, обновить')
+                                            ->action(fn () => $this->gitPull()),
+                                    ])
+                                    ->footerActionsAlignment(\Filament\Support\Enums\Alignment::Start),
                             ]),
 
                         Tab::make('Внешний вид')
@@ -241,6 +259,45 @@ class SiteSettings extends Page implements HasForms
             ->title('Настройки сохранены')
             ->body('Общие настройки сайта успешно обновлены.')
             ->send();
+    }
+
+    /**
+     * Git pull origin main
+     */
+    public function gitPull(): void
+    {
+        try {
+            $projectRoot = base_path();
+            $output = [];
+            $exitCode = 0;
+
+            exec("git -C {$projectRoot} -c safe.directory={$projectRoot} pull origin main 2>&1", $output, $exitCode);
+
+            $outputText = implode("\n", $output);
+
+            if ($exitCode === 0) {
+                Notification::make()
+                    ->success()
+                    ->title('Git pull выполнен успешно')
+                    ->body($outputText ?: 'Already up to date.')
+                    ->duration(8000)
+                    ->send();
+            } else {
+                Notification::make()
+                    ->danger()
+                    ->title('Ошибка git pull')
+                    ->body($outputText)
+                    ->persistent()
+                    ->send();
+            }
+        } catch (\Exception $e) {
+            Notification::make()
+                ->danger()
+                ->title('Ошибка выполнения команды')
+                ->body($e->getMessage())
+                ->persistent()
+                ->send();
+        }
     }
 
     /**
