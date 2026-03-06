@@ -3,144 +3,282 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>@yield('title', config('app.name'))</title>
     <style>
+        /* === RESET === */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Trebuchet MS', 'Gill Sans', 'Gill Sans MT', Calibri, 'Segoe UI', Arial, sans-serif;
+            background-color: #F3F3F3;
+            color: #333333;
             line-height: 1.6;
-            color: #333;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* === WRAPPER === */
+        .email-wrapper {
+            width: 100%;
+            background-color: #F3F3F3;
+            padding: 32px 16px;
+        }
+
+        /* === CONTAINER === */
+        .container {
             max-width: 600px;
             margin: 0 auto;
-            padding: 20px;
-            background-color: #f5f5f5;
-        }
-        .container {
             background-color: #ffffff;
-            border-radius: 12px;
-            padding: 30px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 16px;
+            border: 1px solid #EDEDED;
+            overflow: hidden;
         }
-        .header {
+
+        /* === ACCENT BAR === */
+        .email-accent-bar {
+            height: 4px;
+            background-color: #CF0025;
+        }
+
+        /* === HEADER === */
+        .email-header {
+            padding: 28px 40px 24px;
             text-align: center;
-            margin-bottom: 30px;
+            border-bottom: 1px solid #EDEDED;
         }
-        .header h1 {
-            color: #222;
-            font-size: 24px;
-            margin: 0;
+
+        .email-brand {
+            font-family: 'Trebuchet MS', 'Gill Sans', 'Gill Sans MT', Calibri, Arial, sans-serif;
+            font-size: 22px;
+            font-weight: bold;
+            color: #CF0025;
+            text-decoration: none;
+            letter-spacing: -0.44px;
+            display: block;
         }
-        .content {
-            margin-bottom: 30px;
+
+        .email-header-title {
+            font-size: 15px;
+            color: #737373;
+            margin-top: 6px;
+            font-weight: normal;
+            letter-spacing: -0.3px;
         }
+
+        /* === CONTENT === */
+        .email-content {
+            padding: 32px 40px;
+            font-size: 14px;
+            color: #333333;
+            line-height: 1.65;
+        }
+
+        .email-content p {
+            margin: 0 0 14px;
+            color: #333333;
+        }
+
+        .email-content p:last-child { margin-bottom: 0; }
+
+        .email-content strong { color: #222222; }
+
+        .email-content h3 {
+            font-size: 15px;
+            color: #222222;
+            font-weight: bold;
+            margin-bottom: 12px;
+            letter-spacing: -0.3px;
+        }
+
+        /* === INFO BLOCK (credentials) === */
         .credentials {
-            background-color: #f8f9fa;
-            border-radius: 8px;
-            padding: 20px;
+            background-color: #F3F3F3;
+            border-radius: 16px;
+            padding: 0 20px;
             margin: 20px 0;
         }
+
         .credentials-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px 0;
-            border-bottom: 1px solid #e9ecef;
+            padding: 14px 0;
+            border-bottom: 1px solid #EDEDED;
+            overflow: hidden;
         }
-        .credentials-row:last-child {
-            border-bottom: none;
-        }
+
+        .credentials-row:last-child { border-bottom: none; }
+
         .credentials-label {
-            color: #666;
-            font-weight: 500;
+            float: left;
+            color: #737373;
+            font-size: 13px;
         }
+
         .credentials-value {
-            color: #222;
+            float: right;
+            color: #222222;
+            font-size: 13px;
             font-weight: 600;
+            text-align: right;
         }
-        .button {
-            display: inline-block;
-            background-color: #222;
-            color: #ffffff !important;
-            text-decoration: none;
-            padding: 14px 28px;
-            border-radius: 8px;
-            font-weight: 600;
-            text-align: center;
-        }
+
+        /* === BUTTON === */
         .button-container {
             text-align: center;
-            margin: 30px 0;
+            margin: 28px 0;
         }
-        .footer {
+
+        .button {
+            display: inline-block;
+            background-color: #CF0025;
+            color: #ffffff !important;
+            text-decoration: none;
+            padding: 16px 40px;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 600;
             text-align: center;
-            color: #999;
-            font-size: 12px;
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 1px solid #eee;
+            font-family: 'Trebuchet MS', 'Gill Sans', 'Gill Sans MT', Calibri, Arial, sans-serif;
+            letter-spacing: -0.28px;
         }
-        .warning {
-            background-color: #fff3cd;
-            border-radius: 8px;
-            padding: 15px;
-            margin-top: 20px;
-            font-size: 13px;
-            color: #856404;
-        }
+
+        /* === NOTIFICATION BOXES === */
         .info-box {
-            background-color: #e7f3ff;
-            border-radius: 8px;
-            padding: 15px;
+            background-color: #F3F3F3;
+            border-left: 3px solid #FDAFC0;
+            border-radius: 0 16px 16px 0;
+            padding: 16px 20px;
             margin: 20px 0;
             font-size: 13px;
-            color: #0c5460;
+            color: #737373;
+            line-height: 1.55;
         }
+
         .success-box {
-            background-color: #d4edda;
-            border-radius: 8px;
-            padding: 15px;
+            background-color: #F3FBF4;
+            border-left: 3px solid #4caf50;
+            border-radius: 0 16px 16px 0;
+            padding: 16px 20px;
             margin: 20px 0;
             font-size: 13px;
-            color: #155724;
+            color: #2e7d32;
+            line-height: 1.55;
         }
+
+        .warning {
+            background-color: #FFF8F0;
+            border-left: 3px solid #FF9800;
+            border-radius: 0 16px 16px 0;
+            padding: 16px 20px;
+            margin: 20px 0;
+            font-size: 13px;
+            color: #737373;
+            line-height: 1.55;
+        }
+
         .error-box {
-            background-color: #f8d7da;
-            border-radius: 8px;
-            padding: 15px;
+            background-color: #FFF0F2;
+            border-left: 3px solid #CF0025;
+            border-radius: 0 16px 16px 0;
+            padding: 16px 20px;
             margin: 20px 0;
             font-size: 13px;
-            color: #721c24;
+            color: #CF0025;
+            line-height: 1.55;
         }
+
+        /* === TABLE === */
         table {
             width: 100%;
             border-collapse: collapse;
             margin: 20px 0;
+            font-size: 13px;
         }
-        table th, table td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #e9ecef;
-        }
+
         table th {
-            background-color: #f8f9fa;
+            background-color: #F3F3F3;
+            color: #737373;
             font-weight: 600;
-            color: #666;
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #EDEDED;
+        }
+
+        table td {
+            padding: 13px 16px;
+            color: #333333;
+            border-bottom: 1px solid #EDEDED;
+        }
+
+        table tr:last-child td { border-bottom: none; }
+
+        /* === FOOTER === */
+        .email-footer {
+            background-color: #222222;
+            border-radius: 0 0 16px 16px;
+            padding: 28px 40px;
+            text-align: center;
+        }
+
+        .email-footer-brand {
+            font-family: 'Trebuchet MS', 'Gill Sans', 'Gill Sans MT', Calibri, Arial, sans-serif;
+            font-size: 16px;
+            color: #ffffff;
+            font-weight: bold;
+            margin-bottom: 10px;
+            letter-spacing: -0.32px;
+        }
+
+        .email-footer-text {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.55);
+            line-height: 1.6;
+            margin: 3px 0;
+        }
+
+        .email-footer-link {
+            color: #FDAFC0;
+            text-decoration: none;
+        }
+
+        /* === DIVIDER === */
+        .email-divider {
+            height: 1px;
+            background-color: #EDEDED;
+            margin: 24px 0;
+        }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 620px) {
+            .email-wrapper { padding: 12px 8px; }
+            .email-header, .email-content { padding-left: 20px; padding-right: 20px; }
+            .email-footer { padding: 24px 20px; }
         }
     </style>
 </head>
 <body>
+<div class="email-wrapper">
     <div class="container">
-        <div class="header">
-            <h1>@yield('header', '🌸 ' . config('app.name'))</h1>
+
+        <div class="email-accent-bar"></div>
+
+        <div class="email-header">
+            <span class="email-brand">{{ config('app.name') }}</span>
+            <div class="email-header-title">@yield('header', config('app.name'))</div>
         </div>
 
-        <div class="content">
+        <div class="email-content">
             @yield('content')
         </div>
 
-        <div class="footer">
-            <p>Это письмо было отправлено автоматически. Пожалуйста, не отвечайте на него.</p>
-            <p>© {{ date('Y') }} {{ config('app.name') }}. Все права защищены.</p>
+        <div class="email-footer">
+            <div class="email-footer-brand">{{ config('app.name') }}</div>
+            <p class="email-footer-text">Это письмо отправлено автоматически — пожалуйста, не отвечайте на него.</p>
+            <p class="email-footer-text">© {{ date('Y') }} {{ config('app.name') }}. Все права защищены.</p>
+            <p class="email-footer-text"><a href="{{ config('app.url') }}" class="email-footer-link">{{ config('app.url') }}</a></p>
         </div>
+
     </div>
+</div>
 </body>
 </html>
 
