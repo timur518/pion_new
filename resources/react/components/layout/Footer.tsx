@@ -102,7 +102,6 @@ const Footer: React.FC = () => {
 
                         {storeDetail && (
                             <div className="footer-owner">
-                                <h4 className="footer-heading">Владелец сайта</h4>
                                 <div className="footer-owner-info">
                                     {storeDetail.legal_info?.legal_name && (
                                         <div className="footer-text">{storeDetail.legal_info.legal_name}</div>
