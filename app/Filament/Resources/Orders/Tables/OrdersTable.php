@@ -24,12 +24,17 @@ class OrdersTable
                 TextColumn::make('order_number')
                     ->label('№')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->description(fn ($record) => $record->created_at->format('d.m.Y H:i')),
                 TextColumn::make('city.name')
                     ->label('Город')
+                    ->badge()
+                    ->color('info')
                     ->toggleable(),
                 TextColumn::make('store.address')
                     ->label('Магазин')
+                    ->badge()
+                    ->color('warning')
                     ->toggleable(),
                 TextColumn::make('user.name')
                     ->label('Заказчик')
@@ -44,10 +49,7 @@ class OrdersTable
                     ->badge()
                     ->formatStateUsing(fn (string $state) => OrderStatus::tryFrom($state)?->label() ?? $state)
                     ->color(fn (string $state) => OrderStatus::tryFrom($state)?->color() ?? 'gray'),
-                TextColumn::make('created_at')
-                    ->label('Дата')
-                    ->dateTime('d.m.Y H:i')
-                    ->sortable(),
+
             ])
             ->filters([
                 SelectFilter::make('status')
