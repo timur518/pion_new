@@ -86,7 +86,7 @@ Authorization: Bearer {token}
       "city_id": 1,
       "city": {
         "id": 1,
-        "name": "Белгород"
+        "name": "Казань"
       },
       "delivery_type": "delivery",
       "delivery_type_label": "Доставка",
@@ -174,7 +174,7 @@ Authorization: Bearer {token}
         "city_id": 1,
         "city": {
             "id": 1,
-            "name": "Белгород"
+            "name": "Казань"
         }
     }
 }
