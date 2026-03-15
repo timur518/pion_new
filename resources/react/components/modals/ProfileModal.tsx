@@ -353,14 +353,14 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, initialOrd
                                 <h3 className="profile-modal-section-title">Служба поддержки</h3>
 
                                 <div className="profile-modal-support">
-                                    <a href="#" className="profile-modal-support-item">
+                                    <a href="https://t.me/pionfloostrovskogo" className="profile-modal-support-item">
                                         <div className="profile-modal-support-icon profile-modal-support-icon-telegram">
                                             <Telegram />
                                         </div>
                                         <span className="profile-modal-support-text">Написать в Telegram</span>
                                     </a>
 
-                                    <a href="#" className="profile-modal-support-item">
+                                    <a href="https://max.ru/u/f9LHodD0cOI8Dgl4uLnAdTAmUk5qWUQOctBvoNIQTQvYm9HWaRP5Q26Ku_E" className="profile-modal-support-item">
                                         <div className="profile-modal-support-icon profile-modal-support-icon-max">
                                             <img src={maxIcon} alt="Max" />
                                         </div>
