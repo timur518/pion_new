@@ -5,7 +5,7 @@
 
 import React, { useState, lazy, Suspense, useEffect } from 'react';
 import Modal from './Modal';
-import { useAuth, useOrders, useAddresses } from '@/hooks';
+import { useAuth, useOrders, useAddresses, useCity, useStores, useStore } from '@/hooks';
 import { Telegram } from '@/components/icons';
 import { ProfileSectionSkeleton } from './profile-sections';
 import { PublicOfferModal, PrivacyPolicyModal, CookiePolicyModal, DataProcessingConsentModal, DeliveryPaymentModal } from './legal-modals';
@@ -34,6 +34,19 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, initialOrd
     const { user, logout, getProfile, loading: authLoading } = useAuth();
     const { orders, refetch: refetchOrders, loading: ordersLoading } = useOrders();
     const { addresses, refetch: refetchAddresses, loading: addressesLoading } = useAddresses();
+
+    // Данные магазина для юридических модалок (как в Footer)
+    const { selectedCityId, selectedStoreId } = useCity();
+    const { stores } = useStores({ city_id: selectedCityId || undefined });
+    const effectiveStoreId = selectedStoreId || (stores.length > 0 ? stores[0].id : null);
+    const { store: storeDetail } = useStore(effectiveStoreId);
+    const storeInfo = {
+        legalName: storeDetail?.legal_info?.legal_name || null,
+        inn: storeDetail?.legal_info?.inn || null,
+        ogrn: storeDetail?.legal_info?.ogrn || null,
+        email: storeDetail?.email || null,
+        phone: storeDetail?.phone || null,
+    };
 
     // Состояние для управления подразделами
     const [currentSection, setCurrentSection] = useState<ProfileSection>('main');
@@ -475,22 +488,27 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, initialOrd
             <PublicOfferModal
                 isOpen={isPublicOfferOpen}
                 onClose={() => setIsPublicOfferOpen(false)}
+                storeInfo={storeInfo}
             />
             <PrivacyPolicyModal
                 isOpen={isPrivacyPolicyOpen}
                 onClose={() => setIsPrivacyPolicyOpen(false)}
+                storeInfo={storeInfo}
             />
             <CookiePolicyModal
                 isOpen={isCookiePolicyOpen}
                 onClose={() => setIsCookiePolicyOpen(false)}
+                storeInfo={storeInfo}
             />
             <DataProcessingConsentModal
                 isOpen={isDataProcessingConsentOpen}
                 onClose={() => setIsDataProcessingConsentOpen(false)}
+                storeInfo={storeInfo}
             />
             <DeliveryPaymentModal
                 isOpen={isDeliveryPaymentOpen}
                 onClose={() => setIsDeliveryPaymentOpen(false)}
+                storeInfo={storeInfo}
             />
         </Modal>
     );
