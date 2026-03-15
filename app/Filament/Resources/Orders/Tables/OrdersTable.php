@@ -25,13 +25,16 @@ class OrdersTable
                     ->label('№')
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('city.name')
+                    ->label('Город')
+                    ->toggleable(),
+                TextColumn::make('city.store')
+                    ->label('Магазин')
+                    ->toggleable(),
                 TextColumn::make('user.name')
                     ->label('Заказчик')
                     ->searchable()
                     ->default('—'),
-                TextColumn::make('city.name')
-                    ->label('Город')
-                    ->toggleable(),
                 TextColumn::make('total')
                     ->label('Сумма')
                     ->money('RUB')
