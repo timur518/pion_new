@@ -28,7 +28,7 @@ class OrdersTable
                 TextColumn::make('city.name')
                     ->label('Город')
                     ->toggleable(),
-                TextColumn::make('city.store')
+                TextColumn::make('store.address')
                     ->label('Магазин')
                     ->toggleable(),
                 TextColumn::make('user.name')
