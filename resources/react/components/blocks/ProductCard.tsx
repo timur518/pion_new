@@ -35,10 +35,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart, onClick
         ? Math.round(((parseFloat(product.price) - parseFloat(product.sale_price!)) / parseFloat(product.price)) * 100)
         : 0;
 
-    // Приоритет: тег без пометки "Это повод?", иначе первый попавшийся
-    const firstTag = product.tags?.length > 0
-        ? (product.tags.find(t => !t.is_occasion) ?? product.tags[0])
-        : null;
+    // Показываем только теги без пометки "Это повод?"
+    const firstTag = product.tags?.find(t => !t.is_occasion) ?? null;
 
     // Берем первую категорию для формирования URL
     const firstCategory = product.categories?.length > 0 ? product.categories[0] : null;
