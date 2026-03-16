@@ -37,6 +37,8 @@ class TagForm
                             ->disk('public')
                             ->directory('tags')
                             ->visibility('public')
+                            ->optimize('webp', 85)
+                            ->maxImageWidth(512)
                             ->imageEditor()
                             ->helperText('Необязательно'),
                     ]),
