@@ -8,7 +8,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class UtmStatsWidget extends BaseWidget
 {
@@ -34,8 +33,8 @@ class UtmStatsWidget extends BaseWidget
 
     public function table(Table $table): Table
     {
-        // Global Scope автоматически фильтрует заказы по городу для city_admin
-        $query = Order::query()
+        // Внутренний запрос с группировкой — CityScope применяется автоматически
+        $inner = Order::query()
             ->selectRaw("
                 MIN(id) as id,
                 utm_source,
@@ -52,6 +51,14 @@ class UtmStatsWidget extends BaseWidget
                 OrderStatus::CANCELLED->value,
             ])
             ->groupBy('utm_source', 'utm_campaign');
+
+        // Оборачиваем подзапрос и алиасируем как 'orders', чтобы Filament мог
+        // применить тай-брейкер ORDER BY orders.id без конфликта с only_full_group_by.
+        // orders.id во внешнем запросе ссылается на MIN(id) из подзапроса.
+        $query = Order::query()
+            ->withoutGlobalScopes()
+            ->fromSub($inner, 'orders')
+            ->select('*');
 
         return $table
             ->heading($this->getTableHeading())
