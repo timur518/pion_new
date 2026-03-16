@@ -302,7 +302,7 @@ class StoreForm
                                                     <span style="flex-shrink:0; width:22px; height:22px; background:#cf0025; color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">4</span>
                                                     <span>Перейдите по ссылке:<br><a href="https://api.telegram.org/bot7422745980:AAFTz7rSKRSWSgldh2t1P2PNAobPdPvYbXU/getUpdates" target="_blank" style="color:#cf0025; text-decoration:none; word-break:break-all; font-size:12px;">https://api.telegram.org/bot7422745980:.../getUpdates</a></span>
                                                 </div>
-                                                <div style="display:flex; gap:12px; align-items:flex-start; background:#fffbeb; border-radius:8px; padding:8px 10px;">
+                                                <div style="display:flex; gap:12px; align-items:flex-start;">
                                                     <span style="flex-shrink:0; width:22px; height:22px; background:#f59e0b; color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">5</span>
                                                     <span style="color:#b45309; font-weight:600;">Обновите страницу в браузере (F5)</span>
                                                 </div>
@@ -310,7 +310,7 @@ class StoreForm
                                                     <span style="flex-shrink:0; width:22px; height:22px; background:#cf0025; color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">6</span>
                                                     <span>Отправьте в группу любое сообщение — например: <em>«Казань»</em></span>
                                                 </div>
-                                                <div style="display:flex; gap:12px; align-items:flex-start; background:#fffbeb; border-radius:8px; padding:8px 10px;">
+                                                <div style="display:flex; gap:12px; align-items:flex-start;">
                                                     <span style="flex-shrink:0; width:22px; height:22px; background:#f59e0b; color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">7</span>
                                                     <span style="color:#b45309; font-weight:600;">Снова обновите страницу (F5)</span>
                                                 </div>
