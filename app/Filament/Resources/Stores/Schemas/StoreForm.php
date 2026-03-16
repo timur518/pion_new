@@ -22,7 +22,7 @@ class StoreForm
             ->components([
                 Tabs::make('Магазин')
                     ->tabs([
-                        Tab::make('Основная информация')
+                        Tab::make('Основное')
                             ->icon('heroicon-o-building-storefront')
                             ->schema([
                                 Select::make('city_id')
@@ -278,7 +278,7 @@ class StoreForm
                             ])
                             ->columns(2),
 
-                        Tab::make('Telegram уведомления')
+                        Tab::make('Telegram')
                             ->icon('heroicon-o-chat-bubble-left-ellipsis')
                             ->schema([
                                 Placeholder::make('telegram_instruction')
