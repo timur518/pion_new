@@ -286,9 +286,11 @@ class StoreForm
                         Tab::make('Telegram')
                             ->icon('heroicon-o-chat-bubble-left-ellipsis')
                             ->schema([
-                                Placeholder::make('telegram_instruction')
-                                    ->label('Как получить Chat ID')
-                                    ->content(new \Illuminate\Support\HtmlString('
+                                Section::make('Как получить Chat ID')
+                                    ->schema([
+                                        Placeholder::make('telegram_instruction')
+                                            ->label('')
+                                            ->content(new \Illuminate\Support\HtmlString('
                                         <div style="padding:16px 18px; background:#f9fafb; border:1px solid #e5e7eb; border-radius:10px; font-size:13px; color:#374151; line-height:1.6;">
                                             <div style="display:flex; flex-direction:column; gap:10px;">
                                                 <div style="display:flex; gap:12px; align-items:flex-start;">
@@ -330,6 +332,7 @@ class StoreForm
                                             </div>
                                         </div>
                                     ')),
+                                    ]),
                                 Section::make('Telegram Chat ID')
                                     ->schema([
                                         TextInput::make('telegram_chat_id')
