@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Enums\OrderStatus;
+use App\Filament\Resources\Orders\OrderResource;
 use App\Models\Order;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
@@ -85,6 +86,7 @@ class NewOrdersWidget extends BaseWidget
                     ->formatStateUsing(fn (string $state): string => OrderStatus::from($state)->label())
                     ->color(fn (string $state): string => OrderStatus::from($state)->color()),
             ])
+            ->recordUrl(fn (Order $record): string => OrderResource::getUrl('view', ['record' => $record]))
             ->defaultSort('created_at', 'desc')
             ->paginated([10, 25, 50])
             ->poll('30s')

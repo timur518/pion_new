@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Enums\OrderStatus;
+use App\Filament\Resources\Orders\OrderResource;
 use App\Models\Order;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
@@ -38,6 +39,7 @@ class TodayOrdersWidget extends BaseWidget
                     ->whereDate('delivery_date', today())
                     ->with(['user', 'city'])
             )
+            ->recordUrl(fn (Order $record): string => OrderResource::getUrl('view', ['record' => $record]))
             ->defaultSort('delivery_time', 'asc')
             ->columns([
                 TextColumn::make('id')
