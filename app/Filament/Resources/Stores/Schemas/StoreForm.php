@@ -3,16 +3,21 @@
 namespace App\Filament\Resources\Stores\Schemas;
 
 use App\Enums\VatCode;
+use App\Services\TelegramService;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Alignment;
+use Filament\Support\Enums\Size;
 
 class StoreForm
 {
@@ -325,10 +330,53 @@ class StoreForm
                                             </div>
                                         </div>
                                     ')),
-                                TextInput::make('telegram_chat_id')
-                                    ->label('Telegram Chat ID')
-                                    ->placeholder('-10024242211')
-                                    ->helperText('Числовой идентификатор группы, обычно начинается с минуса'),
+                                Section::make('Telegram Chat ID')
+                                    ->schema([
+                                        TextInput::make('telegram_chat_id')
+                                            ->label('Chat ID')
+                                            ->placeholder('-10024242211')
+                                            ->helperText('Числовой ID чата, обычно начинается с минуса')
+                                            ->columnSpanFull(),
+                                    ])
+                                    ->footerActions([
+                                        Action::make('send_test_telegram')
+                                            ->label('Отправить тестовое сообщение')
+                                            ->icon('heroicon-o-paper-airplane')
+                                            ->size(Size::Small)
+                                            ->action(function ($livewire) {
+                                                $chatId = data_get($livewire->data, 'telegram_chat_id');
+
+                                                if (!$chatId) {
+                                                    Notification::make()
+                                                        ->warning()
+                                                        ->title('Chat ID не указан')
+                                                        ->body('Введите Telegram Chat ID и сохраните форму перед отправкой теста')
+                                                        ->send();
+                                                    return;
+                                                }
+
+                                                $telegramService = app(TelegramService::class);
+                                                $success = $telegramService->sendMessage(
+                                                    $chatId,
+                                                    "🧪 <b>Тестовое сообщение</b>\n\nЕсли вы видите это — бот настроен правильно! ✅"
+                                                );
+
+                                                if ($success) {
+                                                    Notification::make()
+                                                        ->success()
+                                                        ->title('Сообщение отправлено')
+                                                        ->body('Проверьте Telegram-чат')
+                                                        ->send();
+                                                } else {
+                                                    Notification::make()
+                                                        ->danger()
+                                                        ->title('Ошибка отправки')
+                                                        ->body('Проверьте Chat ID и убедитесь, что бот добавлен в чат с правами администратора')
+                                                        ->send();
+                                                }
+                                            }),
+                                    ])
+                                    ->footerActionsAlignment(Alignment::End),
                             ])
                             ->columns(2),
                     ])
