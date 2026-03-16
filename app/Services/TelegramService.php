@@ -67,14 +67,15 @@ class TelegramService
         try {
             $response = Http::post($url, $data);
 
-            if ($response->successful()) {
+            if ($response->successful() && $response->json('ok')) {
                 Log::info('Telegram сообщение отправлено', ['chat_id' => $chatId]);
                 return true;
             }
 
             Log::error('Ошибка отправки Telegram сообщения', [
                 'chat_id' => $chatId,
-                'response' => $response->json(),
+                'error_code' => $response->json('error_code'),
+                'description' => $response->json('description'),
             ]);
 
             return false;
