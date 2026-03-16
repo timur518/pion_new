@@ -284,25 +284,45 @@ class StoreForm
                                 Placeholder::make('telegram_instruction')
                                     ->label('Как получить Chat ID')
                                     ->content(new \Illuminate\Support\HtmlString('
-                                        <div style="padding:16px 18px; background:#f9fafb; border:1px solid #e5e7eb; border-radius:10px; font-size:13px; color:#374151; line-height:1.75;">
-                                            <ol style="padding-left:20px; margin:0;">
-                                                <li style="margin-bottom:6px;">Создайте группу в Telegram и добавьте туда нужных сотрудников</li>
-                                                <li style="margin-bottom:6px;">Добавьте в группу бота <strong>@pionflonot_bot</strong></li>
-                                                <li style="margin-bottom:6px;">Выдайте боту права <strong>администратора</strong> и разрешите доступ к сообщениям</li>
-                                                <li style="margin-bottom:6px;">Перейдите по ссылке:<br>
-                                                    <a href="https://api.telegram.org/bot7422745980:AAFTz7rSKRSWSgldh2t1P2PNAobPdPvYbXU/getUpdates" target="_blank"
-                                                       style="color:#cf0025; text-decoration:none; word-break:break-all; font-size:12px;">
-                                                        https://api.telegram.org/bot7422745980:.../getUpdates
-                                                    </a>
-                                                </li>
-                                                <li style="margin-bottom:6px; color:#b45309; font-weight:600;">⚠️ Обновите страницу в браузере (F5)</li>
-                                                <li style="margin-bottom:6px;">Отправьте в свою группу любое сообщение — например, название города: <em>«Казань»</em></li>
-                                                <li style="margin-bottom:6px; color:#b45309; font-weight:600;">⚠️ Снова обновите страницу (F5)</li>
-                                                <li style="margin-bottom:6px;">Найдите в ответе ваше сообщение, скопируйте значение поля <code style="background:#e5e7eb; padding:1px 5px; border-radius:4px; font-size:11px;">chat → id</code><br>
-                                                    <span style="color:#6b7280;">Пример: <code style="background:#e5e7eb; padding:1px 5px; border-radius:4px; font-size:11px;">-10024242211</code></span>
-                                                </li>
-                                                <li>Вставьте Chat ID в поле справа и сохраните</li>
-                                            </ol>
+                                        <div style="padding:16px 18px; background:#f9fafb; border:1px solid #e5e7eb; border-radius:10px; font-size:13px; color:#374151; line-height:1.6;">
+                                            <div style="display:flex; flex-direction:column; gap:10px;">
+                                                <div style="display:flex; gap:12px; align-items:flex-start;">
+                                                    <span style="flex-shrink:0; width:22px; height:22px; background:#cf0025; color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">1</span>
+                                                    <span>Создайте группу в Telegram и добавьте туда нужных сотрудников</span>
+                                                </div>
+                                                <div style="display:flex; gap:12px; align-items:flex-start;">
+                                                    <span style="flex-shrink:0; width:22px; height:22px; background:#cf0025; color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">2</span>
+                                                    <span>Добавьте в группу бота <strong>@pionflonot_bot</strong></span>
+                                                </div>
+                                                <div style="display:flex; gap:12px; align-items:flex-start;">
+                                                    <span style="flex-shrink:0; width:22px; height:22px; background:#cf0025; color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">3</span>
+                                                    <span>Выдайте боту права <strong>администратора</strong> и разрешите доступ к сообщениям</span>
+                                                </div>
+                                                <div style="display:flex; gap:12px; align-items:flex-start;">
+                                                    <span style="flex-shrink:0; width:22px; height:22px; background:#cf0025; color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">4</span>
+                                                    <span>Перейдите по ссылке:<br><a href="https://api.telegram.org/bot7422745980:AAFTz7rSKRSWSgldh2t1P2PNAobPdPvYbXU/getUpdates" target="_blank" style="color:#cf0025; text-decoration:none; word-break:break-all; font-size:12px;">https://api.telegram.org/bot7422745980:.../getUpdates</a></span>
+                                                </div>
+                                                <div style="display:flex; gap:12px; align-items:flex-start; background:#fffbeb; border-radius:8px; padding:8px 10px;">
+                                                    <span style="flex-shrink:0; width:22px; height:22px; background:#f59e0b; color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">5</span>
+                                                    <span style="color:#b45309; font-weight:600;">Обновите страницу в браузере (F5)</span>
+                                                </div>
+                                                <div style="display:flex; gap:12px; align-items:flex-start;">
+                                                    <span style="flex-shrink:0; width:22px; height:22px; background:#cf0025; color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">6</span>
+                                                    <span>Отправьте в группу любое сообщение — например: <em>«Казань»</em></span>
+                                                </div>
+                                                <div style="display:flex; gap:12px; align-items:flex-start; background:#fffbeb; border-radius:8px; padding:8px 10px;">
+                                                    <span style="flex-shrink:0; width:22px; height:22px; background:#f59e0b; color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">7</span>
+                                                    <span style="color:#b45309; font-weight:600;">Снова обновите страницу (F5)</span>
+                                                </div>
+                                                <div style="display:flex; gap:12px; align-items:flex-start;">
+                                                    <span style="flex-shrink:0; width:22px; height:22px; background:#cf0025; color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">8</span>
+                                                    <span>Найдите ваше сообщение в ответе, скопируйте значение <code style="background:#e5e7eb; padding:1px 5px; border-radius:4px; font-size:11px;">chat → id</code><br><span style="color:#6b7280;">Пример: <code style="background:#e5e7eb; padding:1px 5px; border-radius:4px; font-size:11px;">-10024242211</code></span></span>
+                                                </div>
+                                                <div style="display:flex; gap:12px; align-items:flex-start;">
+                                                    <span style="flex-shrink:0; width:22px; height:22px; background:#cf0025; color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">9</span>
+                                                    <span>Вставьте Chat ID в поле справа и сохраните</span>
+                                                </div>
+                                            </div>
                                         </div>
                                     ')),
                                 TextInput::make('telegram_chat_id')
