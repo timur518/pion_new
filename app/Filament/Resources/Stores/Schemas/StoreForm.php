@@ -291,7 +291,6 @@ class StoreForm
                                         Placeholder::make('telegram_instruction')
                                             ->label('')
                                             ->content(new \Illuminate\Support\HtmlString('
-                                        <div style="padding:16px 18px; background:#f9fafb; border:1px solid #e5e7eb; border-radius:10px; font-size:13px; color:#374151; line-height:1.6;">
                                             <div style="display:flex; flex-direction:column; gap:10px;">
                                                 <div style="display:flex; gap:12px; align-items:flex-start;">
                                                     <span style="flex-shrink:0; width:22px; height:22px; background:#cf0025; color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">1</span>
@@ -330,7 +329,6 @@ class StoreForm
                                                     <span>Вставьте Chat ID в поле справа и сохраните</span>
                                                 </div>
                                             </div>
-                                        </div>
                                     ')),
                                     ]),
                                 Section::make('Telegram Chat ID')
