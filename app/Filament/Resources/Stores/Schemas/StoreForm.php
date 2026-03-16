@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Stores\Schemas;
 
 use App\Enums\VatCode;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -66,33 +67,7 @@ class StoreForm
                                     ->label('VK группа')
                                     ->url()
                                     ->placeholder('https://vk.com/...'),
-                                TextInput::make('telegram_chat_id')
-                                    ->label('Telegram ChatID для уведомлений')
-                                    ->placeholder('-10024242211')
-                                    ->columnSpanFull()
-                                    ->helperText(new \Illuminate\Support\HtmlString('
-                                        <div style="margin-top:10px; padding:16px 18px; background:#f9fafb; border:1px solid #e5e7eb; border-radius:10px; font-size:13px; color:#374151; line-height:1.75;">
-                                            <div style="font-weight:600; font-size:13px; color:#111827; margin-bottom:10px;">📋 Как получить Chat ID — пошаговая инструкция</div>
-                                            <ol style="padding-left:20px; margin:0;">
-                                                <li style="margin-bottom:6px;">Создайте группу в Telegram и добавьте туда нужных сотрудников</li>
-                                                <li style="margin-bottom:6px;">Добавьте в группу бота <strong>@pionflonot_bot</strong></li>
-                                                <li style="margin-bottom:6px;">Выдайте боту права <strong>администратора</strong> и разрешите доступ к сообщениям</li>
-                                                <li style="margin-bottom:6px;">Перейдите по ссылке:<br>
-                                                    <a href="https://api.telegram.org/bot7422745980:AAFTz7rSKRSWSgldh2t1P2PNAobPdPvYbXU/getUpdates" target="_blank"
-                                                       style="color:#cf0025; text-decoration:none; word-break:break-all; font-size:12px;">
-                                                        https://api.telegram.org/bot7422745980:.../getUpdates
-                                                    </a>
-                                                </li>
-                                                <li style="margin-bottom:6px; color:#b45309; font-weight:600;">⚠️ Обновите страницу в браузере (F5)</li>
-                                                <li style="margin-bottom:6px;">Отправьте в свою группу любое сообщение — например, название города: <em>«Казань»</em></li>
-                                                <li style="margin-bottom:6px; color:#b45309; font-weight:600;">⚠️ Снова обновите страницу (F5)</li>
-                                                <li style="margin-bottom:6px;">Найдите в ответе ваше сообщение, скопируйте значение поля <code style="background:#e5e7eb; padding:1px 5px; border-radius:4px; font-size:11px;">chat → id</code><br>
-                                                    <span style="color:#6b7280;">Пример: <code style="background:#e5e7eb; padding:1px 5px; border-radius:4px; font-size:11px;">-10024242211</code></span>
-                                                </li>
-                                                <li>Вставьте это значение в поле выше и сохраните</li>
-                                            </ol>
-                                        </div>
-                                    ')),
+
                                 Toggle::make('is_active')
                                     ->label('Активен')
                                     ->default(true),
@@ -294,6 +269,40 @@ class StoreForm
                                     ->label('Secret Key YooKassa')
                                     ->password()
                                     ->revealable(),
+                            ])
+                            ->columns(2),
+
+                        Tab::make('Telegram уведомления')
+                            ->icon('heroicon-o-chat-bubble-left-ellipsis')
+                            ->schema([
+                                Placeholder::make('telegram_instruction')
+                                    ->label('Как получить Chat ID')
+                                    ->content(new \Illuminate\Support\HtmlString('
+                                        <div style="padding:16px 18px; background:#f9fafb; border:1px solid #e5e7eb; border-radius:10px; font-size:13px; color:#374151; line-height:1.75;">
+                                            <ol style="padding-left:20px; margin:0;">
+                                                <li style="margin-bottom:6px;">Создайте группу в Telegram и добавьте туда нужных сотрудников</li>
+                                                <li style="margin-bottom:6px;">Добавьте в группу бота <strong>@pionflonot_bot</strong></li>
+                                                <li style="margin-bottom:6px;">Выдайте боту права <strong>администратора</strong> и разрешите доступ к сообщениям</li>
+                                                <li style="margin-bottom:6px;">Перейдите по ссылке:<br>
+                                                    <a href="https://api.telegram.org/bot7422745980:AAFTz7rSKRSWSgldh2t1P2PNAobPdPvYbXU/getUpdates" target="_blank"
+                                                       style="color:#cf0025; text-decoration:none; word-break:break-all; font-size:12px;">
+                                                        https://api.telegram.org/bot7422745980:.../getUpdates
+                                                    </a>
+                                                </li>
+                                                <li style="margin-bottom:6px; color:#b45309; font-weight:600;">⚠️ Обновите страницу в браузере (F5)</li>
+                                                <li style="margin-bottom:6px;">Отправьте в свою группу любое сообщение — например, название города: <em>«Казань»</em></li>
+                                                <li style="margin-bottom:6px; color:#b45309; font-weight:600;">⚠️ Снова обновите страницу (F5)</li>
+                                                <li style="margin-bottom:6px;">Найдите в ответе ваше сообщение, скопируйте значение поля <code style="background:#e5e7eb; padding:1px 5px; border-radius:4px; font-size:11px;">chat → id</code><br>
+                                                    <span style="color:#6b7280;">Пример: <code style="background:#e5e7eb; padding:1px 5px; border-radius:4px; font-size:11px;">-10024242211</code></span>
+                                                </li>
+                                                <li>Вставьте Chat ID в поле справа и сохраните</li>
+                                            </ol>
+                                        </div>
+                                    ')),
+                                TextInput::make('telegram_chat_id')
+                                    ->label('Telegram Chat ID')
+                                    ->placeholder('-10024242211')
+                                    ->helperText('Числовой идентификатор группы, обычно начинается с минуса'),
                             ])
                             ->columns(2),
                     ])
