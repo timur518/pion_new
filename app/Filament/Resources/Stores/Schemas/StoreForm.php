@@ -23,6 +23,7 @@ class StoreForm
                 Tabs::make('Магазин')
                     ->tabs([
                         Tab::make('Основная информация')
+                            ->icon('heroicon-o-building-storefront')
                             ->schema([
                                 Select::make('city_id')
                                     ->label('Город')
@@ -68,17 +69,19 @@ class StoreForm
                                     ->url()
                                     ->placeholder('https://vk.com/...'),
 
-                                Toggle::make('is_active')
-                                    ->label('Активен')
-                                    ->default(true),
                                 TextInput::make('sort_order')
                                     ->label('Порядок сортировки')
                                     ->numeric()
                                     ->default(0),
+
+                                Toggle::make('is_active')
+                                    ->label('Активен')
+                                    ->default(true),
                             ])
                             ->columns(2),
 
                         Tab::make('Координаты')
+                            ->icon('heroicon-o-map-pin')
                             ->schema([
                                 TextInput::make('latitude')
                                     ->label('Широта')
@@ -102,6 +105,7 @@ class StoreForm
                             ->columns(2),
 
                         Tab::make('Доставка')
+                            ->icon('heroicon-o-truck')
                             ->schema([
                                 Textarea::make('working_hours')
                                     ->label('График работы')
@@ -222,6 +226,7 @@ class StoreForm
                             ]),
 
                         Tab::make('Юр. лицо')
+                            ->icon('heroicon-o-briefcase')
                             ->schema([
                                 TextInput::make('legal_name')
                                     ->label('Название')
@@ -246,6 +251,7 @@ class StoreForm
                             ->columns(2),
 
                         Tab::make('Платежи')
+                            ->icon('heroicon-o-credit-card')
                             ->schema([
                                 Toggle::make('orders_blocked')
                                     ->label('Блокировка заказов')
