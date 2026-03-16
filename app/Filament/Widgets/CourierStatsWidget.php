@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 class CourierStatsWidget extends BaseWidget
 {
     protected static bool $isDiscovered = false; // Временно отключаем виджет
-    protected static ?int $sort = 5;
+    protected static ?int $sort = 6;
     protected int | string | array $columnSpan = [
         'md' => 2,
         'xl' => 1,
