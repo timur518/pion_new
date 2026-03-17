@@ -20,6 +20,10 @@ class CitiesTable
                 TextColumn::make('name')
                     ->label('Название')
                     ->searchable(),
+                TextColumn::make('slug')
+                    ->label('Slug')
+                    ->searchable()
+                    ->copyable(),
                 TextColumn::make('latitude')
                     ->label('Широта')
                     ->numeric()

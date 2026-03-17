@@ -19,7 +19,7 @@ class CityController extends Controller
             ->where('is_active', true)
             ->orderBy('sort_order')
             ->orderBy('name')
-            ->get(['id', 'name', 'region', 'latitude', 'longitude', 'sort_order']);
+            ->get(['id', 'name', 'slug', 'region', 'latitude', 'longitude', 'sort_order']);
 
         return response()->json([
             'success' => true,
@@ -27,6 +27,7 @@ class CityController extends Controller
                 return [
                     'id' => $city->id,
                     'name' => $city->name,
+                    'slug' => $city->slug,
                     'region' => $city->region,
                     'latitude' => $city->latitude,
                     'longitude' => $city->longitude,

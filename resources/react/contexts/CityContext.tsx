@@ -3,7 +3,7 @@
  */
 
 import React, { createContext, useState, useEffect, ReactNode, useContext } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useLocation, useNavigate } from 'react-router-dom';
 import { useCities } from './CitiesContext';
 import { CookieManager } from '@/api/utils/cookieManager';
 import { AuthContext } from './AuthContext';
@@ -29,6 +29,8 @@ interface CityProviderProps {
 export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
     const { cities, loading: citiesLoading } = useCities();
     const [searchParams, setSearchParams] = useSearchParams();
+    const location = useLocation();
+    const navigate = useNavigate();
     const [selectedCityId, setSelectedCityId] = useState<number | null>(null);
     const [selectedStoreId, setSelectedStoreId] = useState<number | null>(() => {
         const saved = localStorage.getItem(STORE_STORAGE_KEY);
@@ -63,9 +65,22 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
         const initializeCity = () => {
             const cityParam = searchParams.get('city');
             let selectedCity: number | null = null;
+            let cityFromSlug = false;
+
+            // 0. Наивысший приоритет: slug города в pathname (site.ru/kazan → выбрать город и редирект на /)
+            const slugMatch = location.pathname.match(/^\/([a-z0-9-]+)\/?$/);
+            const citySlug = slugMatch ? slugMatch[1] : null;
+
+            if (citySlug) {
+                const cityBySlug = cities.find(c => c.slug === citySlug);
+                if (cityBySlug) {
+                    selectedCity = cityBySlug.id;
+                    cityFromSlug = true;
+                }
+            }
 
             // 1. Приоритет: параметр в URL
-            if (cityParam) {
+            if (!selectedCity && cityParam) {
                 const cityId = parseInt(cityParam, 10);
                 const cityExists = cities.find(c => c.id === cityId);
 
@@ -99,8 +114,8 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
             // 4. По умолчанию выбираем первый город
             if (!selectedCity) {
                 selectedCity = cities[0].id;
-                // Первый визит: пользователь не авторизован, нет куки и нет city в URL
-                if (!authContext.user && !cityParam) {
+                // Первый визит: пользователь не авторизован, нет куки, нет city в URL и нет slug
+                if (!authContext.user && !cityParam && !cityFromSlug) {
                     setNeedsCitySelection(true);
                 }
             }
@@ -114,10 +129,15 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
             if (!authContext.user) {
                 CookieManager.setCityId(selectedCity);
             }
+
+            // Если город был определён по slug — убираем slug из URL
+            if (cityFromSlug) {
+                navigate('/', { replace: true });
+            }
         };
 
         initializeCity();
-    }, [cities, citiesLoading, searchParams, authContext, authContext?.loading, authContext?.user, isInitialized]);
+    }, [cities, citiesLoading, searchParams, location.pathname, authContext, authContext?.loading, authContext?.user, isInitialized]);
 
     // Обновляем город при изменении пользователем
     const handleSetSelectedCityId = async (cityId: number) => {

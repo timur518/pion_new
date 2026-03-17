@@ -9,6 +9,7 @@ class City extends Model
 {
     protected $fillable = [
         'name',
+        'slug',
         'region',
         'latitude',
         'longitude',

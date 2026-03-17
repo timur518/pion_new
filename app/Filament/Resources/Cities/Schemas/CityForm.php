@@ -16,6 +16,12 @@ class CityForm
                     ->label('Название города')
                     ->required()
                     ->maxLength(255),
+                TextInput::make('slug')
+                    ->label('Slug')
+                    ->placeholder('kazan')
+                    ->helperText('URL-идентификатор города (латиница, цифры, дефис)')
+                    ->unique(ignoreRecord: true)
+                    ->maxLength(255),
                 TextInput::make('region')
                     ->label('Область/регион')
                     ->placeholder('Татарстан')
