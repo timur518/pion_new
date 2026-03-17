@@ -3,13 +3,18 @@
  */
 
 import React, { createContext, useState, useEffect, ReactNode, useContext } from 'react';
-import { useSearchParams, useLocation, useNavigate } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useCities } from './CitiesContext';
 import { CookieManager } from '@/api/utils/cookieManager';
 import { AuthContext } from './AuthContext';
 import { authService } from '@/api/services';
 
 const STORE_STORAGE_KEY = 'pionflo_selected_store_id';
+
+// Захватываем pathname до того, как React Router успеет его изменить через <Navigate>.
+// К моменту загрузки городов URL уже может быть "/" (из-за route path="*"),
+// поэтому читаем window.location.pathname один раз при импорте модуля.
+const INITIAL_PATHNAME = window.location.pathname;
 
 interface CityContextType {
     selectedCityId: number | null;
@@ -29,8 +34,6 @@ interface CityProviderProps {
 export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
     const { cities, loading: citiesLoading } = useCities();
     const [searchParams, setSearchParams] = useSearchParams();
-    const location = useLocation();
-    const navigate = useNavigate();
     const [selectedCityId, setSelectedCityId] = useState<number | null>(null);
     const [selectedStoreId, setSelectedStoreId] = useState<number | null>(() => {
         const saved = localStorage.getItem(STORE_STORAGE_KEY);
@@ -67,8 +70,9 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
             let selectedCity: number | null = null;
             let cityFromSlug = false;
 
-            // 0. Наивысший приоритет: slug города в pathname (site.ru/kazan → выбрать город и редирект на /)
-            const slugMatch = location.pathname.match(/^\/([a-z0-9-]+)\/?$/);
+            // 0. Наивысший приоритет: slug города в начальном pathname
+            // Используем INITIAL_PATHNAME, т.к. к этому моменту <Navigate path="*"> уже мог изменить URL на "/"
+            const slugMatch = INITIAL_PATHNAME.match(/^\/([a-z0-9-]+)\/?$/);
             const citySlug = slugMatch ? slugMatch[1] : null;
 
             if (citySlug) {
@@ -130,14 +134,11 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
                 CookieManager.setCityId(selectedCity);
             }
 
-            // Если город был определён по slug — убираем slug из URL
-            if (cityFromSlug) {
-                navigate('/', { replace: true });
-            }
+            // URL уже будет очищен роутом path="*" → <Navigate to="/" replace />
         };
 
         initializeCity();
-    }, [cities, citiesLoading, searchParams, location.pathname, authContext, authContext?.loading, authContext?.user, isInitialized]);
+    }, [cities, citiesLoading, searchParams, authContext, authContext?.loading, authContext?.user, isInitialized]);
 
     // Обновляем город при изменении пользователем
     const handleSetSelectedCityId = async (cityId: number) => {
