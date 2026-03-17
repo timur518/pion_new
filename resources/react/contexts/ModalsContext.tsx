@@ -55,7 +55,7 @@ interface ModalsProviderProps {
 export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
     const { user, logout, getProfile } = useAuth();
     const { items: cartItems, total: cartTotal, clearCart } = useCart();
-    const { selectedCityId } = useCity();
+    const { selectedCityId, isInitialized: cityInitialized, needsCitySelection } = useCity();
     const { stores } = useStores({ city_id: selectedCityId || undefined });
 
     // Состояния модальных окон
@@ -69,6 +69,13 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
     const [categoriesModalOpen, setCategoriesModalOpen] = useState(false);
     const [cartModalOpen, setCartModalOpen] = useState(false);
     const [deliveryPickupModalOpen, setDeliveryPickupModalOpen] = useState(false);
+
+    // Авто-открытие выбора города при первом визите (нет куки и не авторизован)
+    useEffect(() => {
+        if (cityInitialized && needsCitySelection) {
+            setDeliveryPickupModalOpen(true);
+        }
+    }, [cityInitialized, needsCitySelection]);
 
     // Обработка URL параметров при возврате из YooKassa
     useEffect(() => {

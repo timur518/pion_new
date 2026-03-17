@@ -17,6 +17,7 @@ interface CityContextType {
     selectedStoreId: number | null;
     setSelectedStoreId: (storeId: number | null) => void;
     isInitialized: boolean;
+    needsCitySelection: boolean;
 }
 
 export const CityContext = createContext<CityContextType | undefined>(undefined);
@@ -34,6 +35,7 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
         return saved ? parseInt(saved, 10) : null;
     });
     const [isInitialized, setIsInitialized] = useState(false);
+    const [needsCitySelection, setNeedsCitySelection] = useState(false);
     const authContext = useContext(AuthContext);
 
     // Инициализация города из разных источников (приоритет: URL > профиль > cookies > первый город)
@@ -97,6 +99,10 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
             // 4. По умолчанию выбираем первый город
             if (!selectedCity) {
                 selectedCity = cities[0].id;
+                // Первый визит: пользователь не авторизован, нет куки и нет city в URL
+                if (!authContext.user && !cityParam) {
+                    setNeedsCitySelection(true);
+                }
             }
 
             // Устанавливаем выбранный город
@@ -158,7 +164,8 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
             setSelectedCityId: handleSetSelectedCityId,
             selectedStoreId,
             setSelectedStoreId: handleSetSelectedStoreId,
-            isInitialized
+            isInitialized,
+            needsCitySelection,
         }}>
             {children}
         </CityContext.Provider>
