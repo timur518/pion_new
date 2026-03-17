@@ -121,7 +121,10 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
                 const defaultCity = cities.find(c => c.id === 1283) || cities[0];
                 selectedCity = defaultCity.id;
                 // Первый визит: пользователь не авторизован, нет куки, нет city в URL и нет slug
-                if (!authContext.user && !cityParam && !cityFromSlug) {
+                // Не показываем попап если URL — страница товара (/:categorySlug/:productId),
+                // т.к. ProductPage сам определит город из товара
+                const isProductPage = /^\/[^/]+\/[0-9]+\/?$/.test(INITIAL_PATHNAME);
+                if (!authContext.user && !cityParam && !cityFromSlug && !isProductPage) {
                     setNeedsCitySelection(true);
                 }
             }
