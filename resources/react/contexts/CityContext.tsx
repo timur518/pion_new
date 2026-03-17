@@ -115,9 +115,10 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
                 }
             }
 
-            // 4. По умолчанию выбираем первый город
+            // 4. По умолчанию выбираем Казань, или первый город если Казань не найдена
             if (!selectedCity) {
-                selectedCity = cities[0].id;
+                const defaultCity = cities.find(c => c.id === 1283) || cities[0];
+                selectedCity = defaultCity.id;
                 // Первый визит: пользователь не авторизован, нет куки, нет city в URL и нет slug
                 if (!authContext.user && !cityParam && !cityFromSlug) {
                     setNeedsCitySelection(true);
