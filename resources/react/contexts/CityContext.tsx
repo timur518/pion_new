@@ -23,6 +23,7 @@ interface CityContextType {
     setSelectedStoreId: (storeId: number | null) => void;
     isInitialized: boolean;
     needsCitySelection: boolean;
+    dismissCitySelection: () => void;
 }
 
 export const CityContext = createContext<CityContextType | undefined>(undefined);
@@ -180,6 +181,11 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
         }
     };
 
+    // Сбросить флаг необходимости выбора города (например, когда город определён из товара)
+    const dismissCitySelection = () => {
+        setNeedsCitySelection(false);
+    };
+
     return (
         <CityContext.Provider value={{
             selectedCityId,
@@ -188,6 +194,7 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
             setSelectedStoreId: handleSetSelectedStoreId,
             isInitialized,
             needsCitySelection,
+            dismissCitySelection,
         }}>
             {children}
         </CityContext.Provider>
