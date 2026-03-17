@@ -10,6 +10,7 @@ import { AuthContext } from './AuthContext';
 import { authService } from '@/api/services';
 
 const STORE_STORAGE_KEY = 'pionflo_selected_store_id';
+const STORE_CITY_STORAGE_KEY = 'pionflo_selected_store_city_id';
 
 // Захватываем pathname до того, как React Router успеет его изменить через <Navigate>.
 // К моменту загрузки городов URL уже может быть "/" (из-за route path="*"),
@@ -129,6 +130,16 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
                 }
             }
 
+            // Если город из URL (slug или параметр) отличается от города сохранённого магазина — сбрасываем магазин
+            if (cityFromSlug || cityParam) {
+                const savedStoreCityId = localStorage.getItem(STORE_CITY_STORAGE_KEY);
+                if (savedStoreCityId && parseInt(savedStoreCityId, 10) !== selectedCity) {
+                    setSelectedStoreId(null);
+                    localStorage.removeItem(STORE_STORAGE_KEY);
+                    localStorage.removeItem(STORE_CITY_STORAGE_KEY);
+                }
+            }
+
             // Устанавливаем выбранный город
             setSelectedCityId(selectedCity);
             setIsInitialized(true);
@@ -151,6 +162,7 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
         if (cityId !== selectedCityId) {
             setSelectedStoreId(null);
             localStorage.removeItem(STORE_STORAGE_KEY);
+            localStorage.removeItem(STORE_CITY_STORAGE_KEY);
         }
 
         setSelectedCityId(cityId);
@@ -179,8 +191,14 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
         setSelectedStoreId(storeId);
         if (storeId === null) {
             localStorage.removeItem(STORE_STORAGE_KEY);
+            localStorage.removeItem(STORE_CITY_STORAGE_KEY);
         } else {
             localStorage.setItem(STORE_STORAGE_KEY, String(storeId));
+            // Сохраняем city_id магазина, чтобы при инициализации из URL
+            // можно было проверить принадлежность магазина к городу
+            if (selectedCityId) {
+                localStorage.setItem(STORE_CITY_STORAGE_KEY, String(selectedCityId));
+            }
         }
     };
 
