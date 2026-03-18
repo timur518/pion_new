@@ -184,8 +184,22 @@ class ViewOrder extends ViewRecord
                                     ->disk('public')
                                     ->getStateUsing(fn ($record) => $record->product?->images->first()?->image)
                                     ->circular()
-                                    ->size(50),
-                                TextEntry::make('product_name'),
+                                    ->size(50)
+                                    ->url(fn ($record) => $record->product?->images->first()?->image
+                                        ? asset('storage/' . $record->product->images->first()->image)
+                                        : null)
+                                    ->openUrlInNewTab(),
+                                TextEntry::make('product_name')
+                                    ->url(function ($record) {
+                                        $product = $record->product;
+                                        if (!$product) {
+                                            return null;
+                                        }
+                                        $category = $product->categories->first();
+                                        $slug = $category?->slug ?? 'product';
+                                        return "https://pionflo.ru/{$slug}/{$product->id}";
+                                    })
+                                    ->openUrlInNewTab(),
                                 TextEntry::make('quantity'),
                                 TextEntry::make('price')
                                     ->money('RUB'),

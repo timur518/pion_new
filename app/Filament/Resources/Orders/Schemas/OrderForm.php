@@ -85,8 +85,7 @@ class OrderForm
                         TextInput::make('recipient_name')
                             ->label('ФИО получателя'),
                         TextInput::make('recipient_phone')
-                            ->label('Телефон получателя')
-                            ->tel(),
+                            ->label('Телефон получателя'),
                         TextInput::make('recipient_social')
                             ->label('Ссылка на соц-сеть получателя'),
                         Textarea::make('comment')
