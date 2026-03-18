@@ -68,7 +68,6 @@ class TelegramService
             $response = Http::post($url, $data);
 
             if ($response->successful() && $response->json('ok')) {
-                Log::info('Telegram сообщение отправлено', ['chat_id' => $chatId]);
                 return true;
             }
 
