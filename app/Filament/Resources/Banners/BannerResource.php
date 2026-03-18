@@ -22,7 +22,7 @@ class BannerResource extends Resource
 
     protected static ?string $modelLabel = 'Баннер';
     protected static ?string $pluralModelLabel = 'Баннеры';
-    protected static ?string $recordTitleAttribute = 'Баннеры';
+    protected static ?string $recordTitleAttribute = 'name';
     protected static string|\UnitEnum|null $navigationGroup = 'Маркетинг';
     protected static ?int $navigationSort = 2;
 

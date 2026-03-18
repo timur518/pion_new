@@ -442,6 +442,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 longitude: clarifyWithRecipient ? null : recipientData.longitude,
                 promoCode: promoCode,
                 cityId: selectedCityId,
+                storeId: activeStore?.id,
             };
 
             // Если пользователь не авторизован — добавляем данные заказчика

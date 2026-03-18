@@ -159,10 +159,19 @@ class OrderController extends Controller
                 $promoCodeModel = $result['promo_code'];
             }
 
-            // Находим магазин по city_id
-            $store = Store::where('city_id', $request->city_id)
-                ->where('is_active', true)
-                ->first();
+            // Находим магазин: по store_id из запроса или по city_id
+            $store = null;
+            if ($request->store_id) {
+                $store = Store::where('id', $request->store_id)
+                    ->where('city_id', $request->city_id)
+                    ->where('is_active', true)
+                    ->first();
+            }
+            if (!$store) {
+                $store = Store::where('city_id', $request->city_id)
+                    ->where('is_active', true)
+                    ->first();
+            }
 
             if (!$store) {
                 return response()->json([
