@@ -370,10 +370,6 @@ class OrderController extends Controller
         try {
             $requestBody = $request->getContent();
 
-            Log::info('YooKassa webhook: получено уведомление', [
-                'body' => $requestBody,
-            ]);
-
             // Парсим уведомление через сервис
             $notification = $this->yooKassaService->parseWebhookNotification($requestBody);
 
