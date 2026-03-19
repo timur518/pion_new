@@ -73,7 +73,7 @@ class ProductsTable
                     ->relationship('categories', 'name'),
                 SelectFilter::make('cities')
                     ->label('Город')
-                    ->relationship('cities', 'name'),
+                    ->relationship('cities', 'name', hasEmptyOption: true),
                 SelectFilter::make('is_active')
                     ->label('Статус')
                     ->options([
