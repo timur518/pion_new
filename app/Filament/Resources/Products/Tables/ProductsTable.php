@@ -51,6 +51,7 @@ class ProductsTable
                 TextColumn::make('cities.name')
                     ->label('Города')
                     ->badge()
+                    ->sortable()
                     ->color('info')
                     ->listWithLineBreaks()
                     ->searchable(),
