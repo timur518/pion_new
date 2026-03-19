@@ -82,6 +82,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart, onClick
                         src={product.image}
                         alt={product.name}
                         className="product-image"
+                        loading="lazy"
                     />
                 ) : (
                     <div className="product-image-placeholder">
