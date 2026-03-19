@@ -36,7 +36,7 @@ class NewOrdersWidget extends BaseWidget
             ->heading($this->getTableHeading())
             ->query(
                 Order::query()
-                    ->where('status', OrderStatus::NEW->value)
+                    ->where('status', OrderStatus::PROCESSING->value)
                     ->with(['user', 'city'])
                     ->latest()
             )
