@@ -41,8 +41,8 @@ class NewOrdersWidget extends BaseWidget
                     ->latest()
             )
             ->columns([
-                TextColumn::make('id')
-                    ->label('ID')
+                TextColumn::make('order_number')
+                    ->label('№')
                     ->sortable()
                     ->searchable(),
 
