@@ -93,13 +93,6 @@ const Footer: React.FC = () => {
                             )}
                         </div>
 
-                        {storeDetail?.legal_info?.legal_address && (
-                            <div className="footer-text footer-address">
-                                Юридический адрес:
-                                <p>{storeDetail.legal_info.legal_address}</p>
-                            </div>
-                        )}
-
                         {storeDetail && (
                             <div className="footer-owner">
                                 <div className="footer-owner-info">
@@ -111,6 +104,10 @@ const Footer: React.FC = () => {
                                     )}
                                     {storeDetail.legal_info?.ogrn && (
                                         <div className="footer-text">ОГРН: {storeDetail.legal_info.ogrn}</div>
+                                    )}
+                                    {storeDetail?.legal_info?.legal_address && (
+                                        <div className="footer-text">Юр. адрес: {storeDetail.legal_info.legal_address}</div>
+
                                     )}
                                 </div>
                             </div>
