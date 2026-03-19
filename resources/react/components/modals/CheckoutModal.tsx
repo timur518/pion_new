@@ -755,7 +755,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                 >
                                                     <option value="">
                                                         {!recipientData.delivery_date
-                                                            ? 'Сначала выберите дату'
+                                                            ? 'Выберите дату'
                                                             : deliveryPeriods.length === 0
                                                                 ? 'Нет доступных периодов'
                                                                 : '--:--'}
@@ -856,7 +856,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                 >
                                                     <option value="">
                                                         {!recipientData.delivery_date
-                                                            ? 'Сначала выберите дату'
+                                                            ? 'Выберите дату'
                                                             : deliveryPeriods.length === 0
                                                                 ? 'Нет доступных периодов'
                                                                 : '--:--'}
