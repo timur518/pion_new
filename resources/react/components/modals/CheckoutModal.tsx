@@ -192,17 +192,24 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
         }
     }, [user]);
 
-    // Загружаем периоды доставки для выбранного города
+    // Сегодняшняя дата в формате YYYY-MM-DD (для атрибута min)
+    const todayDate = new Date().toISOString().split('T')[0];
+
+    // Загружаем периоды доставки когда выбрана дата
     useEffect(() => {
         const loadDeliveryPeriods = async () => {
-            // Загружаем только если модал открыт и магазины загружены
-            if (!isOpen || storesLoading) {
+            // Загружаем только если модал открыт, магазины загружены и дата выбрана
+            if (!isOpen || storesLoading || !recipientData.delivery_date) {
+                setDeliveryPeriods([]);
                 return;
             }
 
             if (activeStore) {
                 try {
-                    const periods = await storeService.getDeliveryPeriods(activeStore.id);
+                    const periods = await storeService.getDeliveryPeriods(
+                        activeStore.id,
+                        recipientData.delivery_date,
+                    );
                     setDeliveryPeriods(periods);
                 } catch (error) {
                     console.error('Ошибка загрузки периодов доставки:', error);
@@ -214,7 +221,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
         };
 
         loadDeliveryPeriods();
-    }, [activeStore, selectedCityId, isOpen, storesLoading]);
+    }, [activeStore, selectedCityId, isOpen, storesLoading, recipientData.delivery_date]);
 
     // Расчет стоимости доставки при изменении координат
     useEffect(() => {
@@ -319,18 +326,25 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
     const handleRecipientChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        setRecipientData({
-            ...recipientData,
-            [name]: value,
-        });
 
-        // Очищаем ошибку для этого поля
+        // При смене даты сбрасываем выбранный период времени
         if (name === 'delivery_date') {
+            setRecipientData({
+                ...recipientData,
+                delivery_date: value,
+                delivery_time: '',
+            });
             const errorKey = deliveryMode === 'delivery' ? 'recipient_delivery_date' : 'pickup_date';
             if (validationErrors[errorKey]) {
                 setValidationErrors({ ...validationErrors, [errorKey]: false });
             }
+            return;
         }
+
+        setRecipientData({
+            ...recipientData,
+            [name]: value,
+        });
     };
 
     const handleApplyPromo = async () => {
@@ -718,6 +732,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                     name="delivery_date"
                                                     value={recipientData.delivery_date}
                                                     onChange={handleRecipientChange}
+                                                    min={todayDate}
                                                     className={`checkout-form-input ${validationErrors['recipient_delivery_date'] ? 'error' : ''}`}
                                                     required
                                                 />
@@ -735,10 +750,15 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                             setValidationErrors({ ...validationErrors, recipient_delivery_time: false });
                                                         }
                                                     }}
+                                                    disabled={!recipientData.delivery_date}
                                                     className={`checkout-form-input checkout-delivery-time-input ${validationErrors['recipient_delivery_time'] ? 'error' : ''}`}
                                                 >
                                                     <option value="">
-                                                        {deliveryPeriods.length === 0 ? 'Нет доступных периодов' : '--:--'}
+                                                        {!recipientData.delivery_date
+                                                            ? 'Сначала выберите дату'
+                                                            : deliveryPeriods.length === 0
+                                                                ? 'Нет доступных периодов'
+                                                                : '--:--'}
                                                     </option>
                                                     {deliveryPeriods.map((period) => (
                                                         <option key={period.id} value={period.time_range}>
@@ -809,9 +829,10 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                 <label className="checkout-form-label">Когда заберу <span className="required-asterisk">*</span></label>
                                                 <input
                                                     type="date"
-                                                    name="pickup_date"
+                                                    name="delivery_date"
                                                     value={recipientData.delivery_date}
-                                                    onChange={(e) => setRecipientData({ ...recipientData, delivery_date: e.target.value })}
+                                                    onChange={handleRecipientChange}
+                                                    min={todayDate}
                                                     onFocus={(e) => e.target.setSelectionRange(0, 0)}
                                                     className={`checkout-form-input ${validationErrors['pickup_date'] ? 'error' : ''}`}
                                                     required
@@ -830,10 +851,15 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                             setValidationErrors({ ...validationErrors, pickup_time: false });
                                                         }
                                                     }}
+                                                    disabled={!recipientData.delivery_date}
                                                     className={`checkout-form-input checkout-delivery-time-input ${validationErrors['pickup_time'] ? 'error' : ''}`}
                                                 >
                                                     <option value="">
-                                                        {deliveryPeriods.length === 0 ? 'Нет доступных периодов' : '--:--'}
+                                                        {!recipientData.delivery_date
+                                                            ? 'Сначала выберите дату'
+                                                            : deliveryPeriods.length === 0
+                                                                ? 'Нет доступных периодов'
+                                                                : '--:--'}
                                                     </option>
                                                     {deliveryPeriods.map((period) => (
                                                         <option key={period.id} value={period.time_range}>

@@ -31,10 +31,13 @@ export const storeService = {
 
     /**
      * Получить периоды доставки магазина
+     * @param id - ID магазина
+     * @param date - дата доставки (YYYY-MM-DD). Если сегодня — прошедшие периоды отфильтруются на сервере.
      */
-    async getDeliveryPeriods(id: number): Promise<DeliveryPeriod[]> {
+    async getDeliveryPeriods(id: number, date?: string): Promise<DeliveryPeriod[]> {
         const response = await apiClient.get<ApiResponse<DeliveryPeriod[]>>(
-            API_ENDPOINTS.STORE_DELIVERY_PERIODS(id)
+            API_ENDPOINTS.STORE_DELIVERY_PERIODS(id),
+            { params: date ? { date } : undefined }
         );
         return response.data.data;
     },

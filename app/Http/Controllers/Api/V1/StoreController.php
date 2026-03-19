@@ -162,6 +162,11 @@ class StoreController extends Controller
     /**
      * Получить периоды доставки магазина
      *
+     * Query параметры:
+     * - date (string, optional): дата доставки в формате Y-m-d.
+     *   Если дата совпадает с сегодняшним днём, периоды с уже прошедшим
+     *   начальным временем будут исключены из ответа.
+     *
      * @param int $id
      * @return JsonResponse
      */
@@ -175,9 +180,22 @@ class StoreController extends Controller
             ->orderBy('sort_order')
             ->get(['id', 'store_id', 'time_range', 'sort_order']);
 
+        // Если запрошена доставка на сегодня — убираем периоды, время начала которых уже прошло
+        $date = request()->input('date');
+        if ($date && $date === now()->toDateString()) {
+            $currentTime = now()->format('H:i');
+
+            $deliveryPeriods = $deliveryPeriods->filter(function ($period) use ($currentTime) {
+                // time_range хранится в формате "HH:MM-HH:MM"
+                $startTime = trim(explode('-', $period->time_range)[0]);
+
+                return $startTime > $currentTime;
+            });
+        }
+
         return response()->json([
             'success' => true,
-            'data' => $deliveryPeriods->map(function ($period) {
+            'data' => $deliveryPeriods->values()->map(function ($period) {
                 return [
                     'id' => $period->id,
                     'time_range' => $period->time_range,
