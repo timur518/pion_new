@@ -125,10 +125,18 @@ const OrderDetail: React.FC<OrderDetailProps> = ({ orderId, onBack }) => {
                             {getStatusText(order.status)}
                         </div>
 
-                        {/* Информация о доставке (только если в процессе) */}
-                        {isInProgress(order.status) && (
+                        {/* Информация о доставке (скрываем для отменённых) */}
+                        {order.status !== 'cancelled' && (
                             <div className="order-detail-delivery-info">
-                                Будет доставлен {formatDeliveryDate(order.delivery_date)}
+                                {order.status !== 'completed' ? (
+                                    order.delivery_type === 'pickup'
+                                        ? <>Заберите заказ {formatDeliveryDate(order.delivery_date)}</>
+                                        : <>Будет доставлен {formatDeliveryDate(order.delivery_date)}</>
+                                ) : (
+                                    order.delivery_type === 'pickup'
+                                        ? <>Самовывоз {formatDeliveryDate(order.delivery_date)}</>
+                                        : <>Доставлен {formatDeliveryDate(order.delivery_date)}</>
+                                )}
                                 {order.delivery_time && (
                                     <>
                                         <br />{order.delivery_time}
