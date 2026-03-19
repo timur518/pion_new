@@ -66,6 +66,7 @@ class OrderResource extends JsonResource
                     'social_links' => [
                         'whatsapp' => $this->store->whatsapp_url,
                         'telegram_chat' => $this->store->telegram_chat_url,
+                        'max_chat' => $this->store->max_chat_url,
                     ],
                 ];
             }),
