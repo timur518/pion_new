@@ -1472,7 +1472,7 @@ body {
     align-items: center;
     justify-content: center;
     height: 100%;
-    min-height: 0;
+    min-height: 220px;
     overflow: hidden;
 }
 
