@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Banners\Schemas;
 
+use App\Models\City;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -9,6 +10,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Auth;
 
 class BannerForm
 {
@@ -49,10 +51,31 @@ class BannerForm
                             ]),
                         Select::make('city_id')
                             ->label('Город')
-                            ->relationship('city', 'name')
+                            ->options(function () {
+                                $user = Auth::user();
+                                if ($user && $user->hasRole('city_admin') && $user->city_id) {
+                                    return City::where('id', $user->city_id)->pluck('name', 'id');
+                                }
+                                return City::where('is_active', true)->orderBy('sort_order')->pluck('name', 'id');
+                            })
+                            ->required()
                             ->preload()
                             ->searchable()
-                            ->placeholder('Все города'),
+                            ->default(function () {
+                                $user = Auth::user();
+                                if ($user && $user->hasRole('city_admin') && $user->city_id) {
+                                    return $user->city_id;
+                                }
+                                return null;
+                            })
+                            ->disabled(function () {
+                                $user = Auth::user();
+                                return $user && $user->hasRole('city_admin') && $user->city_id;
+                            })
+                            ->dehydrated()
+                            ->validationMessages([
+                                'required' => 'Выберите город',
+                            ]),
                         TextInput::make('sort_order')
                             ->label('Номер по порядку')
                             ->required()
