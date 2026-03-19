@@ -7,7 +7,7 @@ import React, { useState, useEffect } from 'react';
 import Modal from './Modal';
 import ProductModalSkeleton from './ProductModalSkeleton';
 import { Product } from '@/api/types';
-import { useProductDetail, useProducts, useCart } from '@/hooks';
+import { useProductDetail, useProducts, useCart, useCity } from '@/hooks';
 import ProductCard from '../blocks/ProductCard';
 import { Close } from '@/components/icons';
 import { yandexMetrikaService } from '@/api/services';
@@ -34,7 +34,8 @@ const ProductModal: React.FC<ProductModalProps> = ({
     const [startY, setStartY] = useState(0);
 
     const { product: productDetail, loading } = useProductDetail(product?.id || null);
-    const { products: recommendations } = useProducts({ limit: 12, category_id: 15, sort_by: 'price', sort_order: 'asc' });
+    const { selectedCityId } = useCity();
+    const { products: recommendations } = useProducts({ limit: 12, category_id: 15, city_id: selectedCityId || undefined, sort_by: 'price', sort_order: 'asc' });
     const { addItem } = useCart();
 
     // Проверяем, есть ли у product массив images (если он передан как ProductDetail из ProductPage)
