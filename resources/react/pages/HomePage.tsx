@@ -49,7 +49,7 @@ const HomePage: React.FC = () => {
                               Доступные опции ProductsGrid:
                               - title (string)              — заголовок секции
                               - category_id (number)        — фильтр по ID категории
-                              - exclude_category_id (number)— исключить товары из категории
+                              - exclude_category_id (number|number[]) — исключить товары из категории(й)
                               - category_slug (string)      — slug для ссылки «Смотреть все»
                               - on_sale (boolean)           — только товары со скидкой
                               - random (boolean)            — случайный порядок
@@ -64,7 +64,7 @@ const HomePage: React.FC = () => {
                             <ProductsGrid
                                 title="Наши букеты"
                                 price_min={2000}
-                                exclude_category_id={15}
+                                exclude_category_id={[12, 15]}
                                 limit={100}
                                 showViewAll={false}
                                 promoblock={15}

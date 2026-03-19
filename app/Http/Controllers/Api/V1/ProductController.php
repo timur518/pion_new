@@ -42,10 +42,11 @@ class ProductController
             });
         }
 
-        // Исключение категории
+        // Исключение категорий (поддерживает одно значение или массив через запятую)
         if ($request->has('exclude_category_id')) {
-            $query->whereDoesntHave('categories', function ($q) use ($request) {
-                $q->where('categories.id', $request->input('exclude_category_id'));
+            $excludeIds = array_map('intval', explode(',', $request->input('exclude_category_id')));
+            $query->whereDoesntHave('categories', function ($q) use ($excludeIds) {
+                $q->whereIn('categories.id', $excludeIds);
             });
         }
 

@@ -54,7 +54,7 @@ export interface ProductIngredient extends BaseModel {
 export interface ProductParams extends SortParams {
     city_id?: number;
     category_id?: number;
-    exclude_category_id?: number;
+    exclude_category_id?: number | number[];
     tag_id?: number;
     search?: string;
     on_sale?: boolean;
