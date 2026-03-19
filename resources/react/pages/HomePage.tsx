@@ -7,7 +7,6 @@ import { Header, Footer, MobileHeader } from '@/components';
 import {
     CategoriesSidebar,
     CartSidebar,
-    BouquetBuilder,
     ProductsGrid,
 } from '@/components/blocks';
 import BannerSlider from '@/components/blocks/BannerSlider';
@@ -45,80 +44,32 @@ const HomePage: React.FC = () => {
                             {/* Баннеры */}
                             <BannerSlider />
 
-                            {/* До 2500 руб */}
+                            {/*
+                              Основная секция товаров.
+                              Доступные опции ProductsGrid:
+                              - title (string)              — заголовок секции
+                              - category_id (number)        — фильтр по ID категории
+                              - exclude_category_id (number)— исключить товары из категории
+                              - category_slug (string)      — slug для ссылки «Смотреть все»
+                              - on_sale (boolean)           — только товары со скидкой
+                              - random (boolean)            — случайный порядок
+                              - limit (number)              — максимальное кол-во товаров
+                              - showViewAll (boolean)       — кнопка «Показать все»
+                              - price_min (number)          — минимальная цена
+                              - price_max (number)          — максимальная цена
+                              - promoblock (boolean|number) — true = один промоблок в конце,
+                                                              number = промоблок через каждые N товаров
+                              - onProductClick (function)   — обработчик клика по товару
+                            */}
                             <ProductsGrid
-                                title="До 2 500 ₽"
-                                price_max={2500}
+                                title="Наши букеты"
+                                price_min={2000}
                                 exclude_category_id={15}
-                                limit={8}
+                                limit={100}
                                 showViewAll={false}
+                                promoblock={15}
                                 onProductClick={handleProductClick}
                             />
-
-                            {/* До 3500 руб */}
-                            <ProductsGrid
-                                title="До 3 500 ₽"
-                                price_max={3500}
-                                exclude_category_id={15}
-                                limit={8}
-                                showViewAll={false}
-                                onProductClick={handleProductClick}
-                            />
-
-                            {/* До 5000 руб */}
-                            <ProductsGrid
-                                title="До 5 000 ₽"
-                                price_max={5000}
-                                exclude_category_id={15}
-                                limit={8}
-                                showViewAll={false}
-                                onProductClick={handleProductClick}
-                            />
-
-                            {/* От 5000 руб */}
-                            <ProductsGrid
-                                title="От 5 000 ₽"
-                                price_min={5000}
-                                exclude_category_id={15}
-                                limit={11}
-                                showViewAll={false}
-                                promoblock={true}
-                                onProductClick={handleProductClick}
-                            />
-
-                            {/* WOW (category_id = 9) */}
-                            <ProductsGrid
-                                title="WOW-букеты"
-                                category_id={9}
-                                exclude_category_id={15}
-                                limit={12}
-                                showViewAll={false}
-                                promoblock={true}
-                                onProductClick={handleProductClick}
-                            />
-
-                            {/* Акции (товары со скидкой) */}
-                            <ProductsGrid
-                                title="Акции"
-                                on_sale={true}
-                                exclude_category_id={15}
-                                limit={8}
-                                showViewAll={false}
-                                onProductClick={handleProductClick}
-                            />
-
-                            {/* Цветы в вазах (category_id = 13) */}
-                            <ProductsGrid
-                                title="Цветы в вазах"
-                                category_id={13}
-                                exclude_category_id={15}
-                                limit={8}
-                                showViewAll={false}
-                                onProductClick={handleProductClick}
-                            />
-
-                            {/* Собрать букет
-                            <BouquetBuilder /> */}
 
                             {/* Footer внутри центральной колонки */}
                             <Footer />

@@ -32,8 +32,8 @@ interface ProductsGridProps {
     price_min?: number;
     /** Максимальная цена */
     price_max?: number;
-    /** Показывать промоблок в конце сетки */
-    promoblock?: boolean;
+    /** Вставлять промоблок через каждые N товаров (0 или false = не показывать) */
+    promoblock?: boolean | number;
     /** Обработчик клика по товару */
     onProductClick?: (product: Product) => void;
 }
@@ -137,15 +137,33 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({
                 </div>
             ) : (
                 <div className="products-grid">
-                    {products.map((product) => (
-                        <ProductCard
-                            key={product.id}
-                            product={product}
-                            onClick={onProductClick}
-                            onAddToCart={handleAddToCart}
-                        />
-                    ))}
-                    {promoblock && <PromoBlock />}
+                    {(() => {
+                        const interval = typeof promoblock === 'number' ? promoblock : (promoblock ? products.length : 0);
+                        const elements: React.ReactNode[] = [];
+
+                        products.forEach((product, index) => {
+                            elements.push(
+                                <ProductCard
+                                    key={product.id}
+                                    product={product}
+                                    onClick={onProductClick}
+                                    onAddToCart={handleAddToCart}
+                                />
+                            );
+
+                            // Вставляем промоблок после каждых N товаров
+                            if (interval > 0 && (index + 1) % interval === 0 && index < products.length - 1) {
+                                elements.push(<PromoBlock key={`promo-${index}`} />);
+                            }
+                        });
+
+                        // Если promoblock=true (boolean) — добавляем один промоблок в конце
+                        if (promoblock === true) {
+                            elements.push(<PromoBlock key="promo-end" />);
+                        }
+
+                        return elements;
+                    })()}
                 </div>
             )}
         </section>
