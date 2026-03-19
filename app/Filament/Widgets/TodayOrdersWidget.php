@@ -42,8 +42,8 @@ class TodayOrdersWidget extends BaseWidget
             ->recordUrl(fn (Order $record): string => OrderResource::getUrl('view', ['record' => $record]))
             ->defaultSort('delivery_time', 'asc')
             ->columns([
-                TextColumn::make('id')
-                    ->label('ID')
+                TextColumn::make('order_number')
+                    ->label('№')
                     ->sortable()
                     ->searchable(),
 
