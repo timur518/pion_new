@@ -80,8 +80,9 @@ const HomePage: React.FC = () => {
                                 title="От 5 000 ₽"
                                 price_min={5000}
                                 exclude_category_id={15}
-                                limit={8}
+                                limit={12}
                                 showViewAll={false}
+                                promoblock={true}
                                 onProductClick={handleProductClick}
                             />
 
