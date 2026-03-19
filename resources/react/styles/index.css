@@ -1507,6 +1507,7 @@ body {
     gap: 12px;
     align-items: center;
     justify-content: center;
+    padding-top: 20px;
 }
 
 .promo-block-button {
@@ -1515,7 +1516,7 @@ body {
     justify-content: center;
     width: 49px;
     height: 49px;
-    border-radius: 16px;
+    border-radius: 8px;
     background-color: #FFFFFF;
     color: #BE072E;
     transition: opacity 0.2s ease;
