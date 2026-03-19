@@ -2312,6 +2312,7 @@ body {
 @media (max-width: 768px) {
     .footer {
         margin: 10px;
+        background-position: 65%;
     }
 
     .footer-grid {
