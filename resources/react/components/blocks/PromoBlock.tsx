@@ -4,16 +4,15 @@
  */
 
 import React from 'react';
-import { useCity, useStores, useStore } from '@/hooks';
+import { useCity, useStores } from '@/hooks';
 import { Telegram } from '@/components/icons';
 import maxIcon from '/public/images/icons/max.svg';
 
 const PromoBlock: React.FC = () => {
-    const { selectedCityId } = useCity();
-    const { stores, selectedStoreId } = useStores(selectedCityId);
+    const { selectedCityId, selectedStoreId } = useCity();
+    const { stores } = useStores({ city_id: selectedCityId || undefined });
 
     const effectiveStoreId = selectedStoreId || (stores.length > 0 ? stores[0].id : null);
-    const { store: storeDetail } = useStore(effectiveStoreId);
     const currentStore = stores.find(s => s.id === effectiveStoreId) || (stores.length > 0 ? stores[0] : null);
 
     const hasTelegram = !!currentStore?.social_links?.telegram_chat;

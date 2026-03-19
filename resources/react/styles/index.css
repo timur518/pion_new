@@ -1512,17 +1512,17 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background-color: rgba(255, 255, 255, 0.2);
-    color: #FFFFFF;
-    transition: background-color 0.2s ease;
+    width: 49px;
+    height: 49px;
+    border-radius: 16px;
+    background-color: #FFFFFF;
+    color: #BE072E;
+    transition: opacity 0.2s ease;
     text-decoration: none;
 }
 
 .promo-block-button:hover {
-    background-color: rgba(255, 255, 255, 0.35);
+    opacity: 0.85;
 }
 
 .promo-block-icon {
