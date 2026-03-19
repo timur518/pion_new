@@ -90,7 +90,7 @@ const HomePage: React.FC = () => {
                                 title="WOW-букеты"
                                 category_id={9}
                                 exclude_category_id={15}
-                                limit={11}
+                                limit={12}
                                 showViewAll={false}
                                 promoblock={true}
                                 onProductClick={handleProductClick}
