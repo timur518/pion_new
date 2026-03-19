@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom';
 import { useProducts, useCart, useCity } from '@/hooks';
 import { Product, ProductParams } from '@/api/types';
 import ProductCard from './ProductCard';
+import PromoBlock from './PromoBlock';
 
 interface ProductsGridProps {
     /** Заголовок блока */
@@ -31,6 +32,8 @@ interface ProductsGridProps {
     price_min?: number;
     /** Максимальная цена */
     price_max?: number;
+    /** Показывать промоблок в конце сетки */
+    promoblock?: boolean;
     /** Обработчик клика по товару */
     onProductClick?: (product: Product) => void;
 }
@@ -46,6 +49,7 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({
     showViewAll = false,
     price_min,
     price_max,
+    promoblock = false,
     onProductClick
 }) => {
     const { selectedCityId } = useCity();
@@ -141,6 +145,7 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({
                             onAddToCart={handleAddToCart}
                         />
                     ))}
+                    {promoblock && <PromoBlock />}
                 </div>
             )}
         </section>

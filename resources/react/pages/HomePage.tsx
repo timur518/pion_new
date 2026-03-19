@@ -92,6 +92,7 @@ const HomePage: React.FC = () => {
                                 exclude_category_id={15}
                                 limit={8}
                                 showViewAll={false}
+                                promoblock={true}
                                 onProductClick={handleProductClick}
                             />
 

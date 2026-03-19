@@ -12,3 +12,4 @@ export { default as CategoriesList } from './CategoriesList';
 export { default as CartSidebar } from './CartSidebar';
 export { default as CartContent } from './CartContent';
 export { default as BouquetBuilder } from './BouquetBuilder';
+export { default as PromoBlock } from './PromoBlock';
