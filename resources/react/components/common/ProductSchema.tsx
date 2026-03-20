@@ -1,6 +1,6 @@
 /**
  * ProductSchema - Компонент для Schema.org разметки товара
- * 
+ *
  * Генерирует JSON-LD разметку для поисковых систем (Google, Яндекс)
  * Визуально ничего не отображает
  */
@@ -50,6 +50,7 @@ const ProductSchema: React.FC<ProductSchemaProps> = ({ product }) => {
                 '@type': 'Offer',
                 'price': parseFloat(price).toFixed(2),
                 'priceCurrency': 'RUB',
+                'priceValidUntil': '2029-12-31',
                 'availability': 'https://schema.org/InStock',
                 'url': window.location.href,
             },
