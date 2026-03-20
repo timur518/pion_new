@@ -28,11 +28,13 @@ class StatsOverviewWidget extends BaseWidget
         // 3. Заказы в работе (статус != Завершен / Отменен)
         $ordersInProgress = Order::whereNotIn('status', [
             OrderStatus::COMPLETED->value,
+            OrderStatus::NEW->value,
             OrderStatus::CANCELLED->value,
         ])->count();
 
         // 4. Всего выручка (статус != отменен)
         $totalRevenue = Order::where('status', '!=', OrderStatus::CANCELLED->value)
+            ->where('status', '!=', OrderStatus::NEW->value)
             ->sum('total');
 
         return [
