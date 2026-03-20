@@ -56,6 +56,12 @@ class TodayOrdersWidget extends BaseWidget
                         return $record->delivery_time ?? '—';
                     }),
 
+                TextColumn::make('city.name')
+                    ->label('Город заказа')
+                    ->searchable()
+                    ->sortable()
+                    ->default('—'),
+
                 TextColumn::make('user.name')
                     ->label('Заказчик')
                     ->searchable()
@@ -63,12 +69,6 @@ class TodayOrdersWidget extends BaseWidget
                     ->formatStateUsing(function ($record) {
                         return $record->user?->name ?? $record->recipient_name ?? 'Анонимный';
                     }),
-
-                TextColumn::make('city.name')
-                    ->label('Город заказа')
-                    ->searchable()
-                    ->sortable()
-                    ->default('—'),
 
                 TextColumn::make('total')
                     ->label('Сумма заказа')
