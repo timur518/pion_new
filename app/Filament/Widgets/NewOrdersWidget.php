@@ -46,13 +46,11 @@ class NewOrdersWidget extends BaseWidget
                     ->sortable()
                     ->searchable(),
 
-                TextColumn::make('user.name')
-                    ->label('Заказчик')
+                TextColumn::make('city.name')
+                    ->label('Город заказа')
                     ->searchable()
-                    ->default('—')
-                    ->formatStateUsing(function ($record) {
-                        return $record->user?->name ?? $record->recipient_name ?? 'Анонимный';
-                    }),
+                    ->sortable()
+                    ->default('—'),
 
                 TextColumn::make('delivery_date')
                     ->label('Дата доставки')
@@ -68,11 +66,13 @@ class NewOrdersWidget extends BaseWidget
                         return $record->delivery_time ?? '—';
                     }),
 
-                TextColumn::make('city.name')
-                    ->label('Город заказа')
+                TextColumn::make('user.name')
+                    ->label('Заказчик')
                     ->searchable()
-                    ->sortable()
-                    ->default('—'),
+                    ->default('—')
+                    ->formatStateUsing(function ($record) {
+                        return $record->user?->name ?? $record->recipient_name ?? 'Анонимный';
+                    }),
 
                 TextColumn::make('total')
                     ->label('Сумма заказа')
