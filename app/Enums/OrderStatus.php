@@ -28,7 +28,7 @@ enum OrderStatus: string
     public function color(): string
     {
         return match ($this) {
-            self::NEW => 'info',
+            self::NEW => 'gray',
             self::PROCESSING => 'warning',
             self::ASSEMBLING => 'warning',
             self::AWAITING_DELIVERY => 'gray',
