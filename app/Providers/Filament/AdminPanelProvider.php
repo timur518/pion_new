@@ -11,6 +11,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -77,6 +78,19 @@ class AdminPanelProvider extends PanelProvider
                     ])
                     ->navigationGroup('Пользователи'),
             ])
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn () => new \Illuminate\Support\HtmlString('
+                    <style>
+                        .overdue-order-row {
+                            background-color: rgba(239, 68, 68, 0.08) !important;
+                        }
+                        .dark .overdue-order-row {
+                            background-color: rgba(239, 68, 68, 0.15) !important;
+                        }
+                    </style>
+                '),
+            )
             ->authMiddleware([
                 Authenticate::class,
             ]);

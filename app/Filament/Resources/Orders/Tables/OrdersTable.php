@@ -24,8 +24,8 @@ class OrdersTable
             ->recordClasses(fn ($record) => match (true) {
                 $record->status === 'processing'
                     && $record->delivery_date
-                    && $record->delivery_date->endOfDay()->isPast() => '!bg-red-50 dark:!bg-red-950',
-                default => '',
+                    && $record->delivery_date->endOfDay()->isPast() => 'overdue-order-row',
+                default => null,
             })
             ->columns([
                 TextColumn::make('order_number')
