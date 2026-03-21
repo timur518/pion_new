@@ -22,7 +22,7 @@ class OrdersTable
         return $table
             ->defaultSort('created_at', 'desc')
             ->recordClasses(fn ($record) => match (true) {
-                $record->status === 'processing'
+                in_array($record->status, ['processing', 'assembling', 'awaiting_delivery', 'delivering'])
                     && $record->delivery_date
                     && $record->delivery_date->endOfDay()->isPast() => 'overdue-order-row',
                 default => null,
