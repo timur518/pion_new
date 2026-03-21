@@ -13,6 +13,7 @@ use Filament\Forms\Components\Select;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Carbon\Carbon;
 
 class OrdersTable
 {
@@ -20,6 +21,12 @@ class OrdersTable
     {
         return $table
             ->defaultSort('created_at', 'desc')
+            ->recordClasses(fn ($record) => match (true) {
+                $record->status === 'processing'
+                    && $record->delivery_date
+                    && $record->delivery_date->endOfDay()->isPast() => '!bg-red-50 dark:!bg-red-950',
+                default => '',
+            })
             ->columns([
                 TextColumn::make('order_number')
                     ->label('№')
