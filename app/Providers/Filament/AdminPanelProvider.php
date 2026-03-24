@@ -90,8 +90,7 @@ class AdminPanelProvider extends PanelProvider
                             ->url('/admin'),
                         MobileBottomNavItem::make('Заказы')
                             ->icon('heroicon-o-shopping-cart')
-                            ->url('/admin/orders')
-                            ->badge(Order::where('status', 'processing')->count() ?: null, 'danger'),
+                            ->url('/admin/orders'),
                         MobileBottomNavItem::make('Товары')
                             ->icon('heroicon-o-shopping-bag')
                             ->url('/admin/products'),
