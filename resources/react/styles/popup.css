@@ -3879,6 +3879,7 @@
 }
 
 .cookie-consent-link {
+    display: inline;
     background: none;
     border: none;
     padding: 0;
