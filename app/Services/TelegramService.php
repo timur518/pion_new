@@ -256,6 +256,43 @@ class TelegramService
     }
 
     /**
+     * Отправить сводное уведомление о просроченных заказах магазину
+     *
+     * @param string $chatId Telegram chat ID магазина
+     * @param \Illuminate\Support\Collection $orders Коллекция просроченных заказов
+     * @return bool
+     */
+    public function sendOverdueOrdersNotification(string $chatId, $orders): bool
+    {
+        // Проверяем, включены ли уведомления
+        if (!$this->isNotificationsEnabled()) {
+            return false;
+        }
+
+        $count = $orders->count();
+        $ordersList = $orders->map(fn ($order) => "  • #{$order->order_number}")->implode("\n");
+
+        $message = sprintf(
+            "☢️ <b>Просроченные заказы: %d</b>\n\n" .
+            "Срок доставки вышел, но заказы не завершены!\n" .
+            "Проверьте актуальное состояние статусов:\n\n%s",
+            $count,
+            $ordersList
+        );
+
+        $keyboard = [
+            [
+                [
+                    'text' => '📋 Перейти к заказам',
+                    'url' => url('/admin/orders'),
+                ],
+            ],
+        ];
+
+        return $this->sendMessage($chatId, $message, $keyboard);
+    }
+
+    /**
      * Отправить уведомление об отмене заказа (истёк срок оплаты)
      *
      * @param Order $order
