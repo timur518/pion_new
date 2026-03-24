@@ -256,6 +256,43 @@ class TelegramService
     }
 
     /**
+     * Отправить уведомление о создании заказа (до оплаты)
+     *
+     * @param Order $order
+     * @return bool
+     */
+    public function sendOrderCreatedNotification(Order $order): bool
+    {
+        // Проверяем, включены ли уведомления
+        if (!$this->isNotificationsEnabled()) {
+            return false;
+        }
+
+        $chatId = $order->store?->telegram_chat_id;
+
+        if (!$chatId) {
+            Log::warning('Telegram chat_id не найден для уведомления о создании заказа', ['order_id' => $order->id]);
+            return false;
+        }
+
+        $message = sprintf(
+            "🛒 <b>Создан заказ клиента №%s.</b>\nОжидаем оплату.",
+            $order->order_number
+        );
+
+        $keyboard = [
+            [
+                [
+                    'text' => '📋 Перейти к заказу',
+                    'url' => $this->getAdminOrderUrl($order),
+                ],
+            ],
+        ];
+
+        return $this->sendMessage($chatId, $message, $keyboard);
+    }
+
+    /**
      * Отправить сводное уведомление о просроченных заказах магазину
      *
      * @param string $chatId Telegram chat ID магазина

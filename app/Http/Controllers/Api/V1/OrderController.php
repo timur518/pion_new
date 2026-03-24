@@ -288,6 +288,18 @@ class OrderController extends Controller
                 $response['is_new_user'] = $isNewUser;
             }
 
+            // Уведомление о создании заказа (до оплаты)
+            if ($store->notify_order_created && $store->telegram_chat_id) {
+                try {
+                    app(TelegramService::class)->sendOrderCreatedNotification($order);
+                } catch (\Exception $e) {
+                    Log::warning('Не удалось отправить уведомление о создании заказа', [
+                        'order_id' => $order->id,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
+
             // Если оплата онлайн, создаем платеж в YooKassa
             if ($request->payment_type === 'online') {
                 // Проверяем наличие данных YooKassa у магазина

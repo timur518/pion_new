@@ -340,6 +340,11 @@ class StoreForm
                                             ->placeholder('-10024242211')
                                             ->helperText('Числовой ID чата, обычно начинается с минуса')
                                             ->columnSpanFull(),
+                                        Toggle::make('notify_order_created')
+                                            ->label('Получать уведомление о создании заказа')
+                                            ->helperText('Отправлять Telegram-уведомление при создании заказа (до оплаты)')
+                                            ->default(false)
+                                            ->columnSpanFull(),
                                     ])
                                     ->footerActions([
                                         Action::make('send_test_telegram')
