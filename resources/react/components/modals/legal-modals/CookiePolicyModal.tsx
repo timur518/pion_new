@@ -103,6 +103,13 @@ const CookiePolicyModal: React.FC<CookiePolicyModalProps> = ({ isOpen, onClose, 
                                     <td>Сайт</td>
                                 </tr>
                                 <tr>
+                                    <td>cookie_consent_accepted</td>
+                                    <td>Обязательная</td>
+                                    <td>Запоминание согласия с политикой cookie</td>
+                                    <td>1 год</td>
+                                    <td>Сайт</td>
+                                </tr>
+                                <tr>
                                     <td>utm_source</td>
                                     <td>Маркетинговая</td>
                                     <td>UTM-метка источника трафика</td>

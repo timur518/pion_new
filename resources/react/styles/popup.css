@@ -3839,3 +3839,114 @@
         margin-top: 4px;
     }
 }
+
+
+/* ============================================
+   COOKIE CONSENT BANNER
+   ============================================ */
+
+.cookie-consent-banner {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 560px;
+    background-color: #FFFFFF;
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    z-index: 999;
+    animation: cookieSlideUp 0.3s ease forwards;
+}
+
+.cookie-consent-banner.closing {
+    animation: cookieSlideDown 0.3s ease forwards;
+}
+
+.cookie-consent-content {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+}
+
+.cookie-consent-text {
+    flex: 1;
+    font-family: 'Century Gothic', sans-serif;
+    font-size: 13px;
+    color: #222222;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.cookie-consent-link {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: 'Century Gothic', sans-serif;
+    font-size: 13px;
+    color: #CF0025;
+    text-decoration: underline;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.cookie-consent-link:hover {
+    opacity: 0.7;
+}
+
+.cookie-consent-btn {
+    flex-shrink: 0;
+    width: auto !important;
+    padding: 0 24px;
+    height: 48px;
+    white-space: nowrap;
+    border-radius: 16px;
+}
+
+@keyframes cookieSlideUp {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+@keyframes cookieSlideDown {
+    from {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(-50%) translateY(20px);
+    }
+}
+
+/* Мобильная версия */
+@media (max-width: 768px) {
+    .cookie-consent-banner {
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        transform: none;
+        border-radius: 24px 24px 0 0;
+        animation: slideInFromBottom 0.3s ease forwards;
+    }
+
+    .cookie-consent-banner.closing {
+        animation: slideOutToBottom 0.3s ease forwards;
+    }
+
+    .cookie-consent-content {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .cookie-consent-btn {
+        width: 100% !important;
+    }
+}

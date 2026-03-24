@@ -20,6 +20,7 @@ import {
     CartModal,
     DeliveryPickupModal,
 } from '@/components/modals';
+import CookieConsentBanner from '@/components/modals/legal-modals/CookieConsentBanner';
 import { MobileBottomMenu } from '@/components';
 
 interface ModalsContextType {
@@ -55,7 +56,7 @@ interface ModalsProviderProps {
 export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
     const { user, logout, getProfile } = useAuth();
     const { items: cartItems, total: cartTotal, clearCart } = useCart();
-    const { selectedCityId, isInitialized: cityInitialized, needsCitySelection } = useCity();
+    const { selectedCityId, selectedStoreId, isInitialized: cityInitialized, needsCitySelection } = useCity();
     const { stores } = useStores({ city_id: selectedCityId || undefined });
 
     // Состояния модальных окон
@@ -350,6 +351,9 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
                 isOpen={deliveryPickupModalOpen}
                 onClose={() => setDeliveryPickupModalOpen(false)}
             />
+
+            {/* Баннер согласия с cookie */}
+            <CookieConsentBanner />
 
             {/* Мобильное нижнее меню */}
             <MobileBottomMenu
