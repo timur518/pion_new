@@ -60,11 +60,10 @@ const CookieConsentBanner: React.FC = () => {
         <>
             <div className={`cookie-consent-banner ${isClosing ? 'closing' : ''}`}>
                 <div className="cookie-consent-content">
-                    <p className="cookie-consent-text">
-                        Мы используем файлы cookie.
-                        {' '}Они обеспечивают бесперебойную работу нашего сайта и сервисов. Ознакомьтесь с нашей{' '}
+                    <span className="cookie-consent-text">
+                        Мы используем файлы cookie. Они обеспечивают бесперебойную работу нашего сайта и сервисов. Ознакомьтесь с нашей{' '}
                         <button className="cookie-consent-link" onClick={() => setIsCookiePolicyOpen(true)}>Политикой использования файлов cookie</button>.
-                    </p>
+                    </span>
                     <button className="btn-primary cookie-consent-btn" onClick={handleAccept}>
                         Ознакомлен и принимаю
                     </button>
