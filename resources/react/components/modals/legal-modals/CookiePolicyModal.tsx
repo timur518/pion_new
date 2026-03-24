@@ -82,37 +82,79 @@ const CookiePolicyModal: React.FC<CookiePolicyModalProps> = ({ isOpen, onClose, 
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td>laravel-session</td>
+                                    <td>pionflo-session</td>
                                     <td>Обязательная</td>
                                     <td>Поддержка пользовательской сессии</td>
-                                    <td>Сеанс</td>
+                                    <td>120 минут</td>
                                     <td>Сайт</td>
                                 </tr>
                                 <tr>
                                     <td>XSRF-TOKEN</td>
-                                    <td>Обязательная/функц.</td>
-                                    <td>Уникальный токен пользователя</td>
-                                    <td>7 дней</td>
+                                    <td>Обязательная</td>
+                                    <td>Защита от CSRF-атак</td>
+                                    <td>Сеанс</td>
                                     <td>Сайт</td>
                                 </tr>
                                 <tr>
                                     <td>selected_city_id</td>
                                     <td>Функциональная</td>
                                     <td>Запоминание выбранного города</td>
-                                    <td>30 дней</td>
+                                    <td>1 год</td>
                                     <td>Сайт</td>
                                 </tr>
                                 <tr>
-                                    <td>_ym_uid</td>
+                                    <td>utm_source</td>
+                                    <td>Маркетинговая</td>
+                                    <td>UTM-метка источника трафика</td>
+                                    <td>90 дней</td>
+                                    <td>Сайт</td>
+                                </tr>
+                                <tr>
+                                    <td>utm_medium</td>
+                                    <td>Маркетинговая</td>
+                                    <td>UTM-метка канала трафика</td>
+                                    <td>90 дней</td>
+                                    <td>Сайт</td>
+                                </tr>
+                                <tr>
+                                    <td>utm_campaign</td>
+                                    <td>Маркетинговая</td>
+                                    <td>UTM-метка рекламной кампании</td>
+                                    <td>90 дней</td>
+                                    <td>Сайт</td>
+                                </tr>
+                                <tr>
+                                    <td>utm_content</td>
+                                    <td>Маркетинговая</td>
+                                    <td>UTM-метка содержания объявления</td>
+                                    <td>90 дней</td>
+                                    <td>Сайт</td>
+                                </tr>
+                                <tr>
+                                    <td>utm_term</td>
+                                    <td>Маркетинговая</td>
+                                    <td>UTM-метка ключевого слова</td>
+                                    <td>90 дней</td>
+                                    <td>Сайт</td>
+                                </tr>
+                                <tr>
+                                    <td>from</td>
+                                    <td>Маркетинговая</td>
+                                    <td>Источник перехода на сайт</td>
+                                    <td>90 дней</td>
+                                    <td>Сайт</td>
+                                </tr>
+                                <tr>
+                                    <td>_ym_*</td>
                                     <td>Аналитическая</td>
-                                    <td>Аналитика посещений</td>
+                                    <td>Аналитика посещений (Яндекс.Метрика)</td>
                                     <td>1 год</td>
                                     <td>Третье лицо</td>
                                 </tr>
                                 <tr>
                                     <td>_ga</td>
                                     <td>Аналитическая</td>
-                                    <td>Аналитика посещений</td>
+                                    <td>Аналитика посещений (Google Analytics)</td>
                                     <td>2 года</td>
                                     <td>Третье лицо</td>
                                 </tr>
