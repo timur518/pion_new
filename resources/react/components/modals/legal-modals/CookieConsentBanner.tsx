@@ -62,7 +62,7 @@ const CookieConsentBanner: React.FC = () => {
                 <div className="cookie-consent-content">
                     <p className="cookie-consent-text">
                         Мы используем файлы cookie.
-                        {' '}Они обеспечивают бесперебойную работу нашего сайта и сервисов. Для получения дополнительной информации ознакомьтесь с нашей{' '}
+                        {' '}Они обеспечивают бесперебойную работу нашего сайта и сервисов. Ознакомьтесь с нашей{' '}
                         <button
                             className="cookie-consent-link"
                             onClick={() => setIsCookiePolicyOpen(true)}
