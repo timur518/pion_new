@@ -10,6 +10,7 @@
         "bezhansalleh/filament-shield": "^4.0",
         "danihidayatx/image-optimizer": "^2.1",
         "filament/filament": "^4.0",
+        "hammadzafar05/mobile-bottom-nav": "^1.0",
         "laravel/framework": "^12.0",
         "laravel/sanctum": "^4.2",
         "laravel/tinker": "^2.10.1",

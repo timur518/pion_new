@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Models\Order;
 use Filament\Http\Middleware\Authenticate;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -12,6 +13,8 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
+use Hammadzafar05\MobileBottomNav\MobileBottomNav;
+use Hammadzafar05\MobileBottomNav\MobileBottomNavItem;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -77,6 +80,22 @@ class AdminPanelProvider extends PanelProvider
                         'sm' => 2,
                     ])
                     ->navigationGroup('Пользователи'),
+                MobileBottomNav::make()
+                    ->fromNavigation(5)
+                    ->moreButtonLabel('Еще')
+                    ->items([
+                        MobileBottomNavItem::make('Главная')
+                            ->icon('heroicon-o-home')
+                            ->activeIcon('heroicon-s-home')
+                            ->url('/admin'),
+                        MobileBottomNavItem::make('Заказы')
+                            ->icon('heroicon-o-shopping-cart')
+                            ->url('/admin/orders')
+                            ->badge(Order::where('status', 'processing')->count() ?: null, 'danger'),
+                        MobileBottomNavItem::make('Товары')
+                            ->icon('heroicon-o-shopping-bag')
+                            ->url('/admin/products'),
+                    ]),
             ])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
