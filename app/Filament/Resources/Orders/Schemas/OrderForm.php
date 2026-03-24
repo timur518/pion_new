@@ -24,7 +24,7 @@ class OrderForm
      * Пересчитывает subtotal и total заказа на основе items (для вызова из Repeater)
      * Всегда вычисляет на основе price * quantity, не полагаясь на total item
      */
-    public static function recalculateTotals(?array $items, callable $set, ?float $discount = null): void
+    public static function recalculateTotals(?array $items, callable $set, ?float $discount = null, ?float $deliveryCost = null): void
     {
         $subtotal = 0;
         if ($items) {
@@ -35,7 +35,7 @@ class OrderForm
             }
         }
         $set('subtotal', $subtotal);
-        $set('total', $subtotal - ($discount ?? 0));
+        $set('total', $subtotal - ($discount ?? 0) + ($deliveryCost ?? 0));
     }
 
     public static function configure(Schema $schema): Schema
@@ -137,8 +137,9 @@ class OrderForm
                             })
                             ->live()
                             ->afterStateUpdated(function ($state, callable $set, callable $get) {
-                                $discount = $get('discount') ?: 0;
-                                self::recalculateTotals($state, $set, $discount);
+                                $discount = (float) ($get('discount') ?: 0);
+                                $deliveryCost = (float) ($get('delivery_cost') ?: 0);
+                                self::recalculateTotals($state, $set, $discount, $deliveryCost);
                             })
                             ->schema([
                                 Select::make('product_id')
@@ -234,9 +235,10 @@ class OrderForm
                             ->default(0)
                             ->live()
                             ->afterStateUpdated(function ($state, callable $set, callable $get) {
-                                $subtotal = $get('subtotal') ?: 0;
-                                $discount = $state ?: 0;
-                                $set('total', $subtotal - $discount);
+                                $subtotal = (float) ($get('subtotal') ?: 0);
+                                $discount = (float) ($state ?: 0);
+                                $deliveryCost = (float) ($get('delivery_cost') ?: 0);
+                                $set('total', $subtotal - $discount + $deliveryCost);
                             }),
                         TextInput::make('total')
                             ->label('Итого')

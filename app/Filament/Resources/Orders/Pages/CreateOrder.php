@@ -35,7 +35,7 @@ class CreateOrder extends CreateRecord
         // Пересчитываем subtotal и total заказа
         $subtotal = $order->items->sum('total');
         $order->subtotal = $subtotal;
-        $order->total = $subtotal - ($order->discount ?? 0);
+        $order->total = $subtotal - ($order->discount ?? 0) + ($order->delivery_cost ?? 0);
         $order->save();
     }
 }
