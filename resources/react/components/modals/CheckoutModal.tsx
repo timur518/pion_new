@@ -91,7 +91,7 @@ interface CheckoutModalProps {
     isOpen: boolean;
     onClose: () => void;
     items: CartItem[];
-    onSubmit?: (orderData: any) => void;
+    onSubmit?: (orderData: any) => void | Promise<void>;
 }
 
 type DeliveryMode = 'delivery' | 'pickup';
@@ -145,6 +145,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
     const [clarifyWithRecipient, setClarifyWithRecipient] = useState(false);
     const [isClosing, setIsClosing] = useState(false);
     const [validationErrors, setValidationErrors] = useState<{[key: string]: boolean}>({});
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const [isCalculatingDelivery, setIsCalculatingDelivery] = useState(false);
     const [deliveryZoneId, setDeliveryZoneId] = useState<number | null>(null);
     const [deliveryMessage, setDeliveryMessage] = useState<string | null>(null);
@@ -434,12 +435,14 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
         return Object.keys(errors).length === 0;
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
         if (!validateForm()) {
             return;
         }
+
+        if (isSubmitting) return;
 
         if (onSubmit) {
             const orderData: any = {
@@ -466,7 +469,12 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 orderData.customerEmail = customerData.email;
             }
 
-            onSubmit(orderData);
+            setIsSubmitting(true);
+            try {
+                await onSubmit(orderData);
+            } catch (error) {
+                setIsSubmitting(false);
+            }
         }
     };
 
@@ -1020,8 +1028,17 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                         </div>
                                     </div>
 
-                                    <button type="submit" className="btn-primary">
-                                        Оформить заказ
+                                    <button type="submit" className="btn-primary" disabled={isSubmitting}>
+                                        {isSubmitting ? (
+                                            <span className="checkout-submit-loading">
+                                                <svg className="checkout-spinner" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray="50.26" strokeDashoffset="25.13" />
+                                                </svg>
+                                                Оформляем...
+                                            </span>
+                                        ) : (
+                                            'Оформить заказ'
+                                        )}
                                     </button>
                                 </div>
                         </div>

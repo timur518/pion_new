@@ -168,6 +168,23 @@
     opacity: 0.6;
 }
 
+/* Состояние загрузки кнопки оформления заказа */
+.checkout-submit-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.checkout-spinner {
+    animation: checkout-spin 1s linear infinite;
+}
+
+@keyframes checkout-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
 /* Белый блок с закруглением */
 .white-block {
     background-color: #FFFFFF;

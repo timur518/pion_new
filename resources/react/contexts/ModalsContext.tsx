@@ -280,6 +280,7 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
         } catch (error: any) {
             console.error('Ошибка при создании заказа:', error);
             alert(error.message || 'Произошла ошибка при оформлении заказа');
+            throw error;
         }
     };
 
