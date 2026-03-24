@@ -290,6 +290,20 @@ class OrderController extends Controller
 
             // Если оплата онлайн, создаем платеж в YooKassa
             if ($request->payment_type === 'online') {
+                // Проверяем наличие данных YooKassa у магазина
+                if (empty($store->yookassa_shop_id) || empty($store->yookassa_secret_key)) {
+                    Log::warning('Онлайн-оплата невозможна: у магазина не настроены данные YooKassa', [
+                        'order_id' => $order->id,
+                        'store_id' => $store->id,
+                    ]);
+
+                    $order->update(['status' => 'cancelled', 'payment_status' => 'cancelled']);
+
+                    return response()->json([
+                        'message' => 'Онлайн-оплата временно недоступна. Попробуйте выбрать оплату при получении.',
+                    ], 422);
+                }
+
                 try {
                     $paymentResult = $this->yooKassaService->createPayment(
                         order: $order,
@@ -317,7 +331,6 @@ class OrderController extends Controller
 
                     return response()->json([
                         'message' => 'Ошибка при создании платежа. Попробуйте позже.',
-                        'error' => $e->getMessage(),
                     ], 500);
                 }
             } else {
