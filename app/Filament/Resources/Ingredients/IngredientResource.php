@@ -22,7 +22,7 @@ class IngredientResource extends Resource
 
     protected static ?string $modelLabel = 'Составник';
     protected static ?string $pluralModelLabel = 'Составники';
-    protected static ?string $recordTitleAttribute = 'Составники';
+    protected static ?string $recordTitleAttribute = 'name';
     protected static string|\UnitEnum|null $navigationGroup = 'Товары';
     protected static ?int $navigationSort = 3;
 
