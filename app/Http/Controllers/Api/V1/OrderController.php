@@ -347,7 +347,14 @@ class OrderController extends Controller
                 }
             } else {
                 // Для наличной оплаты отправляем Telegram уведомление сразу
-                $this->telegramService->sendNewOrderNotification($order);
+                try {
+                    $this->telegramService->sendNewOrderNotification($order);
+                } catch (\Exception $e) {
+                    Log::warning('Не удалось отправить Telegram уведомление о заказе (оплата при получении)', [
+                        'order_id' => $order->id,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
                 // Функционала выбора типа оплаты пока нет, по этому это заглушка на будущее
                 // TODO: Email-уведомление клиенту о созданном заказе
             }
@@ -356,6 +363,11 @@ class OrderController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
+
+            Log::error('Ошибка при создании заказа', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
 
             return response()->json([
                 'message' => 'Ошибка при создании заказа',
