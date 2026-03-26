@@ -61,6 +61,7 @@ class DeliveryController extends Controller
                 'zone_name' => $result['zone_name'],
                 'delivery_cost' => $result['delivery_cost'],
                 'is_free' => $result['is_free'],
+                'is_night_delivery' => $result['is_night_delivery'],
                 'min_free_delivery_amount' => $result['min_free_delivery_amount'],
                 'message' => $result['message'],
             ] : null,

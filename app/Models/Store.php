@@ -34,6 +34,8 @@ class Store extends Model
         'inn',
         'ogrn',
         'legal_address',
+        'night_delivery_from',
+        'night_delivery_to',
         'orders_blocked',
         'payment_on_delivery',
         'payment_online',

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\DeliveryZone;
 use App\Models\Store;
+use Carbon\Carbon;
 
 class DeliveryService
 {
@@ -30,24 +31,31 @@ class DeliveryService
                 'zone_name' => null,
                 'delivery_cost' => 0,
                 'is_free' => false,
+                'is_night_delivery' => false,
                 'min_free_delivery_amount' => null,
                 'message' => 'К сожалению, доставка по указанному адресу недоступна',
             ];
         }
+
+        // Проверяем, попадает ли текущее время в ночной период
+        $isNightDelivery = $this->isNightDeliveryPeriod($store);
 
         // Проверяем, бесплатная ли доставка
         $isFree = false;
         $deliveryCost = (float) $zone->delivery_cost;
         $minFreeDeliveryAmount = $zone->min_free_delivery_amount ? (float) $zone->min_free_delivery_amount : null;
 
-        if ($minFreeDeliveryAmount && $subtotal >= $minFreeDeliveryAmount) {
+        // В ночной период бесплатная доставка не действует
+        if (!$isNightDelivery && $minFreeDeliveryAmount && $subtotal >= $minFreeDeliveryAmount) {
             $isFree = true;
             $deliveryCost = 0;
         }
 
         // Формируем сообщение
         $message = null;
-        if (!$isFree && $minFreeDeliveryAmount) {
+        if ($isNightDelivery) {
+            $message = 'Сейчас действует ночной тариф — доставка платная';
+        } elseif (!$isFree && $minFreeDeliveryAmount) {
             $remaining = $minFreeDeliveryAmount - $subtotal;
             if ($remaining > 0) {
                 $message = sprintf('До бесплатной доставки не хватает %.2f ₽', $remaining);
@@ -60,9 +68,35 @@ class DeliveryService
             'zone_name' => $zone->name,
             'delivery_cost' => round($deliveryCost, 2),
             'is_free' => $isFree,
+            'is_night_delivery' => $isNightDelivery,
             'min_free_delivery_amount' => $minFreeDeliveryAmount,
             'message' => $message,
         ];
+    }
+
+    /**
+     * Проверить, попадает ли текущее время в ночной период доставки магазина
+     *
+     * @param Store $store
+     * @return bool
+     */
+    public function isNightDeliveryPeriod(Store $store): bool
+    {
+        if (!$store->night_delivery_from || !$store->night_delivery_to) {
+            return false;
+        }
+
+        $now = Carbon::now();
+        $from = Carbon::parse($store->night_delivery_from);
+        $to = Carbon::parse($store->night_delivery_to);
+
+        // Ночной период через полночь (например, 22:00 — 08:00)
+        if ($from->greaterThan($to)) {
+            return $now->greaterThanOrEqualTo($from) || $now->lessThan($to);
+        }
+
+        // Обычный диапазон (например, 00:00 — 06:00)
+        return $now->greaterThanOrEqualTo($from) && $now->lessThan($to);
     }
 
     /**

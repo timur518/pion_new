@@ -154,6 +154,7 @@ export interface DeliveryCalculationResponse {
         zone_name: string;
         delivery_cost: number;
         is_free: boolean;
+        is_night_delivery: boolean;
         min_free_delivery_amount: number | null;
         message: string | null;
     } | null;

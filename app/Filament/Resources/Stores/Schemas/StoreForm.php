@@ -10,6 +10,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
@@ -117,6 +118,21 @@ class StoreForm
                                     ->rows(3)
                                     ->placeholder('Пн-Пт: 9:00 - 21:00, Сб-Вс: 10:00 - 20:00')
                                     ->columnSpanFull(),
+                                Section::make('Ночная доставка')
+                                    ->description('В указанный период доставка всегда платная')
+                                    ->schema([
+                                        TimePicker::make('night_delivery_from')
+                                            ->label('Начало ночного периода')
+                                            ->seconds(false)
+                                            ->placeholder('22:00'),
+                                        TimePicker::make('night_delivery_to')
+                                            ->label('Конец ночного периода')
+                                            ->seconds(false)
+                                            ->placeholder('08:00'),
+                                    ])
+                                    ->columns(2)
+                                    ->collapsed()
+                                    ->collapsible(),
                                 Section::make('Периоды доставки')
                                     ->schema([
                                         Repeater::make('deliveryPeriods')
