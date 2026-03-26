@@ -278,8 +278,19 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
                 setProfileModalOpen(true);
             }
         } catch (error: any) {
-            console.error('Ошибка при создании заказа:', error);
-            alert(error.message || 'Произошла ошибка при оформлении заказа');
+            const serverError = error.response?.data?.error || error.response?.data?.message || '';
+            const serverMessage = error.response?.data?.message || '';
+            const status = error.response?.status || error.status || '';
+            console.error('Ошибка при создании заказа:', {
+                status,
+                message: serverMessage,
+                error: serverError,
+                validationErrors: error.response?.data?.errors,
+                fullResponse: error.response?.data,
+            });
+            alert(
+                `Ошибка при оформлении заказа (${status}):\n${serverMessage}${serverError && serverError !== serverMessage ? '\n' + serverError : ''}`
+            );
             throw error;
         }
     };
