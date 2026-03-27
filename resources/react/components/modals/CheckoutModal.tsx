@@ -252,6 +252,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     latitude: recipientData.latitude,
                     longitude: recipientData.longitude,
                     subtotal: subtotal,
+                    delivery_time: recipientData.delivery_time || undefined,
                 });
 
                 if (response.success && response.data) {
@@ -285,6 +286,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
     }, [
         recipientData.latitude,
         recipientData.longitude,
+        recipientData.delivery_time,
         deliveryMode,
         clarifyWithRecipient,
         activeStore,

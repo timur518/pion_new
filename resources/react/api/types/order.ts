@@ -145,6 +145,7 @@ export interface DeliveryCalculation {
     longitude: number;
     store_id: number;
     subtotal: number;
+    delivery_time?: string;
 }
 
 export interface DeliveryCalculationResponse {

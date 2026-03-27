@@ -15,9 +15,10 @@ class DeliveryService
      * @param float $longitude Долгота адреса доставки
      * @param int $storeId ID магазина
      * @param float $subtotal Сумма заказа (для проверки бесплатной доставки)
-     * @return array{success: bool, zone_id: int|null, zone_name: string|null, delivery_cost: float, is_free: bool, min_free_delivery_amount: float|null, message: string|null}
+     * @param string|null $deliveryTime Выбранное время доставки (например, "10:00 - 14:00")
+     * @return array{success: bool, zone_id: int|null, zone_name: string|null, delivery_cost: float, is_free: bool, is_night_delivery: bool, min_free_delivery_amount: float|null, message: string|null}
      */
-    public function calculateDeliveryCost(float $latitude, float $longitude, int $storeId, float $subtotal): array
+    public function calculateDeliveryCost(float $latitude, float $longitude, int $storeId, float $subtotal, ?string $deliveryTime = null): array
     {
         // Получаем город выбранного магазина и ищем зону по всем магазинам города
         $store = Store::findOrFail($storeId);
@@ -37,8 +38,8 @@ class DeliveryService
             ];
         }
 
-        // Проверяем, попадает ли текущее время в ночной период
-        $isNightDelivery = $this->isNightDeliveryPeriod($store);
+        // Проверяем, попадает ли время доставки в ночной период
+        $isNightDelivery = $this->isNightDeliveryPeriod($store, $deliveryTime);
 
         // Определяем стоимость доставки
         $isFree = false;
@@ -84,28 +85,42 @@ class DeliveryService
     }
 
     /**
-     * Проверить, попадает ли текущее время в ночной период доставки магазина
+     * Проверить, попадает ли время доставки в ночной период магазина
      *
      * @param Store $store
+     * @param string|null $deliveryTime Время доставки (например, "22:00 - 02:00" или "10:00 - 14:00"). Если не передано — дневной тариф.
      * @return bool
      */
-    public function isNightDeliveryPeriod(Store $store): bool
+    public function isNightDeliveryPeriod(Store $store, ?string $deliveryTime = null): bool
     {
         if (!$store->night_delivery_from || !$store->night_delivery_to) {
             return false;
         }
 
-        $now = Carbon::now();
+        // Если время доставки не выбрано — считаем дневной тариф
+        if (!$deliveryTime) {
+            return false;
+        }
+
+        // Извлекаем начальное время из диапазона "HH:MM - HH:MM"
+        $timeParts = explode(' - ', $deliveryTime);
+        $checkTimeStr = trim($timeParts[0]);
+
+        if (!preg_match('/^\d{1,2}:\d{2}$/', $checkTimeStr)) {
+            return false;
+        }
+
+        $checkTime = Carbon::createFromFormat('H:i', $checkTimeStr);
         $from = Carbon::parse($store->night_delivery_from);
         $to = Carbon::parse($store->night_delivery_to);
 
         // Ночной период через полночь (например, 22:00 — 08:00)
         if ($from->greaterThan($to)) {
-            return $now->greaterThanOrEqualTo($from) || $now->lessThan($to);
+            return $checkTime->greaterThanOrEqualTo($from) || $checkTime->lessThan($to);
         }
 
         // Обычный диапазон (например, 00:00 — 06:00)
-        return $now->greaterThanOrEqualTo($from) && $now->lessThan($to);
+        return $checkTime->greaterThanOrEqualTo($from) && $checkTime->lessThan($to);
     }
 
     /**

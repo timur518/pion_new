@@ -201,7 +201,8 @@ class OrderController extends Controller
                         latitude: (float) $request->delivery_latitude,
                         longitude: (float) $request->delivery_longitude,
                         storeId: $store->id,
-                        subtotal: $subtotal
+                        subtotal: $subtotal,
+                        deliveryTime: $request->delivery_time
                     );
 
                     if (!$deliveryResult['success']) {
