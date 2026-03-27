@@ -103,7 +103,7 @@ class DeliveryService
         }
 
         // Извлекаем начальное время из диапазона "HH:MM - HH:MM"
-        $timeParts = explode(' - ', $deliveryTime);
+        $timeParts = explode('-', $deliveryTime);
         $checkTimeStr = trim($timeParts[0]);
 
         if (!preg_match('/^\d{1,2}:\d{2}$/', $checkTimeStr)) {
