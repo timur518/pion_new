@@ -64,7 +64,7 @@ class DeliveryService
         // Формируем сообщение
         $message = null;
         if ($isNightDelivery) {
-            $message = 'Сейчас действует ночной тариф — доставка платная';
+            $message = 'Ночной тариф — доставка платная';
         } elseif (!$isFree && $minFreeDeliveryAmount) {
             $remaining = $minFreeDeliveryAmount - $subtotal;
             if ($remaining > 0) {
