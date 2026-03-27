@@ -23,7 +23,7 @@ class CityResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
     protected static ?string $modelLabel = 'Город';
     protected static ?string $pluralModelLabel = 'Города';
-    protected static ?string $recordTitleAttribute = 'Город';
+    protected static ?string $recordTitleAttribute = 'name';
     public static ?string $navigationLabel = 'Города';
     protected static null|string|\UnitEnum $navigationGroup = 'Магазины';
     protected static ?int $navigationSort = 1;

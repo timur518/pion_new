@@ -21,7 +21,7 @@ class UserResource extends Resource
     protected static ?string $model = User::class;
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
     protected static ?string $modelLabel = 'Пользователь';
-    protected static ?string $recordTitleAttribute = 'Пользователи';
+    protected static ?string $recordTitleAttribute = 'name';
     public static ?string $navigationLabel = 'Пользователи';
     protected static null|string|\UnitEnum $navigationGroup = 'Пользователи';
 

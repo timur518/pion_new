@@ -23,7 +23,7 @@ class StoreResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingStorefront;
     protected static ?string $modelLabel = 'Магазин';
     protected static ?string $pluralModelLabel = 'Магазины';
-    protected static ?string $recordTitleAttribute = 'Магазины';
+    protected static ?string $recordTitleAttribute = 'name';
     protected static string|\UnitEnum|null $navigationGroup = 'Магазины';
     protected static ?int $navigationSort = 2;
 

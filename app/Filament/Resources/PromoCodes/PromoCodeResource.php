@@ -21,7 +21,7 @@ class PromoCodeResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTicket;
     protected static ?string $modelLabel = 'Промокод';
     protected static ?string $pluralModelLabel = 'Промокоды';
-    protected static ?string $recordTitleAttribute = 'Промокод';
+    protected static ?string $recordTitleAttribute = 'code';
     protected static string|\UnitEnum|null $navigationGroup = 'Маркетинг';
     protected static ?int $navigationSort = 1;
 

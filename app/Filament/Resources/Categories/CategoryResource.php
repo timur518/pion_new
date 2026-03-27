@@ -22,7 +22,7 @@ class CategoryResource extends Resource
 
     protected static ?string $modelLabel = 'Категория';
     protected static ?string $pluralModelLabel = 'Категории товаров';
-    protected static ?string $recordTitleAttribute = 'Категория';
+    protected static ?string $recordTitleAttribute = 'name';
     protected static string|\UnitEnum|null $navigationGroup = 'Товары';
     protected static ?int $navigationSort = 2;
 

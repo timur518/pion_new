@@ -20,7 +20,7 @@ class TagResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;
     protected static ?string $modelLabel = 'Тег';
     protected static ?string $pluralModelLabel = 'Теги товаров';
-    protected static ?string $recordTitleAttribute = 'Теги';
+    protected static ?string $recordTitleAttribute = 'name';
     protected static string|\UnitEnum|null $navigationGroup = 'Товары';
     protected static ?int $navigationSort = 2;
 
