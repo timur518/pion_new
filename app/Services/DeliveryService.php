@@ -40,15 +40,24 @@ class DeliveryService
         // Проверяем, попадает ли текущее время в ночной период
         $isNightDelivery = $this->isNightDeliveryPeriod($store);
 
-        // Проверяем, бесплатная ли доставка
+        // Определяем стоимость доставки
         $isFree = false;
-        $deliveryCost = (float) $zone->delivery_cost;
         $minFreeDeliveryAmount = $zone->min_free_delivery_amount ? (float) $zone->min_free_delivery_amount : null;
 
-        // В ночной период бесплатная доставка не действует
-        if (!$isNightDelivery && $minFreeDeliveryAmount && $subtotal >= $minFreeDeliveryAmount) {
-            $isFree = true;
-            $deliveryCost = 0;
+        if ($isNightDelivery) {
+            // В ночной период: используем ночной тариф (или обычный, если ночной не задан)
+            $deliveryCost = $zone->night_delivery_cost !== null
+                ? (float) $zone->night_delivery_cost
+                : (float) $zone->delivery_cost;
+            // Бесплатная доставка в ночной период не действует
+        } else {
+            // Дневной период: обычная логика
+            $deliveryCost = (float) $zone->delivery_cost;
+
+            if ($minFreeDeliveryAmount && $subtotal >= $minFreeDeliveryAmount) {
+                $isFree = true;
+                $deliveryCost = 0;
+            }
         }
 
         // Формируем сообщение

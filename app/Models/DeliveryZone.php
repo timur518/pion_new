@@ -13,12 +13,14 @@ class DeliveryZone extends Model
         'name',
         'polygon_coordinates',
         'delivery_cost',
+        'night_delivery_cost',
         'min_free_delivery_amount',
         'sort_order',
     ];
 
     protected $casts = [
         'delivery_cost' => 'decimal:2',
+        'night_delivery_cost' => 'decimal:2',
         'min_free_delivery_amount' => 'decimal:2',
     ];
 

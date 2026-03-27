@@ -223,6 +223,11 @@ class StoreForm
                                                     ->numeric()
                                                     ->prefix('₽')
                                                     ->default(0),
+                                                TextInput::make('night_delivery_cost')
+                                                    ->label('Стоимость ночной доставки')
+                                                    ->helperText('Применяется в период ночной доставки. Если не заполнено — используется обычная стоимость.')
+                                                    ->numeric()
+                                                    ->prefix('₽'),
                                                 TextInput::make('min_free_delivery_amount')
                                                     ->label('Мин. сумма бесплатной доставки')
                                                     ->numeric()
