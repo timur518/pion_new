@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Orders\Tables;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
 use App\Enums\PaymentType;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -56,6 +57,11 @@ class OrdersTable
                     ->badge()
                     ->formatStateUsing(fn (string $state) => OrderStatus::tryFrom($state)?->label() ?? $state)
                     ->color(fn (string $state) => OrderStatus::tryFrom($state)?->color() ?? 'gray'),
+                TextColumn::make('payment_status')
+                    ->label('Оплата')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state) => PaymentStatus::tryFrom($state)?->label() ?? $state)
+                    ->color(fn (string $state) => PaymentStatus::tryFrom($state)?->color() ?? 'gray'),
 
             ])
             ->filters([

@@ -1,0 +1,4 @@
+/vendor/
+.env
+chat_history.sqlite
+
