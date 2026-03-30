@@ -29,20 +29,8 @@ $config = [
 // HTTP клиент
 $http = new Client(['timeout' => 60]);
 
-// SQLite для истории переписки
-$dbPath = __DIR__ . '/chat_history.sqlite';
-$db = new PDO("sqlite:$dbPath");
-$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-$db->exec("
-    CREATE TABLE IF NOT EXISTS messages (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        chat_id INTEGER NOT NULL,
-        role TEXT NOT NULL,
-        content TEXT NOT NULL,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    )
-");
-$db->exec("CREATE INDEX IF NOT EXISTS idx_chat_id ON messages(chat_id)");
+// JSON-файл для истории переписки
+$historyFile = __DIR__ . '/chat_history.json';
 
 // Системный промпт
 $systemPrompt = getSystemPrompt();
@@ -128,7 +116,7 @@ while (true) {
             // Команда /clear — очистка истории
             $clearCmd = '/clear';
             if ($text === $clearCmd || $text === $clearCmd . '@' . $config['bot_username']) {
-                clearHistory($db, $chatId);
+                clearHistory($historyFile, $chatId);
                 sendTelegram($http, $config['telegram_token'], $chatId,
                     "🧹 История переписки очищена. Можете задавать новые вопросы!",
                     $update['message']['message_id']
@@ -139,10 +127,10 @@ while (true) {
             $replyToMessageId = $update['message']['message_id'];
 
             // Сохраняем сообщение пользователя
-            saveMessage($db, $chatId, 'user', $text);
+            saveMessage($historyFile, $chatId, 'user', $text, $config['max_history']);
 
             // Получаем историю
-            $history = getHistory($db, $chatId, $config['max_history']);
+            $history = getHistory($historyFile, $chatId);
 
             // Отправляем "печатает..."
             sendChatAction($http, $config['telegram_token'], $chatId);
@@ -151,7 +139,7 @@ while (true) {
             $reply = askOpenAI($http, $config, $systemPrompt, $history);
 
             // Сохраняем ответ
-            saveMessage($db, $chatId, 'assistant', $reply);
+            saveMessage($historyFile, $chatId, 'assistant', $reply, $config['max_history']);
 
             // Отправляем в Telegram (в группе — ответом на сообщение)
             sendTelegram($http, $config['telegram_token'], $chatId, $reply, $replyToMessageId);
@@ -248,28 +236,43 @@ function askOpenAI(Client $http, array $config, string $systemPrompt, array $his
     }
 }
 
-function saveMessage(PDO $db, int $chatId, string $role, string $content): void
+function loadAllHistory(string $file): array
 {
-    $stmt = $db->prepare("INSERT INTO messages (chat_id, role, content) VALUES (?, ?, ?)");
-    $stmt->execute([$chatId, $role, $content]);
+    if (!file_exists($file)) {
+        return [];
+    }
+    $data = json_decode(file_get_contents($file), true);
+    return is_array($data) ? $data : [];
 }
 
-function getHistory(PDO $db, int $chatId, int $limit): array
+function saveAllHistory(string $file, array $data): void
 {
-    $stmt = $db->prepare("
-        SELECT role, content FROM messages
-        WHERE chat_id = ?
-        ORDER BY id DESC
-        LIMIT ?
-    ");
-    $stmt->execute([$chatId, $limit]);
-    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    return array_reverse($rows); // Возвращаем в хронологическом порядке
+    file_put_contents($file, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
 }
 
-function clearHistory(PDO $db, int $chatId): void
+function saveMessage(string $file, int $chatId, string $role, string $content, int $maxMessages = 20): void
 {
-    $stmt = $db->prepare("DELETE FROM messages WHERE chat_id = ?");
-    $stmt->execute([$chatId]);
+    $all = loadAllHistory($file);
+    $key = (string) $chatId;
+    if (!isset($all[$key])) {
+        $all[$key] = [];
+    }
+    $all[$key][] = ['role' => $role, 'content' => $content];
+    // Обрезаем до лимита
+    $all[$key] = array_slice($all[$key], -$maxMessages);
+    saveAllHistory($file, $all);
+}
+
+function getHistory(string $file, int $chatId): array
+{
+    $all = loadAllHistory($file);
+    return $all[(string) $chatId] ?? [];
+}
+
+function clearHistory(string $file, int $chatId): void
+{
+    $all = loadAllHistory($file);
+    unset($all[(string) $chatId]);
+    saveAllHistory($file, $all);
 }
 
