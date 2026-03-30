@@ -1,4 +1,6 @@
 /vendor/
 .env
 chat_history.sqlite
+bot.pid
+bot.log
 

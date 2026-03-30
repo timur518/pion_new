@@ -1,5 +1,6 @@
 #!/bin/bash
 
+PHP="/opt/php83/bin/php"
 DIR="/var/www/www-root/data/www/pionflo.ru/telegram-bot"
 PIDFILE="$DIR/bot.pid"
 LOGFILE="$DIR/bot.log"
@@ -11,6 +12,6 @@ if [ -f "$PIDFILE" ] && kill -0 $(cat "$PIDFILE") 2>/dev/null; then
 fi
 
 # Запускаем бота в фоне, пишем лог
-nohup php "$BOTFILE" >> "$LOGFILE" 2>&1 &
+nohup $PHP "$BOTFILE" >> "$LOGFILE" 2>&1 &
 echo $! > "$PIDFILE"
 
