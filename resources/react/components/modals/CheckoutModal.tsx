@@ -6,22 +6,25 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth, useAddresses, useCity, useStores } from '@/hooks';
 import { storeService, orderService } from '@/api/services';
-import { DeliveryPeriod } from '@/api/types';
+import { DeliveryPeriod, Store } from '@/api/types';
 import CollapsibleBlock from '../common/CollapsibleBlock';
 import AddressAutocomplete from '../common/AddressAutocomplete';
 
 const YMAPS_API_KEY = import.meta.env.VITE_YANDEX_MAPS_API_KEY as string;
 
-/* ─── Яндекс Карта с меткой магазина ─── */
+/* ─── Яндекс Карта с метками магазинов ─── */
 interface CheckoutStoreMapProps {
-    latitude: string | null | undefined;
-    longitude: string | null | undefined;
-    address: string;
+    stores: Store[];
+    selectedStoreId: number | null;
+    onStoreSelect?: (storeId: number) => void;
 }
 
-const CheckoutStoreMap: React.FC<CheckoutStoreMapProps> = ({ latitude, longitude, address }) => {
+const CheckoutStoreMap: React.FC<CheckoutStoreMapProps> = ({ stores, selectedStoreId, onStoreSelect }) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const mapRef = useRef<any>(null);
+    const placemarkRefs = useRef<Map<number, any>>(new Map());
+    const onStoreSelectRef = useRef(onStoreSelect);
+    onStoreSelectRef.current = onStoreSelect;
 
     const loadYmaps = useCallback((): Promise<any> => {
         return new Promise((resolve, reject) => {
@@ -38,33 +41,54 @@ const CheckoutStoreMap: React.FC<CheckoutStoreMapProps> = ({ latitude, longitude
         });
     }, []);
 
+    // Инициализация карты и маркеров
     useEffect(() => {
-        if (!containerRef.current) return;
-        const lat = parseFloat(latitude ?? '');
-        const lng = parseFloat(longitude ?? '');
-        if (isNaN(lat) || isNaN(lng)) return;
-
+        if (!containerRef.current || stores.length === 0) return;
         let destroyed = false;
+
+        // Центрируем на выбранном магазине или на первом
+        const centerStore = stores.find(s => s.id === selectedStoreId) ?? stores[0];
+        const centerLat = parseFloat(centerStore.latitude ?? '');
+        const centerLng = parseFloat(centerStore.longitude ?? '');
+        if (isNaN(centerLat) || isNaN(centerLng)) return;
+
+        const zoom = stores.length === 1 ? 15 : 12;
 
         loadYmaps().then((ymaps: any) => {
             if (destroyed || !containerRef.current) return;
 
             const map = new ymaps.Map(containerRef.current, {
-                center: [lat, lng],
-                zoom: 15,
+                center: [centerLat, centerLng],
+                zoom,
                 controls: ['zoomControl'],
             });
             mapRef.current = map;
 
-            const placemark = new ymaps.Placemark(
-                [lat, lng],
-                { balloonContent: address },
-                {
-                    preset: 'islands#redDotIconWithCaption',
-                    iconColor: '#CF0025',
+            stores.forEach(store => {
+                const lat = parseFloat(store.latitude ?? '');
+                const lng = parseFloat(store.longitude ?? '');
+                if (isNaN(lat) || isNaN(lng)) return;
+
+                const isSelected = store.id === selectedStoreId;
+                const placemark = new ymaps.Placemark(
+                    [lat, lng],
+                    { balloonContent: store.address },
+                    {
+                        preset: isSelected ? 'islands#redDotIconWithCaption' : 'islands#pinkDotIcon',
+                        iconColor: isSelected ? '#CF0025' : '#FFAFBC',
+                    }
+                );
+                if (onStoreSelectRef.current) {
+                    placemark.events.add('click', () => onStoreSelectRef.current?.(store.id));
                 }
-            );
-            map.geoObjects.add(placemark);
+                map.geoObjects.add(placemark);
+                placemarkRefs.current.set(store.id, placemark);
+            });
+
+            // Подгоняем зум под все маркеры если их несколько
+            if (stores.length > 1) {
+                map.setBounds(map.geoObjects.getBounds(), { checkZoomRange: true, zoomMargin: 40 });
+            }
         }).catch(console.error);
 
         return () => {
@@ -73,8 +97,31 @@ const CheckoutStoreMap: React.FC<CheckoutStoreMapProps> = ({ latitude, longitude
                 mapRef.current.destroy();
                 mapRef.current = null;
             }
+            placemarkRefs.current.clear();
         };
-    }, [latitude, longitude, address, loadYmaps]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [stores.length]);
+
+    // Обновляем иконки при смене выбранного магазина
+    useEffect(() => {
+        placemarkRefs.current.forEach((placemark, storeId) => {
+            const isSelected = storeId === selectedStoreId;
+            placemark.options.set({
+                preset: isSelected ? 'islands#redDotIconWithCaption' : 'islands#pinkDotIcon',
+                iconColor: isSelected ? '#CF0025' : '#FFAFBC',
+            });
+        });
+
+        // Центрируем на выбранном
+        if (selectedStoreId !== null && mapRef.current) {
+            const store = stores.find(s => s.id === selectedStoreId);
+            const lat = parseFloat(store?.latitude ?? '');
+            const lng = parseFloat(store?.longitude ?? '');
+            if (!isNaN(lat) && !isNaN(lng)) {
+                mapRef.current.panTo([lat, lng], { flying: true });
+            }
+        }
+    }, [selectedStoreId, stores]);
 
     return <div ref={containerRef} style={{ width: '100%', height: '100%' }} />;
 };
@@ -104,7 +151,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
 }) => {
     const { user } = useAuth();
     const { addresses } = useAddresses();
-    const { selectedCityId, selectedStoreId } = useCity();
+    const { selectedCityId, selectedStoreId, setSelectedStoreId: setAppStoreId } = useCity();
     const { stores, loading: storesLoading } = useStores({ city_id: selectedCityId || undefined });
 
     // Выбранный магазин: по selectedStoreId или первый в городе
@@ -787,7 +834,9 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                 {/* Блок 1: Адрес магазина */}
                                 <div className="white-block checkout-store-block">
                                     <div className="checkout-store-header">
-                                        <span className="checkout-store-title">Адрес магазина</span>
+                                        <span className="checkout-store-title">
+                                            {stores.length > 1 ? 'Выберите магазин' : 'Адрес магазина'}
+                                        </span>
                                         <button
                                             type="button"
                                             className="checkout-show-map-link"
@@ -795,7 +844,6 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                 const next = !showMap;
                                                 setShowMap(next);
                                                 if (next) {
-                                                    // Ждём завершения CSS-анимации раскрытия контейнера
                                                     setTimeout(() => setMapReady(true), 320);
                                                 } else {
                                                     setMapReady(false);
@@ -807,27 +855,56 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                     </div>
                                     <div className="checkout-store-info">
                                         <div className={`checkout-store-map ${showMap ? 'expanded' : ''}`}>
-                                            {mapReady && activeStore?.latitude && activeStore?.longitude && (
+                                            {mapReady && stores.length > 0 && (
                                                 <CheckoutStoreMap
-                                                    latitude={activeStore.latitude}
-                                                    longitude={activeStore.longitude}
-                                                    address={activeStore.address}
+                                                    stores={stores}
+                                                    selectedStoreId={activeStore?.id ?? null}
+                                                    onStoreSelect={stores.length > 1 ? (storeId) => setAppStoreId(storeId) : undefined}
                                                 />
                                             )}
                                         </div>
-                                        <div className="checkout-store-address">
-                                            <svg width="11" height="14" className="checkout-store-icon" viewBox="0 0 11 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M5.5 0C2.46747 0 5.59926e-05 2.5123 5.59926e-05 5.5965C-0.0198813 10.108 5.291 13.8488 5.5 14C5.5 14 11.0199 10.108 10.9999 5.6C10.9999 2.5123 8.53253 0 5.5 0ZM5.5 8.4C3.98064 8.4 2.75003 7.147 2.75003 5.6C2.75003 4.053 3.98064 2.8 5.5 2.8C7.01936 2.8 8.24997 4.053 8.24997 5.6C8.24997 7.147 7.01936 8.4 5.5 8.4Z" fill="#CF0025"/>
-                                            </svg>
 
-                                        <div className="checkout-store-details">
-                                                <div className="checkout-store-city">{activeStore?.city?.name ?? 'Город'}</div>
-                                                <div className="checkout-store-street">{activeStore?.address ?? 'Адрес магазина'}</div>
-                                                {activeStore?.working_hours && (
-                                                    <div className="checkout-store-hours">{activeStore.working_hours}</div>
-                                                )}
+                                        {stores.length > 1 ? (
+                                            /* Несколько магазинов — список кнопками */
+                                            <div className="dp-stores-block">
+                                                {stores.map(store => (
+                                                    <button
+                                                        key={store.id}
+                                                        type="button"
+                                                        className={`dp-store-item ${activeStore?.id === store.id ? 'active' : ''}`}
+                                                        onClick={() => setAppStoreId(store.id)}
+                                                    >
+                                                        <div className="dp-store-item-info">
+                                                            <div className="dp-store-address">{store.address}</div>
+                                                            {store.working_hours && (
+                                                                <div className="dp-store-hours">{store.working_hours}</div>
+                                                            )}
+                                                        </div>
+                                                        {activeStore?.id === store.id && (
+                                                            <div className="dp-store-check">
+                                                                <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+                                                                    <path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                                                                </svg>
+                                                            </div>
+                                                        )}
+                                                    </button>
+                                                ))}
                                             </div>
-                                        </div>
+                                        ) : (
+                                            /* Один магазин — адрес как раньше */
+                                            <div className="checkout-store-address">
+                                                <svg width="11" height="14" className="checkout-store-icon" viewBox="0 0 11 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M5.5 0C2.46747 0 5.59926e-05 2.5123 5.59926e-05 5.5965C-0.0198813 10.108 5.291 13.8488 5.5 14C5.5 14 11.0199 10.108 10.9999 5.6C10.9999 2.5123 8.53253 0 5.5 0ZM5.5 8.4C3.98064 8.4 2.75003 7.147 2.75003 5.6C2.75003 4.053 3.98064 2.8 5.5 2.8C7.01936 2.8 8.24997 4.053 8.24997 5.6C8.24997 7.147 7.01936 8.4 5.5 8.4Z" fill="#CF0025"/>
+                                                </svg>
+                                                <div className="checkout-store-details">
+                                                    <div className="checkout-store-city">{activeStore?.city?.name ?? 'Город'}</div>
+                                                    <div className="checkout-store-street">{activeStore?.address ?? 'Адрес магазина'}</div>
+                                                    {activeStore?.working_hours && (
+                                                        <div className="checkout-store-hours">{activeStore.working_hours}</div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
 

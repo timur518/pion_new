@@ -150,6 +150,15 @@ while (true) {
     } catch (\GuzzleHttp\Exception\ConnectException $e) {
         echo "⚠️ Ошибка соединения: " . $e->getMessage() . "\n";
         sleep(5);
+    } catch (\GuzzleHttp\Exception\ClientException $e) {
+        $code = $e->getResponse()->getStatusCode();
+        if ($code === 409) {
+            echo "⚠️ Конфликт (409): другой процесс бота ещё активен. Жду 10 сек...\n";
+            sleep(10);
+        } else {
+            echo "❌ Telegram ошибка ({$code}): " . $e->getMessage() . "\n";
+            sleep(5);
+        }
     } catch (\Exception $e) {
         echo "❌ Ошибка: " . $e->getMessage() . "\n";
         sleep(2);
