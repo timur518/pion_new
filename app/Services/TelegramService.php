@@ -52,9 +52,10 @@ class TelegramService
             return false;
         }
 
-        $url = "https://api.telegram.org/bot{$token}/sendMessage";
+        $url = 'https://my-nimb.ru/proxy/telegram.php';
 
         $data = [
+            'token' => $token,
             'chat_id' => $chatId,
             'text' => $message,
             'parse_mode' => 'HTML',
