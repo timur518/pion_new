@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class PromoCode extends Model
 {
@@ -12,6 +13,8 @@ class PromoCode extends Model
         'usage_count',
         'discount_amount',
         'discount_percent',
+        'minimum_cart_amount',
+        'is_single_use',
         'valid_from',
         'valid_until',
         'is_active',
@@ -19,8 +22,20 @@ class PromoCode extends Model
 
     protected $casts = [
         'discount_amount' => 'decimal:2',
+        'minimum_cart_amount' => 'decimal:2',
+        'is_single_use' => 'boolean',
         'valid_from' => 'date',
         'valid_until' => 'date',
         'is_active' => 'boolean',
     ];
+
+    public function products(): BelongsToMany
+    {
+        return $this->belongsToMany(Product::class);
+    }
+
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class);
+    }
 }

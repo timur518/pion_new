@@ -3,10 +3,12 @@
 namespace App\Filament\Resources\PromoCodes\Schemas;
 
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Auth;
 
 class PromoCodeForm
 {
@@ -64,6 +66,56 @@ class PromoCodeForm
                                 'min' => 'Скидка не может быть отрицательной',
                                 'max' => 'Скидка не может превышать 100%',
                             ]),
+                    ])
+                    ->columns(1),
+
+                Section::make('Ограничения по товарам')
+                    ->schema([
+                        Select::make('products')
+                            ->label('Товары')
+                            ->relationship(
+                                'products',
+                                'name',
+                                modifyQueryUsing: function ($query) {
+                                    $user = Auth::user();
+                                    if ($user && $user->hasRole('city_admin') && $user->city_id) {
+                                        $query->whereHas('cities', function ($q) use ($user) {
+                                            $q->where('cities.id', $user->city_id);
+                                        });
+                                    }
+                                    return $query;
+                                }
+                            )
+                            ->multiple()
+                            ->preload()
+                            ->searchable()
+                            ->helperText('Если не выбрано — промокод действует на все товары')
+                            ->disabled(fn ($get) => filled($get('categories')))
+                            ->live(),
+                        Select::make('categories')
+                            ->label('Категории')
+                            ->relationship('categories', 'name')
+                            ->multiple()
+                            ->preload()
+                            ->searchable()
+                            ->helperText('⚠️ Нельзя выбрать одновременно товары и категории')
+                            ->disabled(fn ($get) => filled($get('products')))
+                            ->live(),
+                    ])
+                    ->columns(1),
+
+                Section::make('Дополнительные условия')
+                    ->schema([
+                        TextInput::make('minimum_cart_amount')
+                            ->label('Минимальная сумма корзины')
+                            ->numeric()
+                            ->prefix('₽')
+                            ->minValue(0)
+                            ->helperText('Оставьте пустым — без ограничений по сумме'),
+                        Toggle::make('is_single_use')
+                            ->label('Одноразовое использование')
+                            ->helperText('Один пользователь может использовать промокод только один раз')
+                            ->default(false),
                     ])
                     ->columns(1),
 

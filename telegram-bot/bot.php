@@ -229,10 +229,10 @@ function askOpenAI(Client $http, array $config, string $systemPrompt, array $his
                 'Content-Type'  => 'application/json',
             ],
             'json' => [
-                'model'       => $config['openai_model'],
-                'messages'    => $messages,
-                'max_tokens'  => 2000,
-                'temperature' => 0.7,
+                'model'                  => $config['openai_model'],
+                'messages'               => $messages,
+                'max_completion_tokens'  => 2000,
+                'temperature'            => 0.7,
             ],
         ]);
 

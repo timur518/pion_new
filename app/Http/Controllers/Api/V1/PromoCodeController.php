@@ -60,8 +60,32 @@ class PromoCodeController extends Controller
             $subtotal += $price * $item['quantity'];
         }
 
-        // Валидация и расчет скидки
-        $result = $this->promoCodeService->validateAndCalculate($code, $subtotal);
+        // Собираем цены товаров для расчёта применимой суммы
+        $productPrices = [];
+        foreach ($items as $item) {
+            $product = $products->get($item['product_id']);
+            if (!$product) {
+                continue;
+            }
+            if ($shouldModifyPrices) {
+                $prices = $this->priceModifier->getModifiedPrices($product);
+                $productPrices[$product->id] = $prices['sale_price'] ?? $prices['price'];
+            } else {
+                $productPrices[$product->id] = (float) ($product->sale_price ?? $product->price);
+            }
+        }
+
+        // Телефон клиента (для проверки одноразового использования)
+        $customerPhone = $request->input('customer_phone');
+
+        // Валидация и расчет скидки с учётом новых условий
+        $result = $this->promoCodeService->validateAndCalculate(
+            code: $code,
+            subtotal: $subtotal,
+            items: $items,
+            customerPhone: $customerPhone,
+            productPrices: $productPrices,
+        );
 
         if (!$result['valid']) {
             return response()->json([

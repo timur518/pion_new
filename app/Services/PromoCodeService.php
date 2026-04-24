@@ -2,80 +2,150 @@
 
 namespace App\Services;
 
+use App\Models\Order;
+use App\Models\Product;
 use App\Models\PromoCode;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 
 class PromoCodeService
 {
     /**
-     * Валидация промокода
+     * Валидация промокода (базовые проверки)
      *
      * @param string $code
      * @return array{valid: bool, message: string|null, promo_code: PromoCode|null}
      */
     public function validate(string $code): array
     {
-        // Найти промокод
         $promoCode = PromoCode::where('code', $code)->first();
 
         if (!$promoCode) {
-            return [
-                'valid' => false,
-                'message' => 'Промокод не найден',
-                'promo_code' => null,
-            ];
+            return ['valid' => false, 'message' => 'Промокод не найден', 'promo_code' => null];
         }
 
-        // Проверка активности
         if (!$promoCode->is_active) {
-            return [
-                'valid' => false,
-                'message' => 'Промокод неактивен',
-                'promo_code' => null,
-            ];
+            return ['valid' => false, 'message' => 'Промокод неактивен', 'promo_code' => null];
         }
 
-        // Проверка срока действия (от)
         if ($promoCode->valid_from && Carbon::parse($promoCode->valid_from)->isFuture()) {
-            return [
-                'valid' => false,
-                'message' => 'Промокод еще не действует',
-                'promo_code' => null,
-            ];
+            return ['valid' => false, 'message' => 'Промокод еще не действует', 'promo_code' => null];
         }
 
-        // Проверка срока действия (до)
         if ($promoCode->valid_until && Carbon::parse($promoCode->valid_until)->isPast()) {
-            return [
-                'valid' => false,
-                'message' => 'Срок действия промокода истек',
-                'promo_code' => null,
-            ];
+            return ['valid' => false, 'message' => 'Срок действия промокода истек', 'promo_code' => null];
         }
 
-        // Проверка лимита использований
         if ($promoCode->usage_limit && $promoCode->usage_count >= $promoCode->usage_limit) {
+            return ['valid' => false, 'message' => 'Промокод исчерпан', 'promo_code' => null];
+        }
+
+        if (!$promoCode->discount_amount && !$promoCode->discount_percent) {
+            return ['valid' => false, 'message' => 'Промокод настроен некорректно', 'promo_code' => null];
+        }
+
+        return ['valid' => true, 'message' => null, 'promo_code' => $promoCode];
+    }
+
+    /**
+     * Проверка одноразового использования по номеру телефона
+     */
+    public function checkSingleUse(PromoCode $promoCode, ?string $customerPhone): array
+    {
+        if (!$promoCode->is_single_use || !$customerPhone) {
+            return ['valid' => true, 'message' => null];
+        }
+
+        $alreadyUsed = Order::where('promo_code', $promoCode->code)
+            ->where('customer_phone', $customerPhone)
+            ->whereNotIn('status', ['cancelled'])
+            ->exists();
+
+        if ($alreadyUsed) {
+            return ['valid' => false, 'message' => 'Вы уже использовали этот промокод'];
+        }
+
+        return ['valid' => true, 'message' => null];
+    }
+
+    /**
+     * Проверка минимальной суммы корзины
+     */
+    public function checkMinimumCartAmount(PromoCode $promoCode, float $subtotal): array
+    {
+        if (!$promoCode->minimum_cart_amount) {
+            return ['valid' => true, 'message' => null];
+        }
+
+        if ($subtotal < (float) $promoCode->minimum_cart_amount) {
+            $amount = number_format((float) $promoCode->minimum_cart_amount, 0, '.', ' ');
             return [
                 'valid' => false,
-                'message' => 'Промокод исчерпан',
-                'promo_code' => null,
+                'message' => "Промокод действует при сумме заказа от {$amount} ₽",
             ];
         }
 
-        // Проверка что указана хотя бы одна скидка
-        if (!$promoCode->discount_amount && !$promoCode->discount_percent) {
+        return ['valid' => true, 'message' => null];
+    }
+
+    /**
+     * Получить ID товаров, к которым применяется промокод.
+     * Учитывает привязку к товарам ИЛИ категориям.
+     * Возвращает null, если промокод действует на все товары.
+     *
+     * @return array<int>|null
+     */
+    public function getApplicableProductIds(PromoCode $promoCode): ?array
+    {
+        $promoCode->loadMissing(['products', 'categories']);
+
+        $productIds = $promoCode->products->pluck('id')->toArray();
+        $categoryIds = $promoCode->categories->pluck('id')->toArray();
+
+        // Нет ограничений — промокод на все товары
+        if (empty($productIds) && empty($categoryIds)) {
+            return null;
+        }
+
+        // Привязка к конкретным товарам
+        if (!empty($productIds)) {
+            return $productIds;
+        }
+
+        // Привязка к категориям — находим все товары из этих категорий
+        return Product::whereHas('categories', function ($q) use ($categoryIds) {
+            $q->whereIn('categories.id', $categoryIds);
+        })->pluck('id')->toArray();
+    }
+
+    /**
+     * Проверить применимость промокода к товарам в корзине
+     *
+     * @param array $items [['product_id' => int, 'quantity' => int], ...]
+     */
+    public function checkApplicability(PromoCode $promoCode, array $items): array
+    {
+        $applicableProductIds = $this->getApplicableProductIds($promoCode);
+
+        // Нет ограничений — всё ок
+        if ($applicableProductIds === null) {
+            return ['valid' => true, 'message' => null, 'applicable_product_ids' => null];
+        }
+
+        $cartProductIds = collect($items)->pluck('product_id')->toArray();
+        $matchingIds = array_intersect($cartProductIds, $applicableProductIds);
+
+        if (empty($matchingIds)) {
             return [
                 'valid' => false,
-                'message' => 'Промокод настроен некорректно',
-                'promo_code' => null,
+                'message' => 'Промокод не применим к товарам в вашей корзине',
+                'applicable_product_ids' => $applicableProductIds,
             ];
         }
 
         return [
             'valid' => true,
             'message' => null,
-            'promo_code' => $promoCode,
+            'applicable_product_ids' => $applicableProductIds,
         ];
     }
 
@@ -83,26 +153,21 @@ class PromoCodeService
      * Рассчитать скидку по промокоду
      *
      * @param PromoCode $promoCode
-     * @param float $subtotal
+     * @param float $subtotal Сумма товаров, к которым применяется промокод
      * @return array{discount: float, total: float}
      */
     public function calculateDiscount(PromoCode $promoCode, float $subtotal): array
     {
         $discount = 0;
 
-        // Приоритет: сначала фиксированная скидка, потом процентная
         if ($promoCode->discount_amount) {
-            // Фиксированная скидка в рублях
             $discount = (float) $promoCode->discount_amount;
         } elseif ($promoCode->discount_percent) {
-            // Процентная скидка
             $discount = $subtotal * ($promoCode->discount_percent / 100);
         }
 
-        // Округление до 2 знаков
         $discount = round($discount, 2);
 
-        // ВАЖНО: Минимальная сумма заказа должна быть 1 рубль
         // Скидка не может превышать (subtotal - 1)
         $maxDiscount = $subtotal - 1;
         if ($discount > $maxDiscount) {
@@ -111,7 +176,6 @@ class PromoCodeService
 
         $total = $subtotal - $discount;
 
-        // Гарантируем минимум 1 рубль
         if ($total < 1) {
             $total = 1;
             $discount = $subtotal - 1;
@@ -125,9 +189,6 @@ class PromoCodeService
 
     /**
      * Применить промокод (увеличить счетчик использований)
-     *
-     * @param PromoCode $promoCode
-     * @return void
      */
     public function apply(PromoCode $promoCode): void
     {
@@ -138,32 +199,77 @@ class PromoCodeService
      * Валидация и расчет скидки в одном методе
      *
      * @param string $code
-     * @param float $subtotal
+     * @param float $subtotal Общая сумма корзины
+     * @param array $items [['product_id' => int, 'quantity' => int], ...]
+     * @param string|null $customerPhone Телефон клиента (для проверки одноразового использования)
+     * @param array<int, float> $productPrices [product_id => unit_price] — цены товаров для расчёта применимой суммы
      * @return array{valid: bool, message: string|null, promo_code: PromoCode|null, discount: float, total: float}
      */
-    public function validateAndCalculate(string $code, float $subtotal): array
-    {
-        $validation = $this->validate($code);
+    public function validateAndCalculate(
+        string $code,
+        float $subtotal,
+        array $items = [],
+        ?string $customerPhone = null,
+        array $productPrices = []
+    ): array {
+        $fail = fn(string $message) => [
+            'valid' => false,
+            'message' => $message,
+            'promo_code' => null,
+            'discount' => 0,
+            'total' => $subtotal,
+        ];
 
+        // 1. Базовая валидация
+        $validation = $this->validate($code);
         if (!$validation['valid']) {
-            return [
-                'valid' => false,
-                'message' => $validation['message'],
-                'promo_code' => null,
-                'discount' => 0,
-                'total' => $subtotal,
-            ];
+            return $fail($validation['message']);
         }
 
-        $calculation = $this->calculateDiscount($validation['promo_code'], $subtotal);
+        $promoCode = $validation['promo_code'];
+
+        // 2. Проверка минимальной суммы корзины
+        $minCheck = $this->checkMinimumCartAmount($promoCode, $subtotal);
+        if (!$minCheck['valid']) {
+            return $fail($minCheck['message']);
+        }
+
+        // 3. Проверка одноразового использования
+        $singleUseCheck = $this->checkSingleUse($promoCode, $customerPhone);
+        if (!$singleUseCheck['valid']) {
+            return $fail($singleUseCheck['message']);
+        }
+
+        // 4. Проверка применимости к товарам в корзине
+        $applicability = $this->checkApplicability($promoCode, $items);
+        if (!$applicability['valid']) {
+            return $fail($applicability['message']);
+        }
+
+        // 5. Рассчитать сумму, к которой применяется скидка
+        $applicableSubtotal = $subtotal;
+        $applicableProductIds = $applicability['applicable_product_ids'];
+
+        if ($applicableProductIds !== null && !empty($productPrices)) {
+            // Скидка только на подходящие товары
+            $applicableSubtotal = 0;
+            foreach ($items as $item) {
+                $pid = $item['product_id'];
+                if (in_array($pid, $applicableProductIds) && isset($productPrices[$pid])) {
+                    $applicableSubtotal += $productPrices[$pid] * $item['quantity'];
+                }
+            }
+        }
+
+        // 6. Расчёт скидки
+        $calculation = $this->calculateDiscount($promoCode, $applicableSubtotal);
 
         return [
             'valid' => true,
             'message' => null,
-            'promo_code' => $validation['promo_code'],
+            'promo_code' => $promoCode,
             'discount' => $calculation['discount'],
-            'total' => $calculation['total'],
+            'total' => round($subtotal - $calculation['discount'], 2),
         ];
     }
 }
-

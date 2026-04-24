@@ -39,6 +39,22 @@ class PromoCodesTable
                     ->sortable()
                     ->suffix('%')
                     ->placeholder('-'),
+                TextColumn::make('minimum_cart_amount')
+                    ->label('Мин. сумма')
+                    ->money('RUB')
+                    ->placeholder('-')
+                    ->sortable(),
+                TextColumn::make('products_count')
+                    ->label('Товары')
+                    ->counts('products')
+                    ->placeholder('Все'),
+                TextColumn::make('categories_count')
+                    ->label('Категории')
+                    ->counts('categories')
+                    ->placeholder('Все'),
+                IconColumn::make('is_single_use')
+                    ->label('Одноразовый')
+                    ->boolean(),
                 TextColumn::make('valid_from')
                     ->label('Срок действия')
                     ->formatStateUsing(function ($record) {

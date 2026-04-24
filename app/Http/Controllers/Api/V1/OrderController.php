@@ -147,7 +147,19 @@ class OrderController extends Controller
             $promoCodeModel = null;
 
             if ($request->promo_code) {
-                $result = $this->promoCodeService->validateAndCalculate($request->promo_code, $subtotal);
+                // Собираем цены товаров для расчёта применимой суммы
+                $productPrices = [];
+                foreach ($orderItems as $oi) {
+                    $productPrices[$oi['product_id']] = (float) $oi['price'];
+                }
+
+                $result = $this->promoCodeService->validateAndCalculate(
+                    code: $request->promo_code,
+                    subtotal: $subtotal,
+                    items: $request->items,
+                    customerPhone: $user->phone,
+                    productPrices: $productPrices,
+                );
 
                 if (!$result['valid']) {
                     return response()->json([
