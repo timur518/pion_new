@@ -14,8 +14,8 @@ return new class extends Migration
             $table->boolean('is_single_use')->default(false)->after('minimum_cart_amount');
         });
 
-        // Pivot: промокод — товары
-        Schema::create('promo_code_product', function (Blueprint $table) {
+        // Pivot: промокод — товары (алфавитный порядок: product < promo_code)
+        Schema::create('product_promo_code', function (Blueprint $table) {
             $table->id();
             $table->foreignId('promo_code_id')->constrained()->cascadeOnDelete();
             $table->foreignId('product_id')->constrained()->cascadeOnDelete();
@@ -38,7 +38,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('category_promo_code');
-        Schema::dropIfExists('promo_code_product');
+        Schema::dropIfExists('product_promo_code');
 
         Schema::table('promo_codes', function (Blueprint $table) {
             $table->dropColumn(['minimum_cart_amount', 'is_single_use']);
