@@ -56,7 +56,7 @@ class PromoCodeService
         }
 
         if (!$customerPhone) {
-            return ['valid' => false, 'message' => 'Для использования этого промокода сначала заполните поле «Телефон заказчика»'];
+            return ['valid' => false, 'message' => 'Сначала заполните поле «Телефон заказчика»'];
         }
 
         $alreadyUsed = Order::where('promo_code', $promoCode->code)
