@@ -51,8 +51,12 @@ class PromoCodeService
      */
     public function checkSingleUse(PromoCode $promoCode, ?string $customerPhone): array
     {
-        if (!$promoCode->is_single_use || !$customerPhone) {
+        if (!$promoCode->is_single_use) {
             return ['valid' => true, 'message' => null];
+        }
+
+        if (!$customerPhone) {
+            return ['valid' => false, 'message' => 'Для использования этого промокода сначала заполните поле «Телефон заказчика»'];
         }
 
         $alreadyUsed = Order::where('promo_code', $promoCode->code)

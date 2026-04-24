@@ -123,6 +123,7 @@ export interface PromoCodeValidation {
         product_id: number;
         quantity: number;
     }>;
+    customer_phone?: string;
 }
 
 export interface PromoCodeResponse {

@@ -407,12 +407,14 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
         setPromoCodeError(null);
 
         try {
+            const phone = user?.phone || customerData.phone || undefined;
             const response = await orderService.validatePromoCode({
                 code: promoCode,
                 items: items.map(item => ({
                     product_id: item.id,
                     quantity: item.quantity,
                 })),
+                customer_phone: phone && phone !== '+7' ? phone : undefined,
             });
 
             if (response.valid && response.calculation) {
