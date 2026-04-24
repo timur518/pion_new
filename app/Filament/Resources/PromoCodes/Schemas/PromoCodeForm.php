@@ -50,6 +50,8 @@ class PromoCodeForm
                             ->numeric()
                             ->prefix('₽')
                             ->minValue(0)
+                            ->disabled(fn ($get) => filled($get('discount_percent')))
+                            ->live()
                             ->validationMessages([
                                 'numeric' => 'Введите число',
                                 'min' => 'Скидка не может быть отрицательной',
@@ -60,7 +62,9 @@ class PromoCodeForm
                             ->prefix('%')
                             ->minValue(0)
                             ->maxValue(100)
-                            ->helperText('⚠️ Может быть указана только одна из двух скидок!!!')
+                            ->helperText('⚠️ Нельзя указать одновременно обе скидки')
+                            ->disabled(fn ($get) => filled($get('discount_amount')))
+                            ->live()
                             ->validationMessages([
                                 'numeric' => 'Введите число',
                                 'min' => 'Скидка не может быть отрицательной',
