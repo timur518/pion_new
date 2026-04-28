@@ -154,6 +154,51 @@ class PromoCodeService
     }
 
     /**
+     * Отфильтровать товары со скидкой, если включена опция exclude_sale_products.
+     *
+     * @param PromoCode $promoCode
+     * @param array $items [['product_id' => int, 'quantity' => int], ...]
+     * @param array<int, float> $productPrices [product_id => unit_price]
+     * @param array<int> $saleProductIds ID товаров у которых есть sale_price
+     * @return array{items: array, productPrices: array, excluded_count: int}
+     */
+    public function filterOutSaleProducts(
+        PromoCode $promoCode,
+        array $items,
+        array $productPrices,
+        array $saleProductIds
+    ): array {
+        if (!$promoCode->exclude_sale_products) {
+            return [
+                'items'          => $items,
+                'productPrices'  => $productPrices,
+                'excluded_count' => 0,
+            ];
+        }
+
+        $filteredItems = [];
+        $filteredPrices = $productPrices;
+        $excludedCount = 0;
+
+        foreach ($items as $item) {
+            $pid = $item['product_id'];
+
+            if (in_array($pid, $saleProductIds)) {
+                $excludedCount++;
+                unset($filteredPrices[$pid]);
+            } else {
+                $filteredItems[] = $item;
+            }
+        }
+
+        return [
+            'items'          => $filteredItems,
+            'productPrices'  => $filteredPrices,
+            'excluded_count' => $excludedCount,
+        ];
+    }
+
+    /**
      * Рассчитать скидку по промокоду
      *
      * @param PromoCode $promoCode
@@ -206,7 +251,8 @@ class PromoCodeService
      * @param float $subtotal Общая сумма корзины
      * @param array $items [['product_id' => int, 'quantity' => int], ...]
      * @param string|null $customerPhone Телефон клиента (для проверки одноразового использования)
-     * @param array<int, float> $productPrices [product_id => unit_price] — цены товаров для расчёта применимой суммы
+     * @param array<int, float> $productPrices [product_id => unit_price] — текущие цены товаров
+     * @param array<int> $saleProductIds ID товаров у которых есть sale_price
      * @return array{valid: bool, message: string|null, promo_code: PromoCode|null, discount: float, total: float}
      */
     public function validateAndCalculate(
@@ -214,14 +260,15 @@ class PromoCodeService
         float $subtotal,
         array $items = [],
         ?string $customerPhone = null,
-        array $productPrices = []
+        array $productPrices = [],
+        array $saleProductIds = []
     ): array {
         $fail = fn(string $message) => [
-            'valid' => false,
-            'message' => $message,
+            'valid'      => false,
+            'message'    => $message,
             'promo_code' => null,
-            'discount' => 0,
-            'total' => $subtotal,
+            'discount'   => 0,
+            'total'      => $subtotal,
         ];
 
         // 1. Базовая валидация
@@ -244,18 +291,28 @@ class PromoCodeService
             return $fail($singleUseCheck['message']);
         }
 
-        // 4. Проверка применимости к товарам в корзине
+        // 4. Исключить товары со скидкой (если опция включена)
+        $filtered = $this->filterOutSaleProducts($promoCode, $items, $productPrices, $saleProductIds);
+        $items         = $filtered['items'];
+        $productPrices = $filtered['productPrices'];
+
+        // Если после фильтрации не осталось товаров — промокод неприменим
+        if ($filtered['excluded_count'] > 0 && empty($items)) {
+            return $fail('Промокод не применяется к товарам со скидкой');
+        }
+
+        // 5. Проверка применимости к товарам в корзине
         $applicability = $this->checkApplicability($promoCode, $items);
         if (!$applicability['valid']) {
             return $fail($applicability['message']);
         }
 
-        // 5. Рассчитать сумму, к которой применяется скидка
-        $applicableSubtotal = $subtotal;
+        // 6. Рассчитать сумму, к которой применяется скидка
+        $applicableSubtotal   = $subtotal;
         $applicableProductIds = $applicability['applicable_product_ids'];
 
         if ($applicableProductIds !== null && !empty($productPrices)) {
-            // Скидка только на подходящие товары
+            // Скидка только на товары из привязки (продукты/категории)
             $applicableSubtotal = 0;
             foreach ($items as $item) {
                 $pid = $item['product_id'];
@@ -263,17 +320,26 @@ class PromoCodeService
                     $applicableSubtotal += $productPrices[$pid] * $item['quantity'];
                 }
             }
+        } elseif ($filtered['excluded_count'] > 0 && !empty($productPrices)) {
+            // Скидка только на товары без sale_price
+            $applicableSubtotal = 0;
+            foreach ($items as $item) {
+                $pid = $item['product_id'];
+                if (isset($productPrices[$pid])) {
+                    $applicableSubtotal += $productPrices[$pid] * $item['quantity'];
+                }
+            }
         }
 
-        // 6. Расчёт скидки
+        // 7. Расчёт скидки
         $calculation = $this->calculateDiscount($promoCode, $applicableSubtotal);
 
         return [
-            'valid' => true,
-            'message' => null,
+            'valid'      => true,
+            'message'    => null,
             'promo_code' => $promoCode,
-            'discount' => $calculation['discount'],
-            'total' => round($subtotal - $calculation['discount'], 2),
+            'discount'   => $calculation['discount'],
+            'total'      => round($subtotal - $calculation['discount'], 2),
         ];
     }
 }

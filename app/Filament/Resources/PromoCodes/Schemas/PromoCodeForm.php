@@ -120,6 +120,10 @@ class PromoCodeForm
                             ->label('Одноразовое использование')
                             ->helperText('Один пользователь может использовать промокод только один раз')
                             ->default(false),
+                        Toggle::make('exclude_sale_products')
+                        ->label('Не применять к товарам со скидкой')
+                            ->helperText('Промокод не будет применяться к товарам, у которых уже есть цена со скидкой')
+                            ->default(false),
                     ])
                     ->columns(1),
 

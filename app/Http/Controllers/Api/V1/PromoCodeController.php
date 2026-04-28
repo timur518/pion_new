@@ -33,8 +33,6 @@ class PromoCodeController extends Controller
         $priceChangeInfo = $this->priceModifier->getPriceChangeInfo();
         $shouldModifyPrices = $priceChangeInfo !== null;
 
-        // Рассчитать subtotal на основе товаров с учетом массового изменения цен
-        $subtotal = 0;
         $productIds = collect($items)->pluck('product_id')->toArray();
 
         // Загружаем категории только если нужно применять изменение цен
@@ -42,54 +40,49 @@ class PromoCodeController extends Controller
             ? Product::with('categories')->whereIn('id', $productIds)->get()->keyBy('id')
             : Product::whereIn('id', $productIds)->get()->keyBy('id');
 
+        // Рассчитать subtotal, собрать цены и список товаров со скидкой
+        $subtotal = 0;
+        $productPrices = [];  // текущие цены (с учётом скидок и массового изменения)
+        $saleProductIds = []; // ID товаров, у которых есть sale_price
+
         foreach ($items as $item) {
             $product = $products->get($item['product_id']);
             if (!$product) {
                 continue;
             }
 
-            // Получаем цену с учетом массового изменения (если активировано)
             if ($shouldModifyPrices) {
                 $prices = $this->priceModifier->getModifiedPrices($product);
-                $price = $prices['sale_price'] ?? $prices['price'];
+                $currentPrice = $prices['sale_price'] ?? $prices['price'];
             } else {
-                // Используем sale_price если есть, иначе обычную price
-                $price = $product->sale_price ?? $product->price;
+                $currentPrice = (float) ($product->sale_price ?? $product->price);
             }
 
-            $subtotal += $price * $item['quantity'];
-        }
+            // Товар считается со скидкой если у него заполнено поле sale_price
+            if ($product->sale_price !== null) {
+                $saleProductIds[] = $product->id;
+            }
 
-        // Собираем цены товаров для расчёта применимой суммы
-        $productPrices = [];
-        foreach ($items as $item) {
-            $product = $products->get($item['product_id']);
-            if (!$product) {
-                continue;
-            }
-            if ($shouldModifyPrices) {
-                $prices = $this->priceModifier->getModifiedPrices($product);
-                $productPrices[$product->id] = $prices['sale_price'] ?? $prices['price'];
-            } else {
-                $productPrices[$product->id] = (float) ($product->sale_price ?? $product->price);
-            }
+            $subtotal += $currentPrice * $item['quantity'];
+            $productPrices[$product->id] = $currentPrice;
         }
 
         // Телефон клиента (для проверки одноразового использования)
         $customerPhone = $request->input('customer_phone');
 
-        // Валидация и расчет скидки с учётом новых условий
+        // Валидация и расчет скидки
         $result = $this->promoCodeService->validateAndCalculate(
             code: $code,
             subtotal: $subtotal,
             items: $items,
             customerPhone: $customerPhone,
             productPrices: $productPrices,
+            saleProductIds: $saleProductIds,
         );
 
         if (!$result['valid']) {
             return response()->json([
-                'valid' => false,
+                'valid'   => false,
                 'message' => $result['message'],
             ], 422);
         }
@@ -97,8 +90,8 @@ class PromoCodeController extends Controller
         return response()->json([
             'valid' => true,
             'promo_code' => [
-                'code' => $result['promo_code']->code,
-                'discount_type' => $result['promo_code']->discount_amount ? 'fixed' : 'percentage',
+                'code'           => $result['promo_code']->code,
+                'discount_type'  => $result['promo_code']->discount_amount ? 'fixed' : 'percentage',
                 'discount_value' => $result['promo_code']->discount_amount
                     ? (float) $result['promo_code']->discount_amount
                     : $result['promo_code']->discount_percent,
@@ -106,7 +99,7 @@ class PromoCodeController extends Controller
             'calculation' => [
                 'subtotal' => round($subtotal, 2),
                 'discount' => $result['discount'],
-                'total' => $result['total'],
+                'total'    => $result['total'],
             ],
         ]);
     }
