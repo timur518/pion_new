@@ -70,6 +70,15 @@ class AuthController extends Controller
         }
 
         $user = Auth::user();
+
+        // city_admin может авторизоваться только в админке
+        if ($user->hasRole('city_admin')) {
+            Auth::guard('web')->logout();
+            return response()->json([
+                'message' => 'Админ может авторизоваться только в админке!',
+            ], 403);
+        }
+
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
