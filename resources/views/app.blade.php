@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 
     {{-- SEO: Title и Description из настроек --}}
     <title>{{ $settings->home_title ?? config('app.name', 'Laravel') }}</title>
