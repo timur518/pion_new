@@ -4,11 +4,12 @@
  */
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useAuth, useAddresses, useCity, useStores } from '@/hooks';
+import { useAuth, useAddresses, useCity, useStores, useStore } from '@/hooks';
 import { storeService, orderService } from '@/api/services';
 import { DeliveryPeriod, Store } from '@/api/types';
 import CollapsibleBlock from '../common/CollapsibleBlock';
 import AddressAutocomplete from '../common/AddressAutocomplete';
+import { PrivacyPolicyModal, CookiePolicyModal, DataProcessingConsentModal } from './legal-modals';
 
 const YMAPS_API_KEY = import.meta.env.VITE_YANDEX_MAPS_API_KEY as string;
 
@@ -156,6 +157,15 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
     // Выбранный магазин: по selectedStoreId или первый в городе
     const activeStore = stores.find(s => s.id === selectedStoreId) ?? stores[0] ?? null;
+    const { store: storeDetail } = useStore(activeStore?.id ?? null);
+
+    const storeInfo = {
+        legalName: storeDetail?.legal_info?.legal_name || null,
+        inn: storeDetail?.legal_info?.inn || null,
+        ogrn: storeDetail?.legal_info?.ogrn || null,
+        email: storeDetail?.email || null,
+        phone: storeDetail?.phone || null,
+    };
 
     const [showMap, setShowMap] = useState(false);
     const [mapReady, setMapReady] = useState(false);
@@ -167,6 +177,10 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
     const [promoCodeApplied, setPromoCodeApplied] = useState(false);
     const [promoCodeError, setPromoCodeError] = useState<string | null>(null);
     const [isValidatingPromo, setIsValidatingPromo] = useState(false);
+    const [consentChecked, setConsentChecked] = useState(false);
+    const [isPrivacyPolicyOpen, setIsPrivacyPolicyOpen] = useState(false);
+    const [isCookiePolicyOpen, setIsCookiePolicyOpen] = useState(false);
+    const [isDataProcessingConsentOpen, setIsDataProcessingConsentOpen] = useState(false);
 
     // Данные заказчика
     const [customerData, setCustomerData] = useState({
@@ -1070,6 +1084,24 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                     )}
                                 </div>
 
+                                {/* Блок: Согласие на обработку данных */}
+                                <div className="white-block">
+                                    <label className="auth-form-consent-label">
+                                        <input
+                                            type="checkbox"
+                                            checked={consentChecked}
+                                            onChange={(e) => setConsentChecked(e.target.checked)}
+                                            className="checkout-checkbox"
+                                        />
+                                        <span className="auth-form-consent-text">
+                                            Я соглашаюсь с{' '}
+                                            <button type="button" className="cookie-consent-link" onClick={() => setIsDataProcessingConsentOpen(true)}>обработкой персональных данных</button>,{' '}
+                                            <button type="button" className="cookie-consent-link" onClick={() => setIsPrivacyPolicyOpen(true)}>политикой конфиденциальности</button>{' '}и{' '}
+                                            <button type="button" className="cookie-consent-link" onClick={() => setIsCookiePolicyOpen(true)}>политикой использования файлов cookie</button>
+                                        </span>
+                                    </label>
+                                </div>
+
                                 {/* Блок 3: Подытоги и кнопка (прижаты к низу) */}
                                 <div className="checkout-summary-bottom">
                                     <div className="checkout-totals">
@@ -1109,7 +1141,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                         </div>
                                     </div>
 
-                                    <button type="submit" className="btn-primary" disabled={isSubmitting}>
+                                    <button type="submit" className="btn-primary" disabled={isSubmitting || !consentChecked}>
                                         {isSubmitting ? (
                                             <span className="checkout-submit-loading">
                                                 <svg className="checkout-spinner" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1126,6 +1158,23 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     </div>
                 </form>
             </div>
+
+            {/* Модалки политик */}
+            <PrivacyPolicyModal
+                isOpen={isPrivacyPolicyOpen}
+                onClose={() => setIsPrivacyPolicyOpen(false)}
+                storeInfo={storeInfo}
+            />
+            <CookiePolicyModal
+                isOpen={isCookiePolicyOpen}
+                onClose={() => setIsCookiePolicyOpen(false)}
+                storeInfo={storeInfo}
+            />
+            <DataProcessingConsentModal
+                isOpen={isDataProcessingConsentOpen}
+                onClose={() => setIsDataProcessingConsentOpen(false)}
+                storeInfo={storeInfo}
+            />
         </div>
     );
 };

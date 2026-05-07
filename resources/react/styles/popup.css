@@ -2092,14 +2092,19 @@
     margin-top: auto;
 }
 
-/* Юридическая информация */
-.auth-form-legal {
+/* Чекбокс согласия в форме регистрации */
+.auth-form-consent-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.auth-form-consent-text {
     font-family: 'Century Gothic', sans-serif;
     font-size: 12px;
     color: #737373;
-    text-align: center;
-    line-height: 1;
-    margin: 0;
+    line-height: 1.4;
 }
 
 /* Уведомление об успешной отправке */

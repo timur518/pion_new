@@ -15,12 +15,15 @@
         <link rel="icon" type="image/x-icon" href="{{ url(Storage::disk('public')->url($settings->favicon_path)) }}">
     @endif
 
-    {{-- Яндекс Метрика из настроек --}}
-    @if($settings && $settings->yandex_metrika_code)
-        {!! $settings->yandex_metrika_code !!}
-    @endif
+    {{-- Аналитические счётчики (Яндекс Метрика, Top.Mail.Ru и др.) --}}
+    {{-- Передаём через глобальную переменную, запуск откладывается до согласия пользователя --}}
+    <script>
+        window.__ANALYTICS_SCRIPTS__ = {
+            yandex_metrika_code: @json($settings->yandex_metrika_code ?? null)
+        };
+    </script>
 
-    {{-- Прочие скрипты в head из настроек --}}
+    {{-- Прочие скрипты в head из настроек (загружаются сразу) --}}
     @if($settings && $settings->custom_head_scripts)
         {!! $settings->custom_head_scripts !!}
     @endif

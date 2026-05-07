@@ -3,7 +3,8 @@
  */
 
 import React, { useState } from 'react';
-import { useAuth, useCity } from '@/hooks';
+import { useAuth, useCity, useStores, useStore } from '@/hooks';
+import { PrivacyPolicyModal, CookiePolicyModal, DataProcessingConsentModal } from '@/components/modals/legal-modals';
 
 interface RegisterFormProps {
     onBack: () => void;
@@ -19,7 +20,16 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
     onSuccess,
 }) => {
     const { register, loading, error, clearError } = useAuth();
-    const { selectedCityId } = useCity();
+    const { selectedCityId, selectedStoreId } = useCity();
+    const { stores } = useStores({ city_id: selectedCityId || undefined });
+    const effectiveStoreId = selectedStoreId || (stores.length > 0 ? stores[0].id : null);
+    const { store: storeDetail } = useStore(effectiveStoreId);
+
+    const [consentChecked, setConsentChecked] = useState(false);
+    const [isPrivacyPolicyOpen, setIsPrivacyPolicyOpen] = useState(false);
+    const [isCookiePolicyOpen, setIsCookiePolicyOpen] = useState(false);
+    const [isDataProcessingConsentOpen, setIsDataProcessingConsentOpen] = useState(false);
+
     const [formData, setFormData] = useState({
         name: '',
         phone: '',
@@ -77,6 +87,14 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
             ...formData,
             phone: formatted,
         });
+    };
+
+    const storeInfo = {
+        legalName: storeDetail?.legal_info?.legal_name || null,
+        inn: storeDetail?.legal_info?.inn || null,
+        ogrn: storeDetail?.legal_info?.ogrn || null,
+        email: storeDetail?.email || null,
+        phone: storeDetail?.phone || null,
     };
 
     return (
@@ -170,12 +188,37 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
                     </div>
                 </div>
 
+                {/* Чекбокс согласия */}
+                <label className="auth-form-consent-label">
+                    <input
+                        type="checkbox"
+                        checked={consentChecked}
+                        onChange={(e) => setConsentChecked(e.target.checked)}
+                        className="checkout-checkbox"
+                    />
+                    <span className="auth-form-consent-text">
+                        Я соглашаюсь с{' '}
+                        <button type="button" className="cookie-consent-link" onClick={() => setIsDataProcessingConsentOpen(true)}>обработкой персональных данных</button>,{' '}
+                        <button type="button" className="cookie-consent-link" onClick={() => setIsPrivacyPolicyOpen(true)}>политикой конфиденциальности</button>{' '}и{' '}
+                        <button type="button" className="cookie-consent-link" onClick={() => setIsCookiePolicyOpen(true)}>политикой использования файлов cookie</button>
+                    </span>
+                </label>
+
                 {/* Ошибка */}
                 {error && (
                     <div className="auth-form-error error-message">
                         {error}
                     </div>
                 )}
+
+                {/* Кнопка регистрации */}
+                <button
+                    type="submit"
+                    disabled={loading || !consentChecked}
+                    className="auth-form-submit btn-primary"
+                >
+                    {loading ? 'Регистрация...' : 'Зарегистрироваться'}
+                </button>
 
                 {/* Переключение на вход */}
                 <div className="auth-form-switch">
@@ -193,21 +236,24 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
                         </button>
                     </span>
                 </div>
-
-                {/* Кнопка регистрации */}
-                <button
-                    type="submit"
-                    disabled={loading}
-                    className="auth-form-submit btn-primary"
-                >
-                    {loading ? 'Регистрация...' : 'Зарегистрироваться'}
-                </button>
-
-                {/* Юридическая информация */}
-                <p className="auth-form-legal">
-                    Продолжая регистрацию, вы соглашаетесь с политикой конфиденциальности, условиями сервиса и условиями продажи товаров
-                </p>
             </form>
+
+            {/* Модалки политик */}
+            <PrivacyPolicyModal
+                isOpen={isPrivacyPolicyOpen}
+                onClose={() => setIsPrivacyPolicyOpen(false)}
+                storeInfo={storeInfo}
+            />
+            <CookiePolicyModal
+                isOpen={isCookiePolicyOpen}
+                onClose={() => setIsCookiePolicyOpen(false)}
+                storeInfo={storeInfo}
+            />
+            <DataProcessingConsentModal
+                isOpen={isDataProcessingConsentOpen}
+                onClose={() => setIsDataProcessingConsentOpen(false)}
+                storeInfo={storeInfo}
+            />
         </div>
     );
 };

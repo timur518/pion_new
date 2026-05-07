@@ -7,6 +7,7 @@
 
 import React, { useState, useEffect } from 'react';
 import CookiePolicyModal from './CookiePolicyModal';
+import DataProcessingConsentModal from './DataProcessingConsentModal';
 import { useAuth, useCity, useStores, useStore } from '@/hooks';
 
 const CONSENT_COOKIE_NAME = 'cookie_consent_accepted';
@@ -20,6 +21,50 @@ const setConsentCookie = (): void => {
     document.cookie = `${CONSENT_COOKIE_NAME}=1; path=/; max-age=${CONSENT_COOKIE_MAX_AGE}; SameSite=Lax`;
 };
 
+/**
+ * Инжектит аналитические скрипты (Яндекс.Метрика, Top.Mail.Ru и др.) в DOM.
+ * Вызывается только после получения согласия пользователя или при авторизации.
+ */
+let analyticsInjected = false;
+const injectAnalyticsScripts = (): void => {
+    if (analyticsInjected) return;
+    analyticsInjected = true;
+
+    const scripts = (window as any).__ANALYTICS_SCRIPTS__;
+    if (!scripts) return;
+
+    const injectHtml = (html: string | null) => {
+        if (!html) return;
+        const container = document.createElement('div');
+        container.innerHTML = html;
+        // Перебираем все дочерние ноды и вставляем их в head
+        Array.from(container.childNodes).forEach((node) => {
+            if (node.nodeName === 'SCRIPT') {
+                // Для script-тегов нужно пересоздать элемент, иначе браузер не выполнит код
+                const script = document.createElement('script');
+                const srcNode = node as HTMLScriptElement;
+                if (srcNode.src) {
+                    script.src = srcNode.src;
+                    script.async = srcNode.async;
+                } else {
+                    script.textContent = srcNode.textContent;
+                }
+                // Копируем атрибуты
+                Array.from(srcNode.attributes).forEach(attr => {
+                    if (attr.name !== 'src' && attr.name !== 'async') {
+                        script.setAttribute(attr.name, attr.value);
+                    }
+                });
+                document.head.appendChild(script);
+            } else {
+                document.head.appendChild(node.cloneNode(true));
+            }
+        });
+    };
+
+    injectHtml(scripts.yandex_metrika_code);
+};
+
 const CookieConsentBanner: React.FC = () => {
     const { user } = useAuth();
     const { selectedCityId, selectedStoreId } = useCity();
@@ -30,18 +75,22 @@ const CookieConsentBanner: React.FC = () => {
     const [visible, setVisible] = useState(false);
     const [isClosing, setIsClosing] = useState(false);
     const [isCookiePolicyOpen, setIsCookiePolicyOpen] = useState(false);
+    const [isDataProcessingConsentOpen, setIsDataProcessingConsentOpen] = useState(false);
 
     useEffect(() => {
-        // Не показываем авторизованным и тем, кто уже принял
-        if (!user && !hasConsentCookie()) {
-            // Небольшая задержка, чтобы попап города появился первым
-            const timer = setTimeout(() => setVisible(true), 500);
-            return () => clearTimeout(timer);
+        // Авторизованные или уже принявшие — запускаем скрипты сразу, баннер не показываем
+        if (user || hasConsentCookie()) {
+            injectAnalyticsScripts();
+            return;
         }
+        // Иначе показываем баннер с задержкой (чтобы попап города появился первым)
+        const timer = setTimeout(() => setVisible(true), 500);
+        return () => clearTimeout(timer);
     }, [user]);
 
     const handleAccept = () => {
         setConsentCookie();
+        injectAnalyticsScripts();
         setIsClosing(true);
         setTimeout(() => setVisible(false), 300);
     };
@@ -61,8 +110,9 @@ const CookieConsentBanner: React.FC = () => {
             <div className={`cookie-consent-banner ${isClosing ? 'closing' : ''}`}>
                 <div className="cookie-consent-content">
                     <span className="cookie-consent-text">
-                        Мы используем файлы cookie. Они обеспечивают бесперебойную работу нашего сайта и сервисов. Ознакомьтесь с нашей{' '}
-                        <button className="cookie-consent-link" onClick={() => setIsCookiePolicyOpen(true)}>Политикой использования файлов cookie</button>.
+                        Мы используем файлы cookie и обрабатываем персональные данные. Ознакомьтесь с нашей{' '}
+                        <button className="cookie-consent-link" onClick={() => setIsCookiePolicyOpen(true)}>Политикой использования файлов cookie</button>{' '}и{' '}
+                        <button className="cookie-consent-link" onClick={() => setIsDataProcessingConsentOpen(true)}>Согласием на обработку данных</button>.
                     </span>
                     <button className="btn-primary cookie-consent-btn" onClick={handleAccept}>
                         Ознакомлен и принимаю
@@ -73,6 +123,12 @@ const CookieConsentBanner: React.FC = () => {
             <CookiePolicyModal
                 isOpen={isCookiePolicyOpen}
                 onClose={() => setIsCookiePolicyOpen(false)}
+                storeInfo={storeInfo}
+            />
+
+            <DataProcessingConsentModal
+                isOpen={isDataProcessingConsentOpen}
+                onClose={() => setIsDataProcessingConsentOpen(false)}
                 storeInfo={storeInfo}
             />
         </>
