@@ -2107,6 +2107,10 @@
     line-height: 1.4;
 }
 
+.auth-form-consent-text .cookie-consent-link {
+    font-size: inherit;
+}
+
 /* Уведомление об успешной отправке */
 .auth-success-overlay {
     position: absolute;

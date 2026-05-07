@@ -197,10 +197,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
                         className="checkout-checkbox"
                     />
                     <span className="auth-form-consent-text">
-                        Я соглашаюсь с{' '}
-                        <button type="button" className="cookie-consent-link" onClick={() => setIsDataProcessingConsentOpen(true)}>обработкой персональных данных</button>,{' '}
-                        <button type="button" className="cookie-consent-link" onClick={() => setIsPrivacyPolicyOpen(true)}>политикой конфиденциальности</button>{' '}и{' '}
-                        <button type="button" className="cookie-consent-link" onClick={() => setIsCookiePolicyOpen(true)}>политикой использования файлов cookie</button>
+                        Я соглашаюсь на <button type="button" className="cookie-consent-link" onClick={() => setIsDataProcessingConsentOpen(true)}>обработку персональных данных</button> и с <button type="button" className="cookie-consent-link" onClick={() => setIsPrivacyPolicyOpen(true)}>политикой конфиденциальности</button> и <button type="button" className="cookie-consent-link" onClick={() => setIsCookiePolicyOpen(true)}>политикой использования файлов cookie</button>
                     </span>
                 </label>
 
