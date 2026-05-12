@@ -8,6 +8,7 @@
 import React, { useState, useEffect } from 'react';
 import CookiePolicyModal from './CookiePolicyModal';
 import DataProcessingConsentModal from './DataProcessingConsentModal';
+import PrivacyPolicyModal from './PrivacyPolicyModal';
 import { useAuth, useCity, useStores, useStore } from '@/hooks';
 
 const CONSENT_COOKIE_NAME = 'cookie_consent_accepted';
@@ -76,6 +77,7 @@ const CookieConsentBanner: React.FC = () => {
     const [isClosing, setIsClosing] = useState(false);
     const [isCookiePolicyOpen, setIsCookiePolicyOpen] = useState(false);
     const [isDataProcessingConsentOpen, setIsDataProcessingConsentOpen] = useState(false);
+    const [isPrivacyPolicyOpen, setIsPrivacyPolicyOpen] = useState(false);
 
     useEffect(() => {
         // Авторизованные или уже принявшие — запускаем скрипты сразу, баннер не показываем
@@ -110,9 +112,11 @@ const CookieConsentBanner: React.FC = () => {
             <div className={`cookie-consent-banner ${isClosing ? 'closing' : ''}`}>
                 <div className="cookie-consent-content">
                     <span className="cookie-consent-text">
-                        Мы используем файлы cookie и обрабатываем персональные данные. Ознакомьтесь с нашей{' '}
-                        <button className="cookie-consent-link" onClick={() => setIsCookiePolicyOpen(true)}>Политикой использования файлов cookie</button>{' '}и{' '}
-                        <button className="cookie-consent-link" onClick={() => setIsDataProcessingConsentOpen(true)}>Согласием на обработку данных</button>.
+                        Я даю{' '}
+                        <button className="cookie-consent-link" onClick={() => setIsDataProcessingConsentOpen(true)}>Согласие на обработку персональных данных</button>{' '}
+                        в соответствии с{' '}
+                        <button className="cookie-consent-link" onClick={() => setIsPrivacyPolicyOpen(true)}>Политикой обработки персональных данных</button>{' '}и{' '}
+                        <button className="cookie-consent-link" onClick={() => setIsCookiePolicyOpen(true)}>Политикой использования файлов cookie</button>.
                     </span>
                     <button className="btn-primary cookie-consent-btn" onClick={handleAccept}>
                         Ознакомлен и принимаю
@@ -129,6 +133,12 @@ const CookieConsentBanner: React.FC = () => {
             <DataProcessingConsentModal
                 isOpen={isDataProcessingConsentOpen}
                 onClose={() => setIsDataProcessingConsentOpen(false)}
+                storeInfo={storeInfo}
+            />
+
+            <PrivacyPolicyModal
+                isOpen={isPrivacyPolicyOpen}
+                onClose={() => setIsPrivacyPolicyOpen(false)}
                 storeInfo={storeInfo}
             />
         </>
