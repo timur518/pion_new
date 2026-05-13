@@ -418,6 +418,11 @@ class StoreForm
                                 TextInput::make('marquee_text')
                                     ->label('Текст бегущей строки')
                                     ->maxLength(255),
+                                TextInput::make('marquee_link')
+                                    ->label('Ссылка бегущей строки')
+                                    ->placeholder('/products/123 или /categories/roses')
+                                    ->helperText('Внутренняя ссылка для перехода при клике на бегущую строку (например: /products/123, /categories/roses)')
+                                    ->maxLength(500),
                             ]),
                     ])
                     ->columnSpanFull(),

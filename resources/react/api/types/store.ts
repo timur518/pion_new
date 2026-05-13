@@ -24,6 +24,7 @@ export interface Store extends BaseModel {
     sort_order: number;
     marquee_active: boolean;
     marquee_text: string | null;
+    marquee_link: string | null;
 }
 
 export interface StoreDetail extends Store {

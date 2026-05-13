@@ -18,10 +18,11 @@ const BannerSlider: React.FC = () => {
     const { banners, loading, error } = useBanners({ city_id: selectedCityId || undefined });
     const { stores } = useStores({ city_id: selectedCityId || undefined });
 
-    // Получаем текст бегущей строки из первого магазина города, где marquee активна
-    const marqueeText = useMemo(() => {
+    // Получаем данные бегущей строки из первого магазина города, где marquee активна
+    const marqueeData = useMemo(() => {
         const activeStore = stores.find(s => s.marquee_active && s.marquee_text);
-        return activeStore?.marquee_text || null;
+        if (!activeStore) return null;
+        return { text: activeStore.marquee_text!, link: activeStore.marquee_link };
     }, [stores]);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [dragOffset, setDragOffset] = useState(0);
@@ -191,16 +192,27 @@ const BannerSlider: React.FC = () => {
             </div>
 
             {/* Бегущая строка — на мобильных после баннеров, на десктопе перед лейаутом */}
-            {marqueeText && (
-                <div className="marquee-banner">
+            {marqueeData && (
+                <div
+                    className={`marquee-banner${marqueeData.link ? ' marquee-clickable' : ''}`}
+                    onClick={() => marqueeData.link && navigate(marqueeData.link)}
+                    role={marqueeData.link ? 'link' : undefined}
+                    tabIndex={marqueeData.link ? 0 : undefined}
+                    onKeyDown={(e) => {
+                        if (marqueeData.link && (e.key === 'Enter' || e.key === ' ')) {
+                            e.preventDefault();
+                            navigate(marqueeData.link);
+                        }
+                    }}
+                >
                     <div className="marquee-track">
-                        <span className="marquee-text">{marqueeText}</span>
+                        <span className="marquee-text">{marqueeData.text}</span>
                         <span className="marquee-separator">✦</span>
-                        <span className="marquee-text">{marqueeText}</span>
+                        <span className="marquee-text">{marqueeData.text}</span>
                         <span className="marquee-separator">✦</span>
-                        <span className="marquee-text">{marqueeText}</span>
+                        <span className="marquee-text">{marqueeData.text}</span>
                         <span className="marquee-separator">✦</span>
-                        <span className="marquee-text">{marqueeText}</span>
+                        <span className="marquee-text">{marqueeData.text}</span>
                         <span className="marquee-separator">✦</span>
                     </div>
                 </div>

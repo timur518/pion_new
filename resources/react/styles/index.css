@@ -1030,6 +1030,15 @@ body {
     align-items: center;
 }
 
+.marquee-clickable {
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.marquee-clickable:hover {
+    opacity: 0.9;
+}
+
 @keyframes marquee-scroll {
     0% {
         transform: translateX(0);

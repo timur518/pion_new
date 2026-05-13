@@ -51,6 +51,7 @@ class StoreController extends Controller
                 'sort_order',
                 'marquee_active',
                 'marquee_text',
+                'marquee_link',
             ]);
 
         return response()->json([
@@ -83,6 +84,7 @@ class StoreController extends Controller
                     'sort_order' => $store->sort_order,
                     'marquee_active' => (bool) $store->marquee_active,
                     'marquee_text' => $store->marquee_text,
+                    'marquee_link' => $store->marquee_link,
                 ];
             }),
         ]);

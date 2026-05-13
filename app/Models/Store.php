@@ -46,6 +46,7 @@ class Store extends Model
         'sort_order',
         'marquee_active',
         'marquee_text',
+        'marquee_link',
     ];
 
     protected $casts = [
