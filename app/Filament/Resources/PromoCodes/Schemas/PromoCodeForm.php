@@ -130,6 +130,9 @@ class PromoCodeForm
 
                 Section::make('Ограничение действия')
                     ->schema([
+                        Toggle::make('is_active')
+                            ->label('Активен')
+                            ->default(true),
                         Select::make('cities')
                             ->label('Города')
                             ->relationship(
@@ -168,9 +171,7 @@ class PromoCodeForm
                             ->validationMessages([
                                 'after_or_equal' => 'Дата окончания должна быть не раньше даты начала',
                             ]),
-                        Toggle::make('is_active')
-                            ->label('Активен')
-                            ->default(true),
+
                     ])
                     ->columns(2),
             ]);
