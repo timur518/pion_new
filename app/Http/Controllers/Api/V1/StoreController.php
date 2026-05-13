@@ -49,6 +49,8 @@ class StoreController extends Controller
                 'instagram_url',
                 'vk_url',
                 'sort_order',
+                'marquee_active',
+                'marquee_text',
             ]);
 
         return response()->json([
@@ -79,6 +81,8 @@ class StoreController extends Controller
                         'vk' => $store->vk_url,
                     ],
                     'sort_order' => $store->sort_order,
+                    'marquee_active' => (bool) $store->marquee_active,
+                    'marquee_text' => $store->marquee_text,
                 ];
             }),
         ]);

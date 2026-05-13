@@ -7,15 +7,22 @@
  * Поддерживает кликабельные ссылки с плавным переходом
  */
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useBanners, useCity } from '@/hooks';
+import { useBanners, useCity, useStores } from '@/hooks';
 import { Banner } from '@/api/types';
 
 const BannerSlider: React.FC = () => {
     const navigate = useNavigate();
     const { selectedCityId } = useCity();
     const { banners, loading, error } = useBanners({ city_id: selectedCityId || undefined });
+    const { stores } = useStores({ city_id: selectedCityId || undefined });
+
+    // Получаем текст бегущей строки из первого магазина города, где marquee активна
+    const marqueeText = useMemo(() => {
+        const activeStore = stores.find(s => s.marquee_active && s.marquee_text);
+        return activeStore?.marquee_text || null;
+    }, [stores]);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [dragOffset, setDragOffset] = useState(0);
 
@@ -141,7 +148,21 @@ const BannerSlider: React.FC = () => {
 
     return (
         <div className="block-container banner-carousel">
-
+            {/* Бегущая строка */}
+            {marqueeText && (
+                <div className="marquee-banner">
+                    <div className="marquee-track">
+                        <span className="marquee-text">{marqueeText}</span>
+                        <span className="marquee-separator">✦</span>
+                        <span className="marquee-text">{marqueeText}</span>
+                        <span className="marquee-separator">✦</span>
+                        <span className="marquee-text">{marqueeText}</span>
+                        <span className="marquee-separator">✦</span>
+                        <span className="marquee-text">{marqueeText}</span>
+                        <span className="marquee-separator">✦</span>
+                    </div>
+                </div>
+            )}
             {/* Мобильный слайдер: все баннеры, нативный скролл — виден только на мобильных */}
             <div className="banner-mobile-container">
                 <div

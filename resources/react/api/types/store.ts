@@ -22,6 +22,8 @@ export interface Store extends BaseModel {
     orders_blocked: boolean;
     social_links: SocialLinks;
     sort_order: number;
+    marquee_active: boolean;
+    marquee_text: string | null;
 }
 
 export interface StoreDetail extends Store {
