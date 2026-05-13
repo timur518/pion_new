@@ -148,21 +148,6 @@ const BannerSlider: React.FC = () => {
 
     return (
         <div className="block-container banner-carousel">
-            {/* Бегущая строка */}
-            {marqueeText && (
-                <div className="marquee-banner">
-                    <div className="marquee-track">
-                        <span className="marquee-text">{marqueeText}</span>
-                        <span className="marquee-separator">✦</span>
-                        <span className="marquee-text">{marqueeText}</span>
-                        <span className="marquee-separator">✦</span>
-                        <span className="marquee-text">{marqueeText}</span>
-                        <span className="marquee-separator">✦</span>
-                        <span className="marquee-text">{marqueeText}</span>
-                        <span className="marquee-separator">✦</span>
-                    </div>
-                </div>
-            )}
             {/* Мобильный слайдер: все баннеры, нативный скролл — виден только на мобильных */}
             <div className="banner-mobile-container">
                 <div
@@ -204,6 +189,22 @@ const BannerSlider: React.FC = () => {
                     </div>
                 )}
             </div>
+
+            {/* Бегущая строка — на мобильных после баннеров, на десктопе перед лейаутом */}
+            {marqueeText && (
+                <div className="marquee-banner">
+                    <div className="marquee-track">
+                        <span className="marquee-text">{marqueeText}</span>
+                        <span className="marquee-separator">✦</span>
+                        <span className="marquee-text">{marqueeText}</span>
+                        <span className="marquee-separator">✦</span>
+                        <span className="marquee-text">{marqueeText}</span>
+                        <span className="marquee-separator">✦</span>
+                        <span className="marquee-text">{marqueeText}</span>
+                        <span className="marquee-separator">✦</span>
+                    </div>
+                </div>
+            )}
 
             {/* Десктопный двухколоночный лейаут */}
             <div className="banner-layout">

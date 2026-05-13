@@ -1006,10 +1006,6 @@ body {
     padding: 8px 0;
 }
 
-/* Мобильная бегущая строка — скрыта на десктопе */
-.mobile-marquee {
-    display: none;
-}
 
 .marquee-track {
     display: flex;
@@ -1270,16 +1266,11 @@ body {
         border: none;
     }
 
-    /* Скрываем десктопную бегущую строку в баннерах */
-    .banner-carousel > .marquee-banner {
-        display: none;
-    }
-
-    /* Показываем мобильную бегущую строку в хедере */
-    .mobile-marquee {
-        display: block;
-        border-radius: 16px;
-        margin: 8px 0 0 0;
+    /* Бегущая строка на мобильных — без скругления, отступ сверху */
+    .marquee-banner {
+        border-radius: 0;
+        margin: 10px 10px 0 10px;
+        border-radius: 12px;
     }
 
     /* Скрываем десктопный двухколоночный лейаут */
