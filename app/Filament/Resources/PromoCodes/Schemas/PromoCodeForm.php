@@ -157,8 +157,7 @@ class PromoCodeForm
                                     return [$user->city_id];
                                 }
                                 return null;
-                            })
-                            ->helperText('Оставьте пустым — промокод действует во всех городах'),
+                            }),
                         DatePicker::make('valid_from')
                             ->label('Срок действия (от)')
                             ->native(false)
