@@ -124,6 +124,7 @@ export interface PromoCodeValidation {
         quantity: number;
     }>;
     customer_phone?: string;
+    city_id?: number | null;
 }
 
 export interface PromoCodeResponse {

@@ -429,6 +429,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     quantity: item.quantity,
                 })),
                 customer_phone: phone && phone !== '+7' ? phone : undefined,
+                city_id: selectedCityId,
             });
 
             if (response.valid && response.calculation) {
