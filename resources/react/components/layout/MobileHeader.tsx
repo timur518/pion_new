@@ -6,7 +6,7 @@
  * - Расширяемая поисковая строка (справа)
  */
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCities } from '@/contexts';
 import { useCity, useStores, useModals } from '@/hooks';
@@ -118,6 +118,12 @@ const MobileHeader: React.FC = () => {
 
     const currentCity = cities.find(city => city.id === selectedCityId);
     const currentStore = stores.find(s => s.id === selectedStoreId) ?? (stores.length > 0 ? stores[0] : null);
+
+    // Бегущая строка из магазина текущего города
+    const marqueeText = useMemo(() => {
+        const activeStore = stores.find(s => s.marquee_active && s.marquee_text);
+        return activeStore?.marquee_text || null;
+    }, [stores]);
 
     const getCityDisplayText = () => {
         if (citiesLoading || !cityInitialized) {
@@ -252,6 +258,22 @@ const MobileHeader: React.FC = () => {
                     )}
                 </div>
             </div>
+
+            {/* Бегущая строка (мобильная версия) */}
+            {marqueeText && (
+                <div className="marquee-banner mobile-marquee">
+                    <div className="marquee-track">
+                        <span className="marquee-text">{marqueeText}</span>
+                        <span className="marquee-separator">✦</span>
+                        <span className="marquee-text">{marqueeText}</span>
+                        <span className="marquee-separator">✦</span>
+                        <span className="marquee-text">{marqueeText}</span>
+                        <span className="marquee-separator">✦</span>
+                        <span className="marquee-text">{marqueeText}</span>
+                        <span className="marquee-separator">✦</span>
+                    </div>
+                </div>
+            )}
         </header>
     );
 };

@@ -1006,6 +1006,11 @@ body {
     padding: 8px 0;
 }
 
+/* Мобильная бегущая строка — скрыта на десктопе */
+.mobile-marquee {
+    display: none;
+}
+
 .marquee-track {
     display: flex;
     white-space: nowrap;
@@ -1263,6 +1268,18 @@ body {
         margin: 0 0 20px 0;
         padding: 0;
         border: none;
+    }
+
+    /* Скрываем десктопную бегущую строку в баннерах */
+    .banner-carousel > .marquee-banner {
+        display: none;
+    }
+
+    /* Показываем мобильную бегущую строку в хедере */
+    .mobile-marquee {
+        display: block;
+        border-radius: 16px;
+        margin: 8px 0 0 0;
     }
 
     /* Скрываем десктопный двухколоночный лейаут */
