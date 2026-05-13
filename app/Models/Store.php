@@ -44,6 +44,8 @@ class Store extends Model
         'vat_code',
         'is_active',
         'sort_order',
+        'marquee_active',
+        'marquee_text',
     ];
 
     protected $casts = [
@@ -55,6 +57,7 @@ class Store extends Model
         'payment_online' => 'boolean',
         'vat_code' => VatCode::class,
         'is_active' => 'boolean',
+        'marquee_active' => 'boolean',
         'inn' => 'string',
         'ogrn' => 'string',
     ];

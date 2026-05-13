@@ -40,4 +40,9 @@ class PromoCode extends Model
     {
         return $this->belongsToMany(Category::class);
     }
+
+    public function cities(): BelongsToMany
+    {
+        return $this->belongsToMany(City::class);
+    }
 }

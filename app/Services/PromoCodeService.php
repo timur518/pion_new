@@ -72,6 +72,29 @@ class PromoCodeService
     }
 
     /**
+     * Проверка ограничения по городу
+     */
+    public function checkCity(PromoCode $promoCode, ?int $cityId): array
+    {
+        $promoCode->loadMissing('cities');
+
+        // Нет ограничений по городам — промокод действует везде
+        if ($promoCode->cities->isEmpty()) {
+            return ['valid' => true, 'message' => null];
+        }
+
+        if (!$cityId) {
+            return ['valid' => false, 'message' => 'Промокод действует только в определённых городах'];
+        }
+
+        if (!$promoCode->cities->contains('id', $cityId)) {
+            return ['valid' => false, 'message' => 'Промокод не действует в выбранном городе'];
+        }
+
+        return ['valid' => true, 'message' => null];
+    }
+
+    /**
      * Проверка минимальной суммы корзины
      */
     public function checkMinimumCartAmount(PromoCode $promoCode, float $subtotal): array
@@ -253,6 +276,7 @@ class PromoCodeService
      * @param string|null $customerPhone Телефон клиента (для проверки одноразового использования)
      * @param array<int, float> $productPrices [product_id => unit_price] — текущие цены товаров
      * @param array<int> $saleProductIds ID товаров у которых есть sale_price
+     * @param int|null $cityId ID города заказа (для проверки ограничения по городу)
      * @return array{valid: bool, message: string|null, promo_code: PromoCode|null, discount: float, total: float}
      */
     public function validateAndCalculate(
@@ -261,7 +285,8 @@ class PromoCodeService
         array $items = [],
         ?string $customerPhone = null,
         array $productPrices = [],
-        array $saleProductIds = []
+        array $saleProductIds = [],
+        ?int $cityId = null
     ): array {
         $fail = fn(string $message) => [
             'valid'      => false,
@@ -279,19 +304,25 @@ class PromoCodeService
 
         $promoCode = $validation['promo_code'];
 
-        // 2. Проверка минимальной суммы корзины
+        // 2. Проверка ограничения по городу
+        $cityCheck = $this->checkCity($promoCode, $cityId);
+        if (!$cityCheck['valid']) {
+            return $fail($cityCheck['message']);
+        }
+
+        // 3. Проверка минимальной суммы корзины
         $minCheck = $this->checkMinimumCartAmount($promoCode, $subtotal);
         if (!$minCheck['valid']) {
             return $fail($minCheck['message']);
         }
 
-        // 3. Проверка одноразового использования
+        // 4. Проверка одноразового использования
         $singleUseCheck = $this->checkSingleUse($promoCode, $customerPhone);
         if (!$singleUseCheck['valid']) {
             return $fail($singleUseCheck['message']);
         }
 
-        // 4. Исключить товары со скидкой (если опция включена)
+        // 5. Исключить товары со скидкой (если опция включена)
         $filtered = $this->filterOutSaleProducts($promoCode, $items, $productPrices, $saleProductIds);
         $items         = $filtered['items'];
         $productPrices = $filtered['productPrices'];
@@ -301,13 +332,13 @@ class PromoCodeService
             return $fail('Промокод не применяется к товарам со скидкой');
         }
 
-        // 5. Проверка применимости к товарам в корзине
+        // 6. Проверка применимости к товарам в корзине
         $applicability = $this->checkApplicability($promoCode, $items);
         if (!$applicability['valid']) {
             return $fail($applicability['message']);
         }
 
-        // 6. Рассчитать сумму, к которой применяется скидка
+        // 7. Рассчитать сумму, к которой применяется скидка
         $applicableSubtotal   = $subtotal;
         $applicableProductIds = $applicability['applicable_product_ids'];
 
@@ -331,7 +362,7 @@ class PromoCodeService
             }
         }
 
-        // 7. Расчёт скидки
+        // 8. Расчёт скидки
         $calculation = $this->calculateDiscount($promoCode, $applicableSubtotal);
 
         return [

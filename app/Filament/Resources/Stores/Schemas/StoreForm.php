@@ -408,6 +408,17 @@ class StoreForm
                                     ->footerActionsAlignment(Alignment::End),
                             ])
                             ->columns(2),
+
+                        Tab::make('Бег. строка')
+                            ->icon('heroicon-o-megaphone')
+                            ->schema([
+                                Toggle::make('marquee_active')
+                                    ->label('Активировать бегущую строчку')
+                                    ->default(false),
+                                TextInput::make('marquee_text')
+                                    ->label('Текст бегущей строки')
+                                    ->maxLength(255),
+                            ]),
                     ])
                     ->columnSpanFull(),
             ]);

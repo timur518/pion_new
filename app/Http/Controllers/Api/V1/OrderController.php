@@ -159,6 +159,7 @@ class OrderController extends Controller
                     items: $request->items,
                     customerPhone: $user->phone,
                     productPrices: $productPrices,
+                    cityId: $request->city_id ? (int) $request->city_id : null,
                 );
 
                 if (!$result['valid']) {

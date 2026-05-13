@@ -70,6 +70,9 @@ class PromoCodeController extends Controller
         // Телефон клиента (для проверки одноразового использования)
         $customerPhone = $request->input('customer_phone');
 
+        // ID города (для проверки ограничения по городу)
+        $cityId = $request->input('city_id') ? (int) $request->input('city_id') : null;
+
         // Валидация и расчет скидки
         $result = $this->promoCodeService->validateAndCalculate(
             code: $code,
@@ -78,6 +81,7 @@ class PromoCodeController extends Controller
             customerPhone: $customerPhone,
             productPrices: $productPrices,
             saleProductIds: $saleProductIds,
+            cityId: $cityId,
         );
 
         if (!$result['valid']) {

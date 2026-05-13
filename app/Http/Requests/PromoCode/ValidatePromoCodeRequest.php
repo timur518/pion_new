@@ -27,6 +27,7 @@ class ValidatePromoCodeRequest extends FormRequest
             'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
             'customer_phone' => ['nullable', 'string', 'max:30'],
+            'city_id' => ['nullable', 'integer', 'exists:cities,id'],
         ];
     }
 

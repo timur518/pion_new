@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\PromoCodes\Schemas;
 
+use App\Models\City;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -127,8 +128,34 @@ class PromoCodeForm
                     ])
                     ->columns(1),
 
-                Section::make('Срок действия')
+                Section::make('Ограничение действия')
                     ->schema([
+                        Select::make('cities')
+                            ->label('Города')
+                            ->relationship(
+                                'cities',
+                                'name',
+                                modifyQueryUsing: function ($query) {
+                                    $user = Auth::user();
+                                    if ($user && $user->hasRole('city_admin') && $user->city_id) {
+                                        $query->where('cities.id', $user->city_id);
+                                    } else {
+                                        $query->where('is_active', true)->orderBy('sort_order');
+                                    }
+                                    return $query;
+                                }
+                            )
+                            ->multiple()
+                            ->preload()
+                            ->searchable()
+                            ->default(function () {
+                                $user = Auth::user();
+                                if ($user && $user->hasRole('city_admin') && $user->city_id) {
+                                    return [$user->city_id];
+                                }
+                                return null;
+                            })
+                            ->helperText('Оставьте пустым — промокод действует во всех городах'),
                         DatePicker::make('valid_from')
                             ->label('Срок действия (от)')
                             ->native(false)
