@@ -13,20 +13,32 @@ export const useStores = (params?: StoreParams) => {
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
+        let cancelled = false;
+
         const fetchStores = async () => {
             try {
                 setLoading(true);
                 const data = await storeService.getStores(params);
-                setStores(data);
-                setError(null);
+                if (!cancelled) {
+                    setStores(data);
+                    setError(null);
+                }
             } catch (err: any) {
-                setError(err.message || 'Ошибка загрузки магазинов');
+                if (!cancelled) {
+                    setError(err.message || 'Ошибка загрузки магазинов');
+                }
             } finally {
-                setLoading(false);
+                if (!cancelled) {
+                    setLoading(false);
+                }
             }
         };
 
         fetchStores();
+
+        return () => {
+            cancelled = true;
+        };
     }, [params?.city_id]);
 
     return { stores, loading, error };
