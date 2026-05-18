@@ -312,7 +312,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     store_id: activeStore.id,
                     latitude: recipientData.latitude,
                     longitude: recipientData.longitude,
-                    subtotal: subtotal,
+                    subtotal: subtotal - discount,
                     delivery_time: recipientData.delivery_time || undefined,
                 });
 
@@ -352,6 +352,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
         clarifyWithRecipient,
         activeStore,
         subtotal,
+        discount,
     ]);
 
     const handleCustomerChange = (e: React.ChangeEvent<HTMLInputElement>) => {

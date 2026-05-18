@@ -209,12 +209,12 @@ class OrderController extends Controller
                         ], 422);
                     }
 
-                    // Рассчитываем стоимость доставки
+                    // Рассчитываем стоимость доставки (с учетом скидки по промокоду)
                     $deliveryResult = $this->deliveryService->calculateDeliveryCost(
                         latitude: (float) $request->delivery_latitude,
                         longitude: (float) $request->delivery_longitude,
                         storeId: $store->id,
-                        subtotal: $subtotal,
+                        subtotal: $subtotal - $discount,
                         deliveryTime: $request->delivery_time
                     );
 
