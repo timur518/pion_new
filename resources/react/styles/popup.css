@@ -2293,6 +2293,7 @@
     gap: 10px;
     overflow-y: auto;
     padding-right: 5px;
+    border-radius:16px;
 }
 
 /* Скрываем полоску прокрутки для левой колонки */
