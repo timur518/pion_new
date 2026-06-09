@@ -45,8 +45,7 @@
     @duplication-started.window="startPolling()"
 >
     <template x-if="progress">
-        <div class="mb-6 rounded-xl overflow-hidden"
-             style="box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid rgba(0,0,0,0.08);">
+        <div style="margin-bottom: 24px; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06); border: 1px solid rgba(0,0,0,0.07);">
 
             {{-- Цветная полоска сверху --}}
             <div style="height: 4px;"
