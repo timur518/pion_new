@@ -22,3 +22,9 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/midea-bot/.env.example
+/midea-bot/bot.php
+/midea-bot/composer.json
+/midea-bot/products.csv
+/midea-bot/start.sh
+/midea-bot/upload.php

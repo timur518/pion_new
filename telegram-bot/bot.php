@@ -172,7 +172,7 @@ function sendTelegram(Client $http, string $token, int $chatId, string $text, ?i
     $payload = [
         'chat_id'    => $chatId,
         'text'       => $text,
-        'parse_mode' => 'Markdown',
+        'parse_mode' => 'HTML',
     ];
     if ($replyToMessageId) {
         $payload['reply_to_message_id'] = $replyToMessageId;
