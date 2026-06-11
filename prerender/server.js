@@ -13,7 +13,7 @@ const prerender = require('prerender');
 
 const server = prerender({
     port: process.env.PORT || 3000,
-    chromeLocation: '/usr/bin/chromium-browser',
+    chromeLocation: '/root/.cache/puppeteer/chrome/linux-148.0.7778.97/chrome-linux64/chrome',
 
     // Ждём до 15 секунд пока React отрендерит страницу
     pageLoadTimeout: 15000,
