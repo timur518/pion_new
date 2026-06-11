@@ -3124,8 +3124,6 @@ body {
 /* Название статьи */
 .blog-card-title {
     font-size: 15px;
-    font-weight: 600;
-    line-height: 1.35;
     color: #1a1a1a;
     margin: 0;
     display: -webkit-box;
