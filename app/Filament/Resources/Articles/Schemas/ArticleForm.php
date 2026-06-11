@@ -35,16 +35,6 @@ class ArticleForm
                             ->validationMessages([
                                 'required' => 'Введите название статьи',
                             ]),
-                        TextInput::make('slug')
-                            ->label('Slug')
-                            ->required()
-                            ->maxLength(255)
-                            ->unique(ignoreRecord: true)
-                            ->helperText('URL-идентификатор статьи (генерируется автоматически)')
-                            ->validationMessages([
-                                'required' => 'Введите slug',
-                                'unique' => 'Такой slug уже существует',
-                            ]),
                         FileUpload::make('image')
                             ->label('Обложка статьи')
                             ->image()
@@ -97,6 +87,16 @@ class ArticleForm
                             })
                             ->dehydrated()
                             ->helperText('Оставьте пустым для отображения во всех городах'),
+                        TextInput::make('slug')
+                            ->label('Slug')
+                            ->required()
+                            ->maxLength(255)
+                            ->unique(ignoreRecord: true)
+                            ->helperText('URL-идентификатор статьи (генерируется автоматически)')
+                            ->validationMessages([
+                                'required' => 'Введите slug',
+                                'unique' => 'Такой slug уже существует',
+                            ]),
                     ])
                     ->columns(1),
             ]);
