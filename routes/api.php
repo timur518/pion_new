@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AddressController;
+use App\Http\Controllers\Api\V1\ArticleController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BannerController;
 use App\Http\Controllers\Api\V1\CategoryController;
@@ -27,6 +28,8 @@ Route::prefix('v1')->group(function () {
     Route::get('/stores/{id}/delivery-zones', [StoreController::class, 'deliveryZones']);
     Route::get('/products', [ProductController::class, 'index']);
     Route::get('/products/{id}', [ProductController::class, 'show']);
+    Route::get('/articles', [ArticleController::class, 'index']);
+    Route::get('/articles/{slug}', [ArticleController::class, 'show']);
 
     // Промокоды
     Route::post('/promo-codes/validate', [PromoCodeController::class, 'validate']);
