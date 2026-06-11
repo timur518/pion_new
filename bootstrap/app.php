@@ -19,6 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return route('filament.admin.auth.login');
         });
+
+        // Пререндеринг SPA для поисковых ботов
+        $middleware->web(append: [
+            \App\Http\Middleware\PrerenderMiddleware::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
