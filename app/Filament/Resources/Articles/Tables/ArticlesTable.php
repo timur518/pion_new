@@ -43,6 +43,9 @@ class ArticlesTable
                     ->dateTime('d.m.Y H:i')
                     ->sortable(),
             ])
+            ->emptyStateHeading('Статей пока нет')
+            ->emptyStateDescription('Создайте первую статью для блога — она появится здесь')
+            ->emptyStateIcon('heroicon-o-document-text')
             ->filters([
                 //
             ])
