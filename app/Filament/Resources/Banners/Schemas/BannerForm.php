@@ -28,6 +28,10 @@ class BannerForm
                             ->directory('banners')
                             ->visibility('public')
                             ->imageEditor()
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+                            ->imagePreviewHeight('250')
+                            ->optimize('webp', 85)
+                            ->maxImageWidth(1024)
                             ->helperText('Рекомендуемый формат 3:4')
                             ->validationMessages([
                                 'required' => 'Загрузите изображение баннера',
