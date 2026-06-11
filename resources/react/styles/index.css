@@ -3075,3 +3075,236 @@ body {
         font-size: 11px;
     }
 }
+
+
+/* ============================================
+   BLOG - Блог и статьи
+   ============================================ */
+
+/* Сетка карточек блога — 3 колонки */
+.blog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 20px;
+}
+
+/* Карточка статьи */
+.blog-card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid #EDEDED;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.blog-card:hover {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+}
+
+/* Обложка карточки */
+.blog-card-image {
+    width: 100%;
+    height: 200px;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    border-radius: 16px 16px 0 0;
+}
+
+/* Тело карточки */
+.blog-card-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+    padding: 14px 16px 14px;
+}
+
+/* Название статьи */
+.blog-card-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #1a1a1a;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Ссылка "Читать полностью" */
+.blog-card-link {
+    display: block;
+    text-align: right;
+    font-size: 12px;
+    color: #999;
+    margin-top: 10px;
+}
+
+.blog-card:hover .blog-card-link {
+    color: #666;
+}
+
+/* Скелетоны блога */
+.blog-card-skeleton {
+    border-radius: 16px;
+    border: 1px solid #EDEDED;
+    overflow: hidden;
+}
+
+.blog-card-skeleton-image {
+    width: 100%;
+    height: 200px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite;
+}
+
+.blog-card-skeleton-title {
+    height: 18px;
+    margin: 14px 16px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite;
+}
+
+/* --- Страница статьи --- */
+
+.article-title {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #1a1a1a;
+    margin: 16px 0 20px;
+}
+
+.article-cover {
+    width: 100%;
+    margin-bottom: 24px;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.article-cover-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+}
+
+.article-body {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #333;
+}
+
+.article-body p {
+    margin-bottom: 14px;
+}
+
+.article-body h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 28px 0 12px;
+}
+
+.article-body h3 {
+    font-size: 17px;
+    font-weight: 600;
+    margin: 24px 0 10px;
+}
+
+.article-body img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+    margin: 16px 0;
+}
+
+.article-body ul,
+.article-body ol {
+    padding-left: 24px;
+    margin-bottom: 14px;
+}
+
+.article-body li {
+    margin-bottom: 6px;
+}
+
+.article-body a {
+    color: #2563eb;
+    text-decoration: underline;
+}
+
+.article-body blockquote {
+    border-left: 3px solid #ddd;
+    padding-left: 16px;
+    margin: 16px 0;
+    color: #666;
+    font-style: italic;
+}
+
+/* Скелетон статьи */
+.article-skeleton-title {
+    height: 28px;
+    width: 60%;
+    margin: 16px 0 20px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite;
+}
+
+.article-skeleton-image {
+    width: 100%;
+    height: 300px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite;
+}
+
+.article-skeleton-text {
+    height: 14px;
+    width: 100%;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite;
+}
+
+.article-skeleton-text.short {
+    width: 70%;
+}
+
+/* --- Адаптив блога --- */
+
+@media (max-width: 1024px) {
+    .blog-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .blog-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .article-title {
+        font-size: 21px;
+    }
+
+    .article-body {
+        font-size: 14px;
+    }
+}

@@ -36,3 +36,6 @@ export * from './address';
 // Order
 export * from './order';
 
+// Article
+export * from './article';
+

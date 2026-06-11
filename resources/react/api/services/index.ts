@@ -14,4 +14,5 @@ export { authService } from './authService';
 export { addressService } from './addressService';
 export { orderService } from './orderService';
 export { yandexMetrikaService } from './yandexMetrikaService';
+export { articleService } from './articleService';
 

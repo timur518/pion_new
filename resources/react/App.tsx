@@ -12,6 +12,8 @@ import HomePage from '@/pages/HomePage';
 import CategoryPage from '@/pages/CategoryPage';
 import TagPage from '@/pages/TagPage';
 import ProductPage from '@/pages/ProductPage';
+import BlogPage from '@/pages/BlogPage';
+import ArticlePage from '@/pages/ArticlePage';
 
 function App() {
     // Автоматическое отслеживание UTM-меток при загрузке страницы
@@ -36,6 +38,10 @@ function App() {
 
                                             {/* Страница тега */}
                                             <Route path="/tag/:id" element={<TagPage />} />
+
+                                            {/* Блог */}
+                                            <Route path="/blog" element={<BlogPage />} />
+                                            <Route path="/blog/:slug" element={<ArticlePage />} />
 
                                             {/* Страница товара */}
                                             <Route path="/:categorySlug/:productId" element={<ProductPage />} />

@@ -75,5 +75,9 @@ export const API_ENDPOINTS = {
     // Заказы
     ORDERS: '/orders',
     ORDER_DETAIL: (id: number) => `/orders/${id}`,
+
+    // Статьи блога
+    ARTICLES: '/articles',
+    ARTICLE_DETAIL: (slug: string) => `/articles/${slug}`,
 } as const;
 
