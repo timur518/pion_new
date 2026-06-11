@@ -3187,9 +3187,10 @@ body {
 
 .article-cover-img {
     width: 100%;
-    height: auto;
+    max-height: 400px;
     display: block;
     object-fit: cover;
+    object-position: center;
 }
 
 .article-body {
