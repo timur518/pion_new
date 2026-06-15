@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AddressController;
 use App\Http\Controllers\Api\V1\ArticleController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\YandexAuthController;
 use App\Http\Controllers\Api\V1\BannerController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\CityController;
@@ -42,6 +43,10 @@ Route::prefix('v1')->group(function () {
         Route::post('/register', [AuthController::class, 'register']);
         Route::post('/login', [AuthController::class, 'login']);
         Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+
+        // Яндекс OAuth
+        Route::get('/yandex/redirect', [YandexAuthController::class, 'redirect']);
+        Route::post('/yandex/callback', [YandexAuthController::class, 'callback']);
 
         // Защищенные маршруты аутентификации
         Route::middleware('auth:sanctum')->group(function () {

@@ -36,6 +36,7 @@ class User extends Authenticatable implements FilamentUser
         'phone',
         'password',
         'city_id',
+        'yandex_id',
     ];
 
     public function city(): BelongsTo
