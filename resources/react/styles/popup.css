@@ -411,10 +411,10 @@
     display: none;
 }
 
-/* Основной контейнер с 3 колонками */
+/* Основной контейнер с 2 колонками */
 .product-modal-content {
     display: grid;
-    grid-template-columns: 350px 324px 210px;
+    grid-template-columns: 350px 1fr;
     gap: 0;
     height: 550px;
 }
@@ -802,39 +802,7 @@
 }
 
 
-/* Колонка 3: Рекомендации */
-.product-modal-recommendations {
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
-    height: 550px;
-    max-height: 550px;
-    /* Скрываем скроллбар, но оставляем скролл */
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE и Edge */
-}
 
-.product-modal-recommendations::-webkit-scrollbar {
-    display: none; /* Chrome, Safari, Opera */
-}
-
-.product-modal-recommendations-title {
-    font-family: 'Century Gothic', sans-serif;
-    font-size: 16px;
-    color: #222222;
-    margin-bottom: 16px;
-}
-
-.product-modal-recommendations-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
-}
-
-.product-modal-recommendations .product-image-container {
-    aspect-ratio: 1 / 1;
-}
 
 /* ============================================
    PROFILE MODAL - Модальное окно профиля
@@ -3445,37 +3413,6 @@
         display: none;
     }
 
-    /* Рекомендации */
-    .product-modal-recommendations {
-        padding: 20px;
-        height: auto;
-        overflow-y: visible;
-        flex-shrink: 0;
-        width: 100%;
-    }
-
-    .product-modal-recommendations-title {
-        margin-bottom: 12px;
-    }
-
-    .product-modal-recommendations-grid {
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-    }
-
-    /* Уменьшаем отступ между названием и кнопкой в карточках рекомендаций */
-    .product-modal-recommendations .product-info {
-        flex: 0;
-    }
-
-    .product-modal-recommendations .product-name {
-        margin-bottom: 8px;
-    }
-
-    .product-modal-recommendations .product-add-button {
-        margin-top: 0;
-    }
-
     /* Футер - прижат к низу модального окна */
     .product-modal-mobile-footer {
         display: flex;
@@ -3494,9 +3431,6 @@
     .modal-container.mobile-slide-up:has(.product-modal-wrapper) {
         height: 80vh;
         max-height: 80vh;
-    }
-    .product-modal-recommendations {
-        padding: 0 20px 16px 20px;
     }
     .product-modal-title {margin-bottom:20px}
 }

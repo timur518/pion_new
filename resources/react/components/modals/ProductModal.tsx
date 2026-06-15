@@ -1,14 +1,13 @@
 /**
  * ProductModal - Модальное окно с подробной информацией о товаре
- * 3 колонки: слайдер фото | информация | рекомендации
+ * 2 колонки: слайдер фото | информация
  */
 
 import React, { useState, useEffect } from 'react';
 import Modal from './Modal';
 import ProductModalSkeleton from './ProductModalSkeleton';
 import { Product } from '@/api/types';
-import { useProductDetail, useProducts, useCart, useCity } from '@/hooks';
-import ProductCard from '../blocks/ProductCard';
+import { useProductDetail, useCart } from '@/hooks';
 import { Close } from '@/components/icons';
 import { yandexMetrikaService } from '@/api/services';
 import heightIcon from '/public/images/icons/height.svg';
@@ -34,8 +33,6 @@ const ProductModal: React.FC<ProductModalProps> = ({
     const [startY, setStartY] = useState(0);
 
     const { product: productDetail, loading } = useProductDetail(product?.id || null);
-    const { selectedCityId } = useCity();
-    const { products: recommendations } = useProducts({ limit: 12, category_id: 15, city_id: selectedCityId || undefined, sort_by: 'price', sort_order: 'asc' });
     const { addItem } = useCart();
 
     // Проверяем, есть ли у product массив images (если он передан как ProductDetail из ProductPage)
@@ -373,26 +370,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                     </div>
                 </div>
 
-                {/* Колонка 3: Рекомендации */}
-                <div className="product-modal-recommendations">
-                    <h3 className="product-modal-recommendations-title">Добавить к заказу?</h3>
-                    <div className="product-modal-recommendations-grid">
-                        {recommendations.map((rec) => (
-                            <ProductCard
-                                key={rec.id}
-                                product={rec}
-                                onClick={() => {}}
-                                onAddToCart={(p) => addItem({
-                                    id: p.id,
-                                    name: p.name,
-                                    price: p.sale_price || p.price,
-                                    quantity: 1,
-                                    image: p.image,
-                                })}
-                            />
-                        ))}
-                    </div>
-                </div>
+
                 </div>
 
                 {/* Sticky футер с количеством и кнопкой (только на мобильных) */}
