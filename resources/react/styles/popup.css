@@ -815,11 +815,6 @@
     position: relative;
 }
 
-/* Кнопка закрытия на мобильных (скрыта на десктопе) */
-.extras-modal-mobile-close {
-    display: none;
-}
-
 /* Основной контейнер с 2 колонками */
 .extras-modal-content {
     display: grid;
@@ -865,11 +860,6 @@
     font-family: 'Century Gothic', sans-serif;
     font-size: 16px;
     color: #222222;
-}
-
-/* Кнопка закрытия (десктоп, во второй колонке) */
-.extras-modal-close {
-    flex-shrink: 0;
 }
 
 /* Сетка товаров внутри колонки */
@@ -3534,20 +3524,6 @@
     .modal-container.mobile-slide-up:has(.extras-modal-wrapper) {
         height: 90vh;
         max-height: 90vh;
-    }
-
-    /* Кнопка закрытия на мобильных */
-    .extras-modal-mobile-close {
-        display: flex;
-        position: absolute;
-        top: 15px;
-        right: 15px;
-        z-index: 10;
-    }
-
-    /* Скрываем десктопную кнопку закрытия */
-    .extras-modal-close {
-        display: none;
     }
 
     /* Одна колонка на мобильных */

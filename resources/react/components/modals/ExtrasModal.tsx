@@ -9,7 +9,6 @@ import Modal from './Modal';
 import { Product } from '@/api/types';
 import { useCart } from '@/hooks';
 import ProductCard from '../blocks/ProductCard';
-import { Close } from '@/components/icons';
 
 interface ExtrasModalProps {
     isOpen: boolean;
@@ -37,16 +36,8 @@ const ExtrasModal: React.FC<ExtrasModalProps> = ({ isOpen, onClose, cards, toys,
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} size="full" mobileSlideUp={true}>
+        <Modal isOpen={isOpen} onClose={onClose} size="full" mobileSlideUp={true} title="Улучшить подарок">
             <div className="extras-modal-wrapper">
-                {/* Кнопка закрытия (только на мобильных) */}
-                <button
-                    onClick={onClose}
-                    className="extras-modal-mobile-close btn-circle-35 bg-white"
-                >
-                    <Close className="product-modal-close-icon" />
-                </button>
-
                 <div className="extras-modal-content">
                     {/* Колонка 1: Открытки */}
                     <div className="extras-modal-column">
@@ -73,12 +64,6 @@ const ExtrasModal: React.FC<ExtrasModalProps> = ({ isOpen, onClose, cards, toys,
                     <div className="extras-modal-column">
                         <div className="extras-modal-column-header">
                             <h3 className="extras-modal-column-title">Игрушки</h3>
-                            <button
-                                onClick={onClose}
-                                className="extras-modal-close btn-circle-35 bg-white"
-                            >
-                                <Close className="product-modal-close-icon" />
-                            </button>
                         </div>
                         <div className="extras-modal-grid">
                             {toysLoading ? (
