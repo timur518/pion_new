@@ -18,6 +18,7 @@ interface ProductModalProps {
     onClose: () => void;
     product: Product | null;
     onAddToCart?: (product: Product, quantity: number) => void;
+    onAfterAddToCart?: (product: Product) => void;
 }
 
 const ProductModal: React.FC<ProductModalProps> = ({
@@ -25,6 +26,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
     onClose,
     product,
     onAddToCart,
+    onAfterAddToCart,
 }) => {
     const [quantity, setQuantity] = useState(1);
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -90,6 +92,9 @@ const ProductModal: React.FC<ProductModalProps> = ({
             });
         }
         onClose();
+        if (onAfterAddToCart) {
+            onAfterAddToCart(detail);
+        }
     };
 
     // Обработчики для drag-to-scroll

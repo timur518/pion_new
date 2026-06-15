@@ -20,6 +20,7 @@ import {
     CartModal,
     DeliveryPickupModal,
 } from '@/components/modals';
+import ExtrasModal, { EXTRAS_CATEGORY_IDS } from '@/components/modals/ExtrasModal';
 import CookieConsentBanner from '@/components/modals/legal-modals/CookieConsentBanner';
 import { MobileBottomMenu } from '@/components';
 
@@ -70,6 +71,7 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
     const [categoriesModalOpen, setCategoriesModalOpen] = useState(false);
     const [cartModalOpen, setCartModalOpen] = useState(false);
     const [deliveryPickupModalOpen, setDeliveryPickupModalOpen] = useState(false);
+    const [extrasModalOpen, setExtrasModalOpen] = useState(false);
 
     // Авто-открытие выбора города при первом визите (нет куки и не авторизован)
     useEffect(() => {
@@ -141,6 +143,18 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
     const openCartModal = useCallback(() => setCartModalOpen(true), []);
     const openDeliveryPickupModal = useCallback(() => setDeliveryPickupModalOpen(true), []);
 
+    // Открытие попапа доп товаров после добавления в корзину
+    const handleAfterAddToCart = useCallback((product: Product) => {
+        // Проверяем, что товар НЕ из категорий доп товаров (21-24)
+        const isExtrasProduct = product.categories?.some(
+            (cat) => EXTRAS_CATEGORY_IDS.includes(cat.id)
+        );
+        if (!isExtrasProduct) {
+            // Небольшая задержка чтобы ProductModal успел закрыться
+            setTimeout(() => setExtrasModalOpen(true), 350);
+        }
+    }, []);
+
     const closeAllModals = useCallback(() => {
         setAuthModalOpen(false);
         setProfileModalOpen(false);
@@ -150,6 +164,7 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
         setCategoriesModalOpen(false);
         setCartModalOpen(false);
         setDeliveryPickupModalOpen(false);
+        setExtrasModalOpen(false);
     }, []);
 
     // Обработчики
@@ -336,6 +351,12 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
                 isOpen={productModalOpen}
                 onClose={() => setProductModalOpen(false)}
                 product={selectedProduct}
+                onAfterAddToCart={handleAfterAddToCart}
+            />
+
+            <ExtrasModal
+                isOpen={extrasModalOpen}
+                onClose={() => setExtrasModalOpen(false)}
             />
 
             <CheckoutModal
