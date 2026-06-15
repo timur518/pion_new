@@ -13,6 +13,7 @@ import ProductCard from '../blocks/ProductCard';
 interface ExtrasModalProps {
     isOpen: boolean;
     onClose: () => void;
+    onSkip: () => void;
     cards: Product[];
     toys: Product[];
     cardsLoading: boolean;
@@ -21,7 +22,7 @@ interface ExtrasModalProps {
 
 const EXTRAS_CATEGORY_IDS = [21, 22, 23, 24];
 
-const ExtrasModal: React.FC<ExtrasModalProps> = ({ isOpen, onClose, cards, toys, cardsLoading, toysLoading }) => {
+const ExtrasModal: React.FC<ExtrasModalProps> = ({ isOpen, onClose, onSkip, cards, toys, cardsLoading, toysLoading }) => {
     const { addItem } = useCart();
 
     const handleAddToCart = (product: any) => {
@@ -90,6 +91,16 @@ const ExtrasModal: React.FC<ExtrasModalProps> = ({ isOpen, onClose, cards, toys,
                             )}
                         </div>
                     </div>
+                </div>
+
+                {/* Sticky футер (только мобилка) */}
+                <div className="extras-modal-mobile-footer">
+                    <button
+                        onClick={onSkip}
+                        className="extras-modal-skip-button"
+                    >
+                        Без улучшений
+                    </button>
                 </div>
             </div>
         </Modal>

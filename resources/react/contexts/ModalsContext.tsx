@@ -366,6 +366,10 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
             <ExtrasModal
                 isOpen={extrasModalOpen}
                 onClose={() => setExtrasModalOpen(false)}
+                onSkip={() => {
+                    setExtrasModalOpen(false);
+                    setCartModalOpen(true);
+                }}
                 cards={extrasCards}
                 toys={extrasToys}
                 cardsLoading={extrasCardsLoading}

@@ -900,6 +900,33 @@
     color: #737373;
 }
 
+/* Sticky футер (скрыт на десктопе) */
+.extras-modal-mobile-footer {
+    display: none;
+}
+
+.extras-modal-skip-button {
+    width: 100%;
+    padding: 16px;
+    border-radius: 16px;
+    background-color: #CF0025;
+    border: none;
+    font-family: 'Century Gothic', sans-serif;
+    font-size: 14px;
+    color: #F2DBE3;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.extras-modal-skip-button:hover {
+    opacity: 0.9;
+}
+
+.extras-modal-skip-button:active {
+    opacity: 0.8;
+}
+
+
 
 /* ============================================
    PROFILE MODAL - Модальное окно профиля
@@ -3567,6 +3594,16 @@
     .extras-modal-grid {
         grid-template-columns: 1fr 1fr;
         gap: 10px;
+    }
+
+    /* Футер - прижат к низу */
+    .extras-modal-mobile-footer {
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        background-color: #F3F3F3;
+        padding: 16px 20px 20px 20px;
+        border-radius: 24px 24px 0 0;
     }
 
 }
