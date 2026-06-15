@@ -6,6 +6,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks';
+import { CookieManager } from '@/api/utils/cookieManager';
 
 const YandexCallbackPage: React.FC = () => {
     const [searchParams] = useSearchParams();
@@ -25,7 +26,8 @@ const YandexCallbackPage: React.FC = () => {
 
         processedRef.current = true;
 
-        loginWithYandex(code)
+        const cityId = CookieManager.getCityId();
+        loginWithYandex(code, cityId)
             .then(() => {
                 navigate('/', { replace: true });
             })

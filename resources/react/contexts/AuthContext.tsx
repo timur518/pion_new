@@ -16,7 +16,7 @@ interface AuthContextType {
     getProfile: () => Promise<void>;
     updateProfile: (data: UpdateProfileData) => Promise<void>;
     changePassword: (data: ChangePasswordData) => Promise<void>;
-    loginWithYandex: (code: string) => Promise<void>;
+    loginWithYandex: (code: string, cityId?: number | null) => Promise<void>;
     isAuthenticated: () => boolean;
     clearError: () => void;
 }
@@ -124,11 +124,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         }
     };
 
-    const loginWithYandex = async (code: string) => {
+    const loginWithYandex = async (code: string, cityId?: number | null) => {
         try {
             setLoading(true);
             setError(null);
-            const response = await authService.loginWithYandex(code);
+            const response = await authService.loginWithYandex(code, cityId);
             setUser(response.user);
         } catch (err: any) {
             setError(err.message || 'Ошибка входа через Яндекс');

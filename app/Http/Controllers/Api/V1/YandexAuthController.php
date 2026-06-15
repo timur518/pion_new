@@ -36,6 +36,7 @@ class YandexAuthController extends Controller
     {
         $request->validate([
             'code' => ['required', 'string'],
+            'city_id' => ['nullable', 'integer', 'exists:cities,id'],
         ]);
 
         // 1. Обмениваем code на access_token
@@ -106,6 +107,7 @@ class YandexAuthController extends Controller
                 'phone' => $phone,
                 'yandex_id' => $yandexId,
                 'password' => null,
+                'city_id' => $request->city_id,
             ]);
 
             $user->assignRole('customer');

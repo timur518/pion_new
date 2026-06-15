@@ -123,10 +123,10 @@ export const authService = {
     /**
      * Вход через Яндекс (обмен code на токен)
      */
-    async loginWithYandex(code: string): Promise<AuthResponse> {
+    async loginWithYandex(code: string, cityId?: number | null): Promise<AuthResponse> {
         const response = await apiClient.post<AuthResponse>(
             API_ENDPOINTS.AUTH.YANDEX_CALLBACK,
-            { code }
+            { code, city_id: cityId || undefined }
         );
 
         // Сохраняем токен
