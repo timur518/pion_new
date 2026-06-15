@@ -104,23 +104,6 @@ const LoginForm: React.FC<LoginFormProps> = ({
                     </div>
                 )}
 
-                {/* Переключение на регистрацию */}
-                <div className="auth-form-switch">
-                    <span className="auth-form-switch-text">
-                        Нет аккаунта?<br />
-                        <button
-                            type="button"
-                            onClick={() => {
-                                clearError();
-                                onSwitchToRegister();
-                            }}
-                            className="auth-form-switch-link"
-                        >
-                            Зарегистрироваться
-                        </button>
-                    </span>
-                </div>
-
                 {/* Кнопка входа */}
                 <button
                     type="submit"
@@ -150,11 +133,29 @@ const LoginForm: React.FC<LoginFormProps> = ({
                         }
                     }}
                 >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M13.32 7.666h-.924c-1.694 0-2.585.858-2.585 2.123 0 1.43.616 2.09 1.893 2.981l1.056.726-3.014 4.504H7.718l2.75-4.043C9.2 13.018 8.283 11.907 8.283 10.009c0-2.354 1.628-3.897 4.112-3.897H15.5V18h-2.18V7.666z" fill="currentColor"/>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="12" cy="12" r="11" fill="#FC3F1D"/>
+                        <path d="M13.32 7.666h-.924c-1.694 0-2.585.858-2.585 2.123 0 1.43.616 2.09 1.893 2.981l1.056.726-3.014 4.504H7.718l2.75-4.043C9.2 13.018 8.283 11.907 8.283 10.009c0-2.354 1.628-3.897 4.112-3.897H15.5V18h-2.18V7.666z" fill="#FFFFFF"/>
                     </svg>
                     Войти через Яндекс ID
                 </button>
+
+                {/* Переключение на регистрацию */}
+                <div className="auth-form-switch">
+                    <span className="auth-form-switch-text">
+                        Нет аккаунта?<br />
+                        <button
+                            type="button"
+                            onClick={() => {
+                                clearError();
+                                onSwitchToRegister();
+                            }}
+                            className="auth-form-switch-link"
+                        >
+                            Зарегистрироваться
+                        </button>
+                    </span>
+                </div>
             </form>
         </div>
     );
