@@ -344,8 +344,8 @@
 /* Размер для ProductModal */
 .modal-container.max-w-7xl {
     width: 764px;
-    height: 550px;
-    max-height: 550px;
+    height: 610px;
+    max-height: 610px;
 }
 
 /* Размер для ProfileModal */
@@ -416,7 +416,7 @@
     display: grid;
     grid-template-columns: 350px 414px;
     gap: 0;
-    height: 550px;
+    height: 610px;
 }
 
 /* Колонка 1: Слайдер фотографий */
@@ -426,7 +426,7 @@
     padding: 20px 0 20px 20px;
     display: flex;
     flex-direction: column;
-    height: 550px;
+    height: 610px;
 }
 
 .product-modal-slider-wrapper {
@@ -600,8 +600,8 @@
     display: flex;
     flex-direction: column;
     overflow-y: auto;
-    height: 550px;
-    max-height: 550px;
+    height: 610px;
+    max-height: 610px;
 }
 
 /* Заголовок и кнопка закрыть */
@@ -808,11 +808,20 @@
    EXTRAS MODAL - Модальное окно доп товаров
    ============================================ */
 
+.modal-body:has(.extras-modal-wrapper) {
+    padding: 0;
+    height: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
 .extras-modal-wrapper {
     display: flex;
     flex-direction: column;
     height: 100%;
-    position: relative;
+    overflow: hidden;
 }
 
 /* Заголовок попапа */
