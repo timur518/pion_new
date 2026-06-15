@@ -414,7 +414,7 @@
 /* Основной контейнер с 2 колонками */
 .product-modal-content {
     display: grid;
-    grid-template-columns: 350px 1fr;
+    grid-template-columns: 350px 414px;
     gap: 0;
     height: 550px;
 }
