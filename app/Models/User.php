@@ -6,6 +6,7 @@ namespace App\Models;
 use App\Traits\BelongsToCity;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -57,6 +58,47 @@ class User extends Authenticatable implements FilamentUser
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    /**
+     * Форматирование телефона в единый формат +7(XXX)XXX-XX-XX
+     */
+    protected function phone(): Attribute
+    {
+        return Attribute::make(
+            set: function (?string $value) {
+                if (!$value) {
+                    return null;
+                }
+
+                // Оставляем только цифры
+                $digits = preg_replace('/\D/', '', $value);
+
+                // Если начинается с 8, заменяем на 7
+                if (strlen($digits) === 11 && str_starts_with($digits, '8')) {
+                    $digits = '7' . substr($digits, 1);
+                }
+
+                // Если 10 цифр (без кода страны), добавляем 7
+                if (strlen($digits) === 10) {
+                    $digits = '7' . $digits;
+                }
+
+                // Если не 11 цифр — вернуть как есть
+                if (strlen($digits) !== 11) {
+                    return $value;
+                }
+
+                // Форматируем: +7(XXX)XXX-XX-XX
+                return sprintf(
+                    '+7(%s)%s-%s-%s',
+                    substr($digits, 1, 3),
+                    substr($digits, 4, 3),
+                    substr($digits, 7, 2),
+                    substr($digits, 9, 2)
+                );
+            },
+        );
     }
 
     /**
