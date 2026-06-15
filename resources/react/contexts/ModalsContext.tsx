@@ -8,7 +8,7 @@ import React, { createContext, useContext, useState, useCallback, useEffect } fr
 import { Product } from '@/api/types';
 import { TokenManager } from '@/api/utils/tokenManager';
 import { getUtmFromCookies } from '@/api/utils/utmManager';
-import { useAuth, useCart, useCity, useStores } from '@/hooks';
+import { useAuth, useCart, useCity, useStores, useProducts } from '@/hooks';
 import { orderService, yandexMetrikaService } from '@/api/services';
 import {
     AuthModal,
@@ -143,17 +143,26 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
     const openCartModal = useCallback(() => setCartModalOpen(true), []);
     const openDeliveryPickupModal = useCallback(() => setDeliveryPickupModalOpen(true), []);
 
+    // Предзагрузка доп товаров (открытки и игрушки) для текущего города
+    const { products: extrasCards, loading: extrasCardsLoading } = useProducts(
+        { category_id: 21, city_id: selectedCityId || undefined, sort_by: 'price', sort_order: 'asc', limit: 12 }
+    );
+    const { products: extrasToys, loading: extrasToysLoading } = useProducts(
+        { category_id: 24, city_id: selectedCityId || undefined, sort_by: 'price', sort_order: 'asc', limit: 12 }
+    );
+
     // Открытие попапа доп товаров после добавления в корзину
     const handleAfterAddToCart = useCallback((product: Product) => {
         // Проверяем, что товар НЕ из категорий доп товаров (21-24)
         const isExtrasProduct = product.categories?.some(
             (cat) => EXTRAS_CATEGORY_IDS.includes(cat.id)
         );
-        if (!isExtrasProduct) {
+        // Открываем только если товар не из доп категорий И обе категории имеют товары
+        if (!isExtrasProduct && extrasCards.length > 0 && extrasToys.length > 0) {
             // Небольшая задержка чтобы ProductModal успел закрыться
             setTimeout(() => setExtrasModalOpen(true), 350);
         }
-    }, []);
+    }, [extrasCards.length, extrasToys.length]);
 
     const closeAllModals = useCallback(() => {
         setAuthModalOpen(false);
@@ -357,6 +366,10 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
             <ExtrasModal
                 isOpen={extrasModalOpen}
                 onClose={() => setExtrasModalOpen(false)}
+                cards={extrasCards}
+                toys={extrasToys}
+                cardsLoading={extrasCardsLoading}
+                toysLoading={extrasToysLoading}
             />
 
             <CheckoutModal

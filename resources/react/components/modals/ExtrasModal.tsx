@@ -6,30 +6,24 @@
 
 import React from 'react';
 import Modal from './Modal';
-import { useProducts, useCart, useCity } from '@/hooks';
+import { Product } from '@/api/types';
+import { useCart } from '@/hooks';
 import ProductCard from '../blocks/ProductCard';
 import { Close } from '@/components/icons';
 
 interface ExtrasModalProps {
     isOpen: boolean;
     onClose: () => void;
+    cards: Product[];
+    toys: Product[];
+    cardsLoading: boolean;
+    toysLoading: boolean;
 }
 
 const EXTRAS_CATEGORY_IDS = [21, 22, 23, 24];
 
-const ExtrasModal: React.FC<ExtrasModalProps> = ({ isOpen, onClose }) => {
-    const { selectedCityId } = useCity();
+const ExtrasModal: React.FC<ExtrasModalProps> = ({ isOpen, onClose, cards, toys, cardsLoading, toysLoading }) => {
     const { addItem } = useCart();
-
-    const { products: cards, loading: cardsLoading } = useProducts(
-        { category_id: 21, city_id: selectedCityId || undefined, sort_by: 'price', sort_order: 'asc', limit: 12 },
-        { enabled: isOpen }
-    );
-
-    const { products: toys, loading: toysLoading } = useProducts(
-        { category_id: 24, city_id: selectedCityId || undefined, sort_by: 'price', sort_order: 'asc', limit: 12 },
-        { enabled: isOpen }
-    );
 
     const handleAddToCart = (product: any) => {
         addItem({
