@@ -99,7 +99,7 @@ const ExtrasModal: React.FC<ExtrasModalProps> = ({ isOpen, onClose, onSkip, card
                         onClick={onSkip}
                         className="extras-modal-skip-button"
                     >
-                        Без улучшений
+                        Перейти к заказу
                     </button>
                 </div>
             </div>
