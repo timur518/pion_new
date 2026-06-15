@@ -36,8 +36,18 @@ const ExtrasModal: React.FC<ExtrasModalProps> = ({ isOpen, onClose, cards, toys,
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} size="full" mobileSlideUp={true} title="Улучшить подарок">
+        <Modal isOpen={isOpen} onClose={onClose} size="full" mobileSlideUp={true}>
             <div className="extras-modal-wrapper">
+                {/* Заголовок */}
+                <div className="extras-modal-header">
+                    <h2 className="extras-modal-title">Улучшить подарок</h2>
+                    <button onClick={onClose} className="btn-circle-35 bg-white">
+                        <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
+                            <path d="M1 1L7 7M1 7L7 1" stroke="#737373" strokeWidth="1.5" strokeLinecap="round"/>
+                        </svg>
+                    </button>
+                </div>
+
                 <div className="extras-modal-content">
                     {/* Колонка 1: Открытки */}
                     <div className="extras-modal-column">

@@ -815,22 +815,36 @@
     position: relative;
 }
 
+/* Заголовок попапа */
+.extras-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px 12px 20px;
+}
+
+.extras-modal-title {
+    font-family: 'Century Gothic', sans-serif;
+    font-size: 18px;
+    color: #222222;
+}
+
 /* Основной контейнер с 2 колонками */
 .extras-modal-content {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0;
-    height: 550px;
+    flex: 1;
+    min-height: 0;
 }
 
 /* Колонка */
 .extras-modal-column {
-    padding: 20px;
+    padding: 15px 20px 20px 20px;
     display: flex;
     flex-direction: column;
     overflow-y: auto;
-    height: 550px;
-    max-height: 550px;
+    min-height: 0;
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
@@ -840,12 +854,7 @@
 }
 
 .extras-modal-column:first-child {
-    border-radius: 16px 0 0 16px;
     background-color: #F3F3F3;
-}
-
-.extras-modal-column:last-child {
-    border-radius: 0 16px 16px 0;
 }
 
 /* Заголовок колонки */
