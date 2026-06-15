@@ -165,8 +165,8 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
 
         // Передаем координаты из сохранённого адреса
         if (onCoordinatesChange) {
-            const lat = address.latitude ? parseFloat(address.latitude) : null;
-            const lon = address.longitude ? parseFloat(address.longitude) : null;
+            const lat = address.latitude ?? null;
+            const lon = address.longitude ?? null;
             onCoordinatesChange(lat, lon);
         }
 

@@ -14,6 +14,7 @@ import TagPage from '@/pages/TagPage';
 import ProductPage from '@/pages/ProductPage';
 import BlogPage from '@/pages/BlogPage';
 import ArticlePage from '@/pages/ArticlePage';
+import YandexCallbackPage from '@/pages/YandexCallbackPage';
 
 function App() {
     // Автоматическое отслеживание UTM-меток при загрузке страницы
@@ -38,6 +39,9 @@ function App() {
 
                                             {/* Страница тега */}
                                             <Route path="/tag/:id" element={<TagPage />} />
+
+                                            {/* Яндекс OAuth callback */}
+                                            <Route path="/auth/yandex/callback" element={<YandexCallbackPage />} />
 
                                             {/* Блог */}
                                             <Route path="/blog" element={<BlogPage />} />

@@ -50,8 +50,8 @@ const EditAddress: React.FC<EditAddressProps> = ({ addressId, onBack }) => {
             });
             // Устанавливаем существующие координаты
             setCoordinates({
-                latitude: address.latitude ? parseFloat(address.latitude) : null,
-                longitude: address.longitude ? parseFloat(address.longitude) : null,
+                latitude: address.latitude ?? null,
+                longitude: address.longitude ?? null,
             });
             // Устанавливаем is_default
             setIsDefault(address.is_default || false);

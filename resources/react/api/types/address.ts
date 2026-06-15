@@ -13,8 +13,8 @@ export interface Address extends BaseModel, Timestamps {
     floor: string | null;
     intercom: string | null;
     comment: string | null;
-    latitude: string | null;
-    longitude: string | null;
+    latitude: number | null;
+    longitude: number | null;
     is_default: boolean;
 }
 
@@ -25,8 +25,8 @@ export interface CreateAddressData {
     floor?: string;
     intercom?: string;
     comment?: string;
-    latitude?: string;
-    longitude?: string;
+    latitude?: number;
+    longitude?: number;
     is_default?: boolean;
 }
 

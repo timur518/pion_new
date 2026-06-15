@@ -111,6 +111,33 @@ export const authService = {
     },
 
     /**
+     * Получить URL для авторизации через Яндекс
+     */
+    async getYandexAuthUrl(): Promise<string> {
+        const response = await apiClient.get<{ url: string }>(
+            API_ENDPOINTS.AUTH.YANDEX_REDIRECT
+        );
+        return response.data.url;
+    },
+
+    /**
+     * Вход через Яндекс (обмен code на токен)
+     */
+    async loginWithYandex(code: string): Promise<AuthResponse> {
+        const response = await apiClient.post<AuthResponse>(
+            API_ENDPOINTS.AUTH.YANDEX_CALLBACK,
+            { code }
+        );
+
+        // Сохраняем токен
+        if (response.data.token) {
+            TokenManager.setToken(response.data.token);
+        }
+
+        return response.data;
+    },
+
+    /**
      * Проверить, авторизован ли пользователь
      */
     isAuthenticated(): boolean {

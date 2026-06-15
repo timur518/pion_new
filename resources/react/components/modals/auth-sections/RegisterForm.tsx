@@ -4,6 +4,7 @@
 
 import React, { useState } from 'react';
 import { useAuth, useCity, useStores, useStore } from '@/hooks';
+import { authService } from '@/api/services';
 import { PrivacyPolicyModal, CookiePolicyModal, DataProcessingConsentModal } from '@/components/modals/legal-modals';
 
 interface RegisterFormProps {
@@ -233,6 +234,32 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
                         </button>
                     </span>
                 </div>
+
+                {/* Разделитель */}
+                <div className="auth-form-divider">
+                    <span className="auth-form-divider-line"></span>
+                    <span className="auth-form-divider-text">или</span>
+                    <span className="auth-form-divider-line"></span>
+                </div>
+
+                {/* Кнопка Яндекс */}
+                <button
+                    type="button"
+                    className="auth-form-yandex-btn"
+                    onClick={async () => {
+                        try {
+                            const url = await authService.getYandexAuthUrl();
+                            window.location.href = url;
+                        } catch (err) {
+                            // Ошибка обрабатывается в interceptor
+                        }
+                    }}
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M13.32 7.666h-.924c-1.694 0-2.585.858-2.585 2.123 0 1.43.616 2.09 1.893 2.981l1.056.726-3.014 4.504H7.718l2.75-4.043C9.2 13.018 8.283 11.907 8.283 10.009c0-2.354 1.628-3.897 4.112-3.897H15.5V18h-2.18V7.666z" fill="currentColor"/>
+                    </svg>
+                    Войти через Яндекс ID
+                </button>
             </form>
 
             {/* Модалки политик */}

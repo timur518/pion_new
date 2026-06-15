@@ -65,6 +65,8 @@ export const API_ENDPOINTS = {
         CHANGE_PASSWORD: '/auth/change-password',
         FORGOT_PASSWORD: '/auth/forgot-password',
         RESET_PASSWORD: '/auth/reset-password',
+        YANDEX_REDIRECT: '/auth/yandex/redirect',
+        YANDEX_CALLBACK: '/auth/yandex/callback',
     },
 
     // Адреса

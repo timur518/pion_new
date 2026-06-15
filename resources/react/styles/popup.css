@@ -2111,6 +2111,52 @@
     font-size: inherit;
 }
 
+/* Разделитель "или" */
+.auth-form-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.auth-form-divider-line {
+    flex: 1;
+    height: 1px;
+    background-color: #EDEDED;
+}
+
+.auth-form-divider-text {
+    font-family: 'Century Gothic', sans-serif;
+    font-size: 12px;
+    color: #737373;
+}
+
+/* Кнопка Яндекс ID */
+.auth-form-yandex-btn {
+    width: 100%;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background-color: #000000;
+    border: none;
+    border-radius: 16px;
+    font-family: 'Century Gothic', sans-serif;
+    font-size: 14px;
+    color: #FFFFFF;
+    letter-spacing: -0.28px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.auth-form-yandex-btn:hover {
+    opacity: 0.9;
+}
+
+.auth-form-yandex-btn:active {
+    opacity: 0.8;
+}
+
 /* Уведомление об успешной отправке */
 .auth-success-overlay {
     position: absolute;

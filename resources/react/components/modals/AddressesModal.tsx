@@ -54,7 +54,7 @@ const AddressesModal: React.FC<AddressesModalProps> = ({
 
     const handleDelete = async (id: number) => {
         if (!confirm('Удалить этот адрес?')) return;
-        
+
         try {
             await addressService.deleteAddress(id);
             await loadAddresses();
@@ -92,14 +92,14 @@ const AddressesModal: React.FC<AddressesModalProps> = ({
                                     <div className="flex justify-between items-start mb-2">
                                         <div className="flex-1">
                                             <div className="flex items-center gap-2 mb-1">
-                                                <h4 className="font-semibold">{address.label || 'Адрес'}</h4>
+                                                <h4 className="font-semibold">Адрес</h4>
                                                 {address.is_default && (
                                                     <span className="px-2 py-0.5 bg-blue-100 text-blue-800 text-xs rounded-full">
                                                         По умолчанию
                                                     </span>
                                                 )}
                                             </div>
-                                            <p className="text-gray-700">{address.full_address}</p>
+                                            <p className="text-gray-700">{address.address}</p>
                                             {address.apartment && (
                                                 <p className="text-sm text-gray-600">Кв./офис: {address.apartment}</p>
                                             )}
