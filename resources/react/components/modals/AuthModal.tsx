@@ -93,8 +93,9 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialSection =
         }
     };
 
+//height={getModalHeight()}
     return (
-        <Modal isOpen={isOpen} onClose={handleClose} size="sm" height={getModalHeight()} mobileSlideUp={true}>
+        <Modal isOpen={isOpen} onClose={handleClose} size="sm" mobileSlideUp={true}>
             <div className={`profile-modal-wrapper ${getAnimationClass()}`}>
                 {/* Форма входа */}
                 {currentSection === 'login' && (
