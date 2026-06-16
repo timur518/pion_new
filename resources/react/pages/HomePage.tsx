@@ -8,6 +8,7 @@ import {
     CategoriesSidebar,
     CartSidebar,
     ProductsGrid,
+    ArticlesGrid,
 } from '@/components/blocks';
 import BannerSlider from '@/components/blocks/BannerSlider';
 import { SEOHead } from '@/components/common';
@@ -69,6 +70,13 @@ const HomePage: React.FC = () => {
                                 showViewAll={false}
                                 promoblock={15}
                                 onProductClick={handleProductClick}
+                            />
+
+                            {/* Блок статей из блога */}
+                            <ArticlesGrid
+                                title="Блог PIONFLO"
+                                limit={8}
+                                showViewAll
                             />
 
                             {/* Footer внутри центральной колонки */}

@@ -7,6 +7,7 @@
  */
 
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useCity, useStores, useStore } from '@/hooks';
 import { Telegram } from '@/components/icons';
 import { PublicOfferModal, PrivacyPolicyModal, CookiePolicyModal, DataProcessingConsentModal, DeliveryPaymentModal } from '@/components/modals';
@@ -145,11 +146,19 @@ const Footer: React.FC = () => {
                             </li>
                         </ul>
 
+                        <h3 className="footer-heading">Компания</h3>
+                        <ul className="footer-links">
+                            <li>
+                                <Link to="/blog" className="footer-link">
+                                    Блог и полезные статьи
+                                </Link>
+                            </li>
+                        </ul>
+
                         <div className="footer-disclaimer">
                             Зоны доставки, время доставки, товары и предложения ограничены.
                         </div>
                     </div>
-
                 </div>
             </div>
 

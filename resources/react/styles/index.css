@@ -3078,6 +3078,145 @@ body {
 
 
 /* ============================================
+   ARTICLES GRID - Карусель статей блога
+   ============================================ */
+
+/* Трек карусели */
+.articles-carousel-track {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+/* Когда нужна карусель (больше 4 статей) */
+.articles-carousel-track.scrollable {
+    display: flex;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    cursor: grab;
+}
+
+.articles-carousel-track.scrollable::-webkit-scrollbar {
+    display: none;
+}
+
+.articles-carousel-track.dragging {
+    cursor: grabbing;
+    scroll-behavior: auto;
+    user-select: none;
+}
+
+/* Карточка статьи в карусели */
+.articles-carousel-track.scrollable .article-card {
+    flex: 0 0 calc(25% - 8px);
+    min-width: calc(25% - 8px);
+}
+
+@media (max-width: 1200px) {
+    .articles-carousel-track {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .articles-carousel-track.scrollable .article-card {
+        flex: 0 0 calc(33.333% - 7px);
+        min-width: calc(33.333% - 7px);
+    }
+}
+
+@media (max-width: 768px) {
+    .articles-carousel-track {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .articles-carousel-track.scrollable .article-card {
+        flex: 0 0 calc(50% - 5px);
+        min-width: calc(50% - 5px);
+    }
+}
+
+/* Карточка статьи */
+.article-card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.article-card-image-container {
+    position: relative;
+    aspect-ratio: 3/4;
+    overflow: hidden;
+}
+
+.article-card-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 16px;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.article-card-image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+    background-color: #f3f4f6;
+    border-radius: 16px;
+}
+
+.article-card-info {
+    padding-top: 10px;
+}
+
+/* Скелетон статьи */
+.article-card-skeleton {
+    flex: 0 0 calc(25% - 8px);
+    min-width: calc(25% - 8px);
+}
+
+.article-card-skeleton-image {
+    width: 100%;
+    aspect-ratio: 3/4;
+    border-radius: 16px;
+    background: linear-gradient(90deg, #F0F0F0 0px, #F8F8F8 40px, #F0F0F0 80px);
+    background-size: 200px 100%;
+    animation: skeletonLoading 1.5s infinite;
+}
+
+.article-card-skeleton-title {
+    height: 14px;
+    width: 80%;
+    border-radius: 4px;
+    margin-top: 10px;
+    background: linear-gradient(90deg, #F0F0F0 0px, #F8F8F8 40px, #F0F0F0 80px);
+    background-size: 200px 100%;
+    animation: skeletonLoading 1.5s infinite;
+}
+
+@media (max-width: 1200px) {
+    .article-card-skeleton {
+        flex: 0 0 calc(33.333% - 7px);
+        min-width: calc(33.333% - 7px);
+    }
+}
+
+@media (max-width: 768px) {
+    .article-card-skeleton {
+        flex: 0 0 calc(50% - 5px);
+        min-width: calc(50% - 5px);
+    }
+}
+
+
+
+/* ============================================
    BLOG - Блог и статьи
    ============================================ */
 
