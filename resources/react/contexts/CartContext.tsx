@@ -2,7 +2,8 @@
  * CartContext - Контекст корзины
  */
 
-import React, { createContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useState, useEffect, useRef, useContext, ReactNode } from 'react';
+import { CityContext } from './CityContext';
 
 export interface CartItem {
     id: number;
@@ -34,6 +35,9 @@ const CART_STORAGE_KEY = 'flower_shop_cart';
 
 export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
     const [items, setItems] = useState<CartItem[]>([]);
+    const cityContext = useContext(CityContext);
+    const selectedCityId = cityContext?.selectedCityId ?? null;
+    const prevCityIdRef = useRef<number | null>(null);
 
     // Загрузка корзины из localStorage при монтировании
     useEffect(() => {
@@ -51,6 +55,22 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
     useEffect(() => {
         localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
     }, [items]);
+
+    // Очистка корзины при смене города (не при первой инициализации)
+    useEffect(() => {
+        if (selectedCityId === null) return;
+
+        const prevCityId = prevCityIdRef.current;
+        prevCityIdRef.current = selectedCityId;
+
+        // Пропускаем первую инициализацию (null → значение)
+        if (prevCityId === null) return;
+
+        // Город изменился — очищаем корзину, т.к. товары привязаны к городу
+        if (prevCityId !== selectedCityId) {
+            setItems([]);
+        }
+    }, [selectedCityId]);
 
     const addItem = (item: CartItem) => {
         setItems((prevItems) => {

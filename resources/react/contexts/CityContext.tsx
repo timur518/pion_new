@@ -2,7 +2,7 @@
  * CityContext - Контекст для управления выбранным городом
  */
 
-import React, { createContext, useState, useEffect, ReactNode, useContext } from 'react';
+import React, { createContext, useState, useEffect, useRef, ReactNode, useContext } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useCities } from './CitiesContext';
 import { CookieManager } from '@/api/utils/cookieManager';
@@ -44,6 +44,8 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
     const [isInitialized, setIsInitialized] = useState(false);
     const [needsCitySelection, setNeedsCitySelection] = useState(false);
     const authContext = useContext(AuthContext);
+    // Отслеживаем user.id чтобы детектировать логин (null → id)
+    const prevUserIdRef = useRef<number | null | undefined>(undefined);
 
     // Инициализация города из разных источников (приоритет: URL > профиль > cookies > первый город)
     useEffect(() => {
@@ -144,17 +146,41 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
             setSelectedCityId(selectedCity);
             setIsInitialized(true);
 
-            // Всегда сохраняем город в cookies для неавторизованных пользователей
-            // Это нужно чтобы при регистрации мы знали какой город был выбран
-            if (!authContext.user) {
-                CookieManager.setCityId(selectedCity);
-            }
+            // Всегда сохраняем город в cookies (и для авторизованных тоже — backup на случай логаута)
+            CookieManager.setCityId(selectedCity);
 
             // URL уже будет очищен роутом path="*" → <Navigate to="/" replace />
         };
 
         initializeCity();
     }, [cities, citiesLoading, searchParams, authContext, authContext?.loading, authContext?.user, isInitialized]);
+
+    // При логине: синхронизируем текущий город в профиль пользователя
+    // Это предотвращает рассинхрон: пользователь выбрал Ижевск, залогинился (в профиле Казань) → город прыгает
+    useEffect(() => {
+        if (!isInitialized || !selectedCityId) return;
+
+        const prevUserId = prevUserIdRef.current;
+        const currentUserId = authContext?.user?.id ?? null;
+
+        prevUserIdRef.current = currentUserId;
+
+        // Пропускаем первый трекинг (ещё не знаем предыдущее значение)
+        if (prevUserId === undefined) return;
+
+        // Детектируем логин: было null, стало user id
+        if (prevUserId === null && currentUserId !== null) {
+            // Синхронизируем cookie
+            CookieManager.setCityId(selectedCityId);
+
+            // Обновляем город в профиле пользователя на тот что сейчас выбран в UI
+            if (authContext?.user && authContext.user.city_id !== selectedCityId) {
+                authContext.updateProfile({ city_id: selectedCityId }).catch(err => {
+                    console.error('Ошибка синхронизации города при логине:', err);
+                });
+            }
+        }
+    }, [authContext?.user?.id, isInitialized, selectedCityId]);
 
     // Обновляем город при изменении пользователем
     const handleSetSelectedCityId = async (cityId: number) => {
@@ -172,17 +198,16 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
         newParams.set('city', cityId.toString());
         setSearchParams(newParams);
 
-        // Сохраняем в зависимости от статуса авторизации
+        // Всегда сохраняем в cookies (единый источник правды для всех сценариев)
+        CookieManager.setCityId(cityId);
+
+        // Для авторизованных — дополнительно обновляем профиль
         if (authContext?.user) {
-            // Для авторизованных пользователей - обновляем профиль
             try {
                 await authContext.updateProfile({ city_id: cityId });
             } catch (error) {
                 console.error('Ошибка обновления города в профиле:', error);
             }
-        } else {
-            // Для неавторизованных - сохраняем в cookies
-            CookieManager.setCityId(cityId);
         }
     };
 
