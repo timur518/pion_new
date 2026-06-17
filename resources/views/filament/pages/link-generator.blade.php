@@ -1,16 +1,175 @@
 <x-filament-panels::page>
 
+    <style>
+        .lg-select {
+            width: 100%;
+            max-width: 400px;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fff;
+            color: #111;
+        }
+        .dark .lg-select {
+            background: #1f2937;
+            border-color: #4b5563;
+            color: #f3f4f6;
+        }
+        .lg-link-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        .dark .lg-link-row {
+            background: #1f2937;
+        }
+        .lg-link-row-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .lg-link-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #111827;
+            margin-bottom: 2px;
+        }
+        .dark .lg-link-label {
+            color: #f9fafb;
+        }
+        .lg-link-url {
+            font-size: 12px;
+            color: #6b7280;
+            word-break: break-all;
+            font-family: monospace;
+        }
+        .dark .lg-link-url {
+            color: #9ca3af;
+        }
+        .lg-link-url-primary {
+            font-size: 14px;
+            color: #d97706;
+            word-break: break-all;
+            font-family: monospace;
+        }
+        .dark .lg-link-url-primary {
+            color: #fbbf24;
+        }
+        .lg-copy-btn {
+            flex-shrink: 0;
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: 8px;
+            background: #d97706;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+        .lg-copy-btn:hover {
+            background: #b45309;
+        }
+        .lg-section-gap {
+            margin-top: 16px;
+        }
+        .lg-utm-table {
+            width: 100%;
+            font-size: 13px;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+        .lg-utm-table th,
+        .lg-utm-table td {
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .dark .lg-utm-table th,
+        .dark .lg-utm-table td {
+            border-color: #374151;
+        }
+        .lg-utm-table th {
+            font-weight: 600;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        .dark .lg-utm-table th {
+            background: #1f2937;
+            color: #d1d5db;
+        }
+        .lg-utm-table td {
+            color: #4b5563;
+        }
+        .dark .lg-utm-table td {
+            color: #9ca3af;
+        }
+        .lg-utm-table code {
+            background: #f3f4f6;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .dark .lg-utm-table code {
+            background: #374151;
+            color: #fbbf24;
+        }
+        .lg-utm-desc {
+            font-size: 14px;
+            color: #4b5563;
+            line-height: 1.7;
+        }
+        .dark .lg-utm-desc {
+            color: #9ca3af;
+        }
+        .lg-utm-desc strong {
+            color: #111827;
+        }
+        .dark .lg-utm-desc strong {
+            color: #f9fafb;
+        }
+        .lg-utm-desc code {
+            background: #f3f4f6;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .dark .lg-utm-desc code {
+            background: #374151;
+            color: #fbbf24;
+        }
+        .lg-utm-desc ul {
+            padding-left: 20px;
+            margin: 8px 0;
+        }
+        .lg-utm-desc li {
+            margin-bottom: 6px;
+        }
+        .lg-utm-desc h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #111827;
+            margin: 16px 0 8px;
+        }
+        .dark .lg-utm-desc h4 {
+            color: #f9fafb;
+        }
+    </style>
+
     {{-- Выбор города (для super_admin) --}}
     @if($this->isSuperAdmin())
         <x-filament::section>
             <x-slot name="heading">Выберите город</x-slot>
-            <div class="max-w-md">
-                <select wire:model.live="selectedCityId" class="fi-select-input w-full rounded-lg border-gray-300 shadow-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white">
-                    @foreach($this->getCities() as $id => $name)
-                        <option value="{{ $id }}">{{ $name }}</option>
-                    @endforeach
-                </select>
-            </div>
+            <select wire:model.live="selectedCityId" class="lg-select">
+                @foreach($this->getCities() as $id => $name)
+                    <option value="{{ $id }}">{{ $name }}</option>
+                @endforeach
+            </select>
         </x-filament::section>
     @endif
 
@@ -19,30 +178,31 @@
         <x-slot name="heading">⚡ Быстрая генерация ссылки</x-slot>
         <x-slot name="description">Выберите ресурс и скопируйте готовую ссылку для города {{ $this->getSelectedCityName() }}</x-slot>
 
-        <div class="space-y-4">
-            <div class="max-w-md">
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Ресурс</label>
-                <select wire:model.live="selectedResource" class="fi-select-input w-full rounded-lg border-gray-300 shadow-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white">
-                    <option value="">— Выберите ресурс —</option>
-                    @foreach(\App\Filament\Pages\LinkGenerator::getResourcesConfig() as $key => $label)
-                        <option value="{{ $key }}">{{ $label }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            @if($generatedLink)
-                <div class="flex items-center gap-2 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                    <code class="flex-1 text-sm text-primary-600 dark:text-primary-400 break-all">{{ $generatedLink }}</code>
-                    <button
-                        type="button"
-                        onclick="navigator.clipboard.writeText('{{ $generatedLink }}').then(() => { this.textContent = '✓ Скопировано'; setTimeout(() => this.textContent = 'Копировать', 1500) })"
-                        class="shrink-0 px-3 py-1.5 text-xs font-medium rounded-lg bg-primary-500 text-white hover:bg-primary-600 transition"
-                    >
-                        Копировать
-                    </button>
-                </div>
-            @endif
+        <div>
+            <label style="display:block; font-size:13px; font-weight:500; color:#6b7280; margin-bottom:6px;">Ресурс</label>
+            <select wire:model.live="selectedResource" class="lg-select">
+                <option value="">— Выберите ресурс —</option>
+                @foreach(\App\Filament\Pages\LinkGenerator::getResourcesConfig() as $key => $label)
+                    <option value="{{ $key }}">{{ $label }}</option>
+                @endforeach
+            </select>
         </div>
+
+        @if($generatedLink)
+            <div class="lg-link-row lg-section-gap">
+                <div class="lg-link-row-info">
+                    <div class="lg-link-url-primary">{{ $generatedLink }}</div>
+                </div>
+                <button
+                    type="button"
+                    onclick="navigator.clipboard.writeText(this.dataset.url).then(() => { this.textContent = '✓ Скопировано'; setTimeout(() => this.textContent = 'Копировать', 1500) })"
+                    data-url="{{ $generatedLink }}"
+                    class="lg-copy-btn"
+                >
+                    Копировать
+                </button>
+            </div>
+        @endif
     </x-filament::section>
 
     {{-- БЛОК 2: Готовые ссылки --}}
@@ -50,24 +210,23 @@
         <x-slot name="heading">🔗 Готовые ссылки для города {{ $this->getSelectedCityName() }}</x-slot>
         <x-slot name="description">Нажмите «Копировать» чтобы скопировать нужную ссылку</x-slot>
 
-        <div class="space-y-3">
-            @foreach(\App\Filament\Pages\LinkGenerator::getLinksConfig() as $link)
-                @php $url = $this->buildUrl($link['params']); @endphp
-                <div class="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                    <div class="flex-1 min-w-0">
-                        <div class="text-sm font-medium text-gray-900 dark:text-white">{{ $link['label'] }}</div>
-                        <code class="text-xs text-gray-500 dark:text-gray-400 break-all">{{ $url }}</code>
-                    </div>
-                    <button
-                        type="button"
-                        onclick="navigator.clipboard.writeText('{{ $url }}').then(() => { this.textContent = '✓'; setTimeout(() => this.textContent = 'Копировать', 1500) })"
-                        class="shrink-0 px-3 py-1.5 text-xs font-medium rounded-lg bg-primary-500 text-white hover:bg-primary-600 transition"
-                    >
-                        Копировать
-                    </button>
+        @foreach(\App\Filament\Pages\LinkGenerator::getLinksConfig() as $link)
+            @php $url = $this->buildUrl($link['params']); @endphp
+            <div class="lg-link-row">
+                <div class="lg-link-row-info">
+                    <div class="lg-link-label">{{ $link['label'] }}</div>
+                    <div class="lg-link-url">{{ $url }}</div>
                 </div>
-            @endforeach
-        </div>
+                <button
+                    type="button"
+                    onclick="navigator.clipboard.writeText(this.dataset.url).then(() => { this.textContent = '✓'; setTimeout(() => this.textContent = 'Копировать', 1500) })"
+                    data-url="{{ $url }}"
+                    class="lg-copy-btn"
+                >
+                    Копировать
+                </button>
+            </div>
+        @endforeach
     </x-filament::section>
 
     {{-- БЛОК 3: Справка по UTM-меткам --}}
@@ -75,49 +234,40 @@
         <x-slot name="heading">📖 Справка по UTM-меткам</x-slot>
         <x-slot name="description">Какие бывают UTM-метки и для чего используются</x-slot>
 
-        <div class="space-y-6">
-            {{-- Описание меток --}}
-            <div class="prose dark:prose-invert max-w-none text-sm">
-                <h4>Основные UTM-метки</h4>
-                <ul>
-                    <li><strong>utm_source</strong> — Источник трафика (откуда пришёл пользователь). Пример: <code>yandex</code>, <code>tg</code>, <code>google</code></li>
-                    <li><strong>utm_medium</strong> — Тип трафика (канал привлечения). Пример: <code>cpc</code> (реклама за клик), <code>organic</code>, <code>social</code></li>
-                    <li><strong>utm_campaign</strong> — Название рекламной кампании. Пример: <code>post</code>, <code>promo_june</code></li>
-                    <li><strong>utm_content</strong> — Содержание объявления (для A/B тестов). Пример: <code>{ad_id}</code></li>
-                    <li><strong>utm_term</strong> — Ключевое слово (для поисковой рекламы). Пример: <code>{keyword}</code></li>
-                </ul>
+        <div class="lg-utm-desc">
+            <h4>Основные UTM-метки</h4>
+            <ul>
+                <li><strong>utm_source</strong> — Источник трафика (откуда пришёл пользователь). Пример: <code>yandex</code>, <code>tg</code>, <code>google</code></li>
+                <li><strong>utm_medium</strong> — Тип трафика (канал привлечения). Пример: <code>cpc</code> (реклама за клик), <code>organic</code>, <code>social</code></li>
+                <li><strong>utm_campaign</strong> — Название рекламной кампании. Пример: <code>post</code>, <code>promo_june</code></li>
+                <li><strong>utm_content</strong> — Содержание объявления (для A/B тестов). Пример: <code>{ad_id}</code></li>
+                <li><strong>utm_term</strong> — Ключевое слово (для поисковой рекламы). Пример: <code>{keyword}</code></li>
+            </ul>
 
-                <h4>Параметр <code>from</code></h4>
-                <p>Упрощённая метка источника для органического трафика из соцсетей и карт. Не является UTM-меткой, но используется для аналитики внутри сайта.</p>
-            </div>
-
-            {{-- Таблица ресурс / метки --}}
-            <div>
-                <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Таблица: Ресурс → Метки</h4>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm border border-gray-200 dark:border-gray-700 rounded-lg">
-                        <thead class="bg-gray-100 dark:bg-gray-800">
-                            <tr>
-                                <th class="px-4 py-2 text-left font-medium text-gray-700 dark:text-gray-300">Ресурс</th>
-                                <th class="px-4 py-2 text-left font-medium text-gray-700 dark:text-gray-300">Метки</th>
-                                <th class="px-4 py-2 text-left font-medium text-gray-700 dark:text-gray-300">Назначение</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-                            <tr><td class="px-4 py-2">Instagram (переписка)</td><td class="px-4 py-2"><code>from=igdm</code></td><td class="px-4 py-2">Ссылка отправленная клиенту в директ</td></tr>
-                            <tr><td class="px-4 py-2">Telegram (переписка)</td><td class="px-4 py-2"><code>from=tgdm</code></td><td class="px-4 py-2">Ссылка отправленная клиенту в ЛС</td></tr>
-                            <tr><td class="px-4 py-2">Max (переписка)</td><td class="px-4 py-2"><code>from=maxdm</code></td><td class="px-4 py-2">Ссылка отправленная клиенту в ЛС</td></tr>
-                            <tr><td class="px-4 py-2">Яндекс Карты</td><td class="px-4 py-2"><code>from=yamaps</code></td><td class="px-4 py-2">Размещение в карточке организации</td></tr>
-                            <tr><td class="px-4 py-2">Instagram (профиль)</td><td class="px-4 py-2"><code>from=ig</code></td><td class="px-4 py-2">Ссылка в шапке профиля</td></tr>
-                            <tr><td class="px-4 py-2">VK (профиль)</td><td class="px-4 py-2"><code>from=vk</code></td><td class="px-4 py-2">Ссылка в профиле группы</td></tr>
-                            <tr><td class="px-4 py-2">Telegram (профиль)</td><td class="px-4 py-2"><code>from=tg</code></td><td class="px-4 py-2">Ссылка в описании канала</td></tr>
-                            <tr><td class="px-4 py-2">Telegram (пост)</td><td class="px-4 py-2"><code>utm_source=tg&utm_campaign=post</code></td><td class="px-4 py-2">Ссылка в посте канала</td></tr>
-                            <tr><td class="px-4 py-2">Яндекс Директ</td><td class="px-4 py-2"><code>utm_source=yandex&utm_medium=cpc&utm_campaign={campaign}&utm_content={ad_id}&utm_term={keyword}</code></td><td class="px-4 py-2">Рекламная кампания в Яндекс Директ</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+            <h4>Параметр <code>from</code></h4>
+            <p>Упрощённая метка источника для органического трафика из соцсетей и карт. Не является UTM-меткой, но используется для аналитики внутри сайта.</p>
         </div>
+
+        <table class="lg-utm-table">
+            <thead>
+                <tr>
+                    <th>Ресурс</th>
+                    <th>Метки</th>
+                    <th>Назначение</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Instagram (переписка)</td><td><code>from=igdm</code></td><td>Ссылка отправленная клиенту в директ</td></tr>
+                <tr><td>Telegram (переписка)</td><td><code>from=tgdm</code></td><td>Ссылка отправленная клиенту в ЛС</td></tr>
+                <tr><td>Max (переписка)</td><td><code>from=maxdm</code></td><td>Ссылка отправленная клиенту в ЛС</td></tr>
+                <tr><td>Яндекс Карты</td><td><code>from=yamaps</code></td><td>Размещение в карточке организации</td></tr>
+                <tr><td>Instagram (профиль)</td><td><code>from=ig</code></td><td>Ссылка в шапке профиля</td></tr>
+                <tr><td>VK (профиль)</td><td><code>from=vk</code></td><td>Ссылка в профиле группы</td></tr>
+                <tr><td>Telegram (профиль)</td><td><code>from=tg</code></td><td>Ссылка в описании канала</td></tr>
+                <tr><td>Telegram (пост)</td><td><code>utm_source=tg&amp;utm_campaign=post</code></td><td>Ссылка в посте канала</td></tr>
+                <tr><td>Яндекс Директ</td><td><code>utm_source=yandex&amp;utm_medium=cpc&amp;utm_campaign=&#123;campaign&#125;&amp;utm_content=&#123;ad_id&#125;&amp;utm_term=&#123;keyword&#125;</code></td><td>Рекламная кампания в Яндекс Директ</td></tr>
+            </tbody>
+        </table>
     </x-filament::section>
 
 </x-filament-panels::page>
