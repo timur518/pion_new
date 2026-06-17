@@ -32,7 +32,8 @@ class LinkGenerator extends Page
         return [
             'igdm'    => 'Личная переписка Instagram',
             'tgdm'    => 'Личная переписка Telegram',
-            'maxdm'   => 'Личная переписка Max (VK)',
+            'maxdm'   => 'Личная переписка Max',
+            'vkdm'   => 'Личная переписка VK',
             'yamaps'  => 'Яндекс Карты',
             'ig'      => 'Профиль Instagram',
             'vk'      => 'Профиль VK',
@@ -145,7 +146,7 @@ class LinkGenerator extends Page
         }
 
         if (!empty($params)) {
-            $url .= '?' . http_build_query($params);
+            $url .= '?' . urldecode(http_build_query($params));
         }
 
         return $url;
