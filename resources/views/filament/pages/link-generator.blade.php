@@ -159,6 +159,19 @@
         .dark .lg-utm-desc h4 {
             color: #f9fafb;
         }
+        .lg-generators-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        @media (max-width: 768px) {
+            .lg-generators-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        .lg-generator-col {
+            min-width: 0;
+        }
     </style>
 
     {{-- Выбор города (для super_admin) --}}
@@ -173,37 +186,88 @@
         </x-filament::section>
     @endif
 
-    {{-- БЛОК 1: Быстрая генерация ссылки --}}
-    <x-filament::section>
-        <x-slot name="heading">⚡ Быстрая генерация ссылки</x-slot>
-        <x-slot name="description">Выберите ресурс и скопируйте готовую ссылку для города {{ $this->getSelectedCityName() }}</x-slot>
+    {{-- Два генератора в строку --}}
+    <div class="lg-generators-row">
 
-        <div>
-            <label style="display:block; font-size:13px; font-weight:500; color:#6b7280; margin-bottom:6px;">Ресурс</label>
-            <select wire:model.live="selectedResource" class="lg-select">
-                <option value="">— Выберите ресурс —</option>
-                @foreach(\App\Filament\Pages\LinkGenerator::getResourcesConfig() as $key => $label)
-                    <option value="{{ $key }}">{{ $label }}</option>
-                @endforeach
-            </select>
+        {{-- БЛОК 1: Быстрая генерация ссылки --}}
+        <div class="lg-generator-col">
+            <x-filament::section>
+                <x-slot name="heading">⚡ Быстрая генерация ссылки</x-slot>
+                <x-slot name="description">Выберите ресурс для города {{ $this->getSelectedCityName() }}</x-slot>
+
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#6b7280; margin-bottom:6px;">Ресурс</label>
+                    <select wire:model.live="selectedResource" class="lg-select">
+                        <option value="">— Выберите ресурс —</option>
+                        @foreach(\App\Filament\Pages\LinkGenerator::getResourcesConfig() as $key => $label)
+                            <option value="{{ $key }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                @if($generatedLink)
+                    <div class="lg-link-row lg-section-gap">
+                        <div class="lg-link-row-info">
+                            <div class="lg-link-url-primary">{{ $generatedLink }}</div>
+                        </div>
+                        <button
+                            type="button"
+                            onclick="navigator.clipboard.writeText(this.dataset.url).then(() => { this.textContent = '✓ Скопировано'; setTimeout(() => this.textContent = 'Копировать', 1500) })"
+                            data-url="{{ $generatedLink }}"
+                            class="lg-copy-btn"
+                        >
+                            Копировать
+                        </button>
+                    </div>
+                @endif
+            </x-filament::section>
         </div>
 
-        @if($generatedLink)
-            <div class="lg-link-row lg-section-gap">
-                <div class="lg-link-row-info">
-                    <div class="lg-link-url-primary">{{ $generatedLink }}</div>
+        {{-- БЛОК 1.5: Генерация ссылки для рекламного поста --}}
+        <div class="lg-generator-col">
+            <x-filament::section>
+                <x-slot name="heading">📣 Ссылка для рекламного поста</x-slot>
+                <x-slot name="description">Генерация ссылки с UTM для рекламных размещений</x-slot>
+
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#6b7280; margin-bottom:6px;">Соцсеть</label>
+                    <select wire:model.live="adSocialNetwork" class="lg-select">
+                        <option value="">— Выберите соцсеть —</option>
+                        @foreach(\App\Filament\Pages\LinkGenerator::getAdSocialNetworks() as $key => $label)
+                            <option value="{{ $key }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
                 </div>
-                <button
-                    type="button"
-                    onclick="navigator.clipboard.writeText(this.dataset.url).then(() => { this.textContent = '✓ Скопировано'; setTimeout(() => this.textContent = 'Копировать', 1500) })"
-                    data-url="{{ $generatedLink }}"
-                    class="lg-copy-btn"
-                >
-                    Копировать
-                </button>
-            </div>
-        @endif
-    </x-filament::section>
+
+                <div style="margin-top: 12px;">
+                    <label style="display:block; font-size:13px; font-weight:500; color:#6b7280; margin-bottom:6px;">Идентификатор поста</label>
+                    <input
+                        type="text"
+                        wire:model.live.debounce.300ms="adPostId"
+                        placeholder="например: kazan_skidki"
+                        class="lg-select"
+                    />
+                </div>
+
+                @if($adGeneratedLink)
+                    <div class="lg-link-row lg-section-gap">
+                        <div class="lg-link-row-info">
+                            <div class="lg-link-url-primary">{{ $adGeneratedLink }}</div>
+                        </div>
+                        <button
+                            type="button"
+                            onclick="navigator.clipboard.writeText(this.dataset.url).then(() => { this.textContent = '✓ Скопировано'; setTimeout(() => this.textContent = 'Копировать', 1500) })"
+                            data-url="{{ $adGeneratedLink }}"
+                            class="lg-copy-btn"
+                        >
+                            Копировать
+                        </button>
+                    </div>
+                @endif
+            </x-filament::section>
+        </div>
+
+    </div>
 
     {{-- БЛОК 2: Готовые ссылки --}}
     <x-filament::section>
@@ -230,7 +294,7 @@
     </x-filament::section>
 
     {{-- БЛОК 3: Справка по UTM-меткам --}}
-    <x-filament::section collapsible collapsed>
+    <x-filament::section>
         <x-slot name="heading">📖 Справка по UTM-меткам</x-slot>
         <x-slot name="description">Какие бывают UTM-метки и для чего используются</x-slot>
 

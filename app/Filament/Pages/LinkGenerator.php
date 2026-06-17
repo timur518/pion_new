@@ -24,6 +24,11 @@ class LinkGenerator extends Page
     public string $selectedResource = '';
     public string $generatedLink = '';
 
+    // Генератор для рекламного поста
+    public string $adSocialNetwork = '';
+    public string $adPostId = '';
+    public string $adGeneratedLink = '';
+
     /**
      * Конфигурация ресурсов для быстрого генератора
      */
@@ -83,14 +88,53 @@ class LinkGenerator extends Page
         }
     }
 
+    /**
+     * Соцсети для генератора рекламных постов
+     */
+    public static function getAdSocialNetworks(): array
+    {
+        return [
+            'tg'  => 'Telegram',
+            'ig'  => 'Instagram',
+            'vk'  => 'VK',
+            'max' => 'Max',
+        ];
+    }
+
     public function updatedSelectedCityId(): void
     {
         $this->updateGeneratedLink();
+        $this->updateAdGeneratedLink();
     }
 
     public function updatedSelectedResource(): void
     {
         $this->updateGeneratedLink();
+    }
+
+    public function updatedAdSocialNetwork(): void
+    {
+        $this->updateAdGeneratedLink();
+    }
+
+    public function updatedAdPostId(): void
+    {
+        $this->updateAdGeneratedLink();
+    }
+
+    protected function updateAdGeneratedLink(): void
+    {
+        if (!$this->selectedCityId || !$this->adSocialNetwork || !$this->adPostId) {
+            $this->adGeneratedLink = '';
+            return;
+        }
+
+        $params = [
+            'utm_source' => $this->adSocialNetwork,
+            'utm_campaign' => trim($this->adPostId),
+        ];
+
+        $this->adGeneratedLink = $this->buildUrl($params);
     }
 
     protected function updateGeneratedLink(): void
