@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class CartController extends Controller
 {
@@ -41,7 +42,7 @@ class CartController extends Controller
                     'id' => $productId,
                     'name' => $product?->name ?? 'Неизвестный товар',
                     'image' => $product && $product->images->isNotEmpty()
-                        ? url(\Illuminate\Support\Facades\Storage::disk('public')->url($product->images->first()->path))
+                        ? url(Storage::disk('public')->url($product->images->first()->image))
                         : null,
                     'reason' => 'inactive',
                 ];
@@ -54,7 +55,7 @@ class CartController extends Controller
                     'id' => $product->id,
                     'name' => $product->name,
                     'image' => $product->images->isNotEmpty()
-                        ? url(\Illuminate\Support\Facades\Storage::disk('public')->url($product->images->first()->path))
+                        ? url(Storage::disk('public')->url($product->images->first()->image))
                         : null,
                     'reason' => 'wrong_city',
                 ];
