@@ -149,6 +149,14 @@ export const CityProvider: React.FC<CityProviderProps> = ({ children }) => {
             // Всегда сохраняем город в cookies (и для авторизованных тоже — backup на случай логаута)
             CookieManager.setCityId(selectedCity);
 
+            // Если город определён из URL (slug или параметр) и пользователь авторизован —
+            // синхронизируем профиль, чтобы при перезагрузке город не прыгнул обратно
+            if ((cityFromSlug || cityParam) && authContext.user && authContext.user.city_id !== selectedCity) {
+                authContext.updateProfile({ city_id: selectedCity }).catch(err => {
+                    console.error('Ошибка синхронизации города из URL в профиль:', err);
+                });
+            }
+
             // URL уже будет очищен роутом path="*" → <Navigate to="/" replace />
         };
 
