@@ -168,9 +168,33 @@
             .lg-generators-row {
                 grid-template-columns: 1fr;
             }
+            .lg-select {
+                max-width: 100%;
+            }
+            .lg-link-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+            .lg-copy-btn {
+                align-self: flex-start;
+            }
+            .lg-link-url-primary {
+                font-size: 12px;
+            }
+            .lg-link-url {
+                font-size: 11px;
+            }
+            .lg-utm-table-wrap {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
         }
         .lg-generator-col {
             min-width: 0;
+        }
+        .lg-utm-table-wrap {
+            overflow-x: auto;
         }
     </style>
 
@@ -312,27 +336,29 @@
             <p>Упрощённая метка источника для органического трафика из соцсетей и карт. Не является UTM-меткой, но используется для аналитики внутри сайта.</p>
         </div>
 
-        <table class="lg-utm-table">
-            <thead>
-                <tr>
-                    <th>Ресурс</th>
-                    <th>Метки</th>
-                    <th>Назначение</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr><td>Instagram (переписка)</td><td><code>from=igdm</code></td><td>Ссылка отправленная клиенту в директ</td></tr>
-                <tr><td>Telegram (переписка)</td><td><code>from=tgdm</code></td><td>Ссылка отправленная клиенту в ЛС</td></tr>
-                <tr><td>Max (переписка)</td><td><code>from=maxdm</code></td><td>Ссылка отправленная клиенту в ЛС</td></tr>
-                <tr><td>VK (переписка)</td><td><code>from=vkdm</code></td><td>Ссылка отправленная клиенту в ЛС</td></tr>
-                <tr><td>Яндекс Карты</td><td><code>from=yamaps</code></td><td>Размещение в карточке организации</td></tr>
-                <tr><td>Instagram (профиль)</td><td><code>from=ig</code></td><td>Ссылка в шапке профиля</td></tr>
-                <tr><td>VK (профиль)</td><td><code>from=vk</code></td><td>Ссылка в профиле группы</td></tr>
-                <tr><td>Telegram (профиль)</td><td><code>from=tg</code></td><td>Ссылка в описании канала</td></tr>
-                <tr><td>Telegram (пост)</td><td><code>utm_source=tg&amp;utm_campaign=post</code></td><td>Ссылка в посте канала</td></tr>
-                <tr><td>Яндекс Директ</td><td><code>utm_source=yandex&amp;utm_medium=cpc&amp;utm_campaign=&#123;campaign&#125;&amp;utm_content=&#123;ad_id&#125;&amp;utm_term=&#123;keyword&#125;</code></td><td>Рекламная кампания в Яндекс Директ</td></tr>
-            </tbody>
-        </table>
+        <div class="lg-utm-table-wrap">
+            <table class="lg-utm-table">
+                <thead>
+                    <tr>
+                        <th style="white-space: nowrap;">Ресурс</th>
+                        <th>Метки</th>
+                        <th style="min-width: 280px; white-space: nowrap;">Назначение</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="white-space: nowrap;">Instagram (переписка)</td><td><code>from=igdm</code></td><td>Ссылка отправленная клиенту в директ</td></tr>
+                    <tr><td style="white-space: nowrap;">Telegram (переписка)</td><td><code>from=tgdm</code></td><td>Ссылка отправленная клиенту в ЛС</td></tr>
+                    <tr><td style="white-space: nowrap;">Max (переписка)</td><td><code>from=maxdm</code></td><td>Ссылка отправленная клиенту в ЛС</td></tr>
+                    <tr><td style="white-space: nowrap;">VK (переписка)</td><td><code>from=vkdm</code></td><td>Ссылка отправленная клиенту в ЛС</td></tr>
+                    <tr><td style="white-space: nowrap;">Яндекс Карты</td><td><code>from=yamaps</code></td><td>Размещение в карточке организации</td></tr>
+                    <tr><td style="white-space: nowrap;">Instagram (профиль)</td><td><code>from=ig</code></td><td>Ссылка в шапке профиля</td></tr>
+                    <tr><td style="white-space: nowrap;">VK (профиль)</td><td><code>from=vk</code></td><td>Ссылка в профиле группы</td></tr>
+                    <tr><td style="white-space: nowrap;">Telegram (профиль)</td><td><code>from=tg</code></td><td>Ссылка в описании канала</td></tr>
+                    <tr><td style="white-space: nowrap;">Telegram (пост)</td><td><code>utm_source=tg&amp;utm_campaign=post</code></td><td>Ссылка в посте канала</td></tr>
+                    <tr><td style="white-space: nowrap;">Яндекс Директ</td><td><code>utm_source=yandex&amp;utm_medium=cpc&amp;utm_campaign=&#123;campaign&#125;&amp;utm_content=&#123;ad_id&#125;&amp;utm_term=&#123;keyword&#125;</code></td><td>Рекламная кампания в Яндекс Директ</td></tr>
+                </tbody>
+            </table>
+        </div>
     </x-filament::section>
 
 </x-filament-panels::page>
