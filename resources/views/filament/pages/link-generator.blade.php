@@ -260,6 +260,7 @@
                 <tr><td>Instagram (переписка)</td><td><code>from=igdm</code></td><td>Ссылка отправленная клиенту в директ</td></tr>
                 <tr><td>Telegram (переписка)</td><td><code>from=tgdm</code></td><td>Ссылка отправленная клиенту в ЛС</td></tr>
                 <tr><td>Max (переписка)</td><td><code>from=maxdm</code></td><td>Ссылка отправленная клиенту в ЛС</td></tr>
+                <tr><td>VK (переписка)</td><td><code>from=vkdm</code></td><td>Ссылка отправленная клиенту в ЛС</td></tr>
                 <tr><td>Яндекс Карты</td><td><code>from=yamaps</code></td><td>Размещение в карточке организации</td></tr>
                 <tr><td>Instagram (профиль)</td><td><code>from=ig</code></td><td>Ссылка в шапке профиля</td></tr>
                 <tr><td>VK (профиль)</td><td><code>from=vk</code></td><td>Ссылка в профиле группы</td></tr>
