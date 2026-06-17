@@ -3,6 +3,8 @@
  * Экспорт всех API сервисов
  */
 
+export { cartService } from './cartService';
+export type { UnavailableProduct } from './cartService';
 export { settingsService } from './settingsService';
 export { bannerService } from './bannerService';
 export { categoryService } from './categoryService';

@@ -113,6 +113,26 @@ class OrderController extends Controller
             $priceChangeInfo = $this->priceModifier->getPriceChangeInfo();
             $shouldModifyPrices = $priceChangeInfo !== null;
 
+            // Валидация: проверяем активность товаров и принадлежность городу
+            $productIds = array_column($request->items, 'product_id');
+            $validProducts = Product::whereIn('id', $productIds)
+                ->where('is_active', true)
+                ->when($request->city_id, function ($q) use ($request) {
+                    $q->whereHas('cities', fn($c) => $c->where('cities.id', $request->city_id));
+                })
+                ->pluck('id')
+                ->toArray();
+
+            $invalidIds = array_diff($productIds, $validProducts);
+            if (!empty($invalidIds)) {
+                DB::rollBack();
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Некоторые товары недоступны или не принадлежат выбранному городу',
+                    'invalid_product_ids' => array_values($invalidIds),
+                ], 422);
+            }
+
             foreach ($request->items as $item) {
                 // Загружаем категории только если нужно применять изменение цен
                 $product = $shouldModifyPrices

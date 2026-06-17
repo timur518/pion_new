@@ -49,6 +49,9 @@ export const API_ENDPOINTS = {
     PRODUCTS: '/products',
     PRODUCT_DETAIL: (id: number) => `/products/${id}`,
 
+    // Корзина
+    CART_VALIDATE: '/cart/validate',
+
     // Промокоды
     PROMO_CODE_VALIDATE: '/promo-codes/validate',
 

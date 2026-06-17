@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AddressController;
+use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\Api\V1\ArticleController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\YandexAuthController;
@@ -31,6 +32,9 @@ Route::prefix('v1')->group(function () {
     Route::get('/products/{id}', [ProductController::class, 'show']);
     Route::get('/articles', [ArticleController::class, 'index']);
     Route::get('/articles/{slug}', [ArticleController::class, 'show']);
+
+    // Валидация корзины (проверка активности товаров и принадлежности городу)
+    Route::post('/cart/validate', [CartController::class, 'validate']);
 
     // Промокоды
     Route::post('/promo-codes/validate', [PromoCodeController::class, 'validate']);

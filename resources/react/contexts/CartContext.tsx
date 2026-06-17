@@ -2,8 +2,10 @@
  * CartContext - Контекст корзины
  */
 
-import React, { createContext, useState, useEffect, useRef, useContext, ReactNode } from 'react';
+import React, { createContext, useState, useEffect, useRef, useContext, useCallback, ReactNode } from 'react';
 import { CityContext } from './CityContext';
+import { cartService } from '@/api/services';
+import type { UnavailableProduct } from '@/api/services';
 
 export interface CartItem {
     id: number;
@@ -23,6 +25,8 @@ interface CartContextType {
     clearCart: () => void;
     total: number;
     itemsCount: number;
+    /** Проверяет товары корзины на активность. Возвращает список невалидных и удаляет их из корзины. */
+    validateCart: () => Promise<UnavailableProduct[]>;
 }
 
 export const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -71,6 +75,35 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
             setItems([]);
         }
     }, [selectedCityId]);
+
+    // Валидация корзины: проверяет активность товаров через API, удаляет невалидные, возвращает их список
+    const validateCart = useCallback(async (): Promise<UnavailableProduct[]> => {
+        if (items.length === 0) return [];
+
+        try {
+            const productIds = items.map(item => item.id);
+            const unavailable = await cartService.validate(productIds, selectedCityId);
+
+            if (unavailable.length > 0) {
+                const unavailableIds = new Set(unavailable.map(u => u.id));
+                setItems(prev => prev.filter(item => !unavailableIds.has(item.id)));
+            }
+
+            return unavailable;
+        } catch (error) {
+            console.error('Ошибка валидации корзины:', error);
+            return [];
+        }
+    }, [items, selectedCityId]);
+
+    // Автоматическая валидация при загрузке страницы (после инициализации города и загрузки корзины)
+    const hasValidatedRef = useRef(false);
+    useEffect(() => {
+        if (selectedCityId && items.length > 0 && !hasValidatedRef.current) {
+            hasValidatedRef.current = true;
+            validateCart();
+        }
+    }, [selectedCityId, items.length > 0]);
 
     const addItem = (item: CartItem) => {
         setItems((prevItems) => {
@@ -125,6 +158,7 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
         clearCart,
         total,
         itemsCount,
+        validateCart,
     };
 
     return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

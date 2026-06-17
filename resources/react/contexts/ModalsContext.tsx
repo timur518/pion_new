@@ -56,7 +56,7 @@ interface ModalsProviderProps {
 
 export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
     const { user, logout, getProfile } = useAuth();
-    const { items: cartItems, total: cartTotal, clearCart } = useCart();
+    const { items: cartItems, total: cartTotal, clearCart, validateCart } = useCart();
     const { selectedCityId, selectedStoreId, isInitialized: cityInitialized, needsCitySelection } = useCity();
     const { stores } = useStores({ city_id: selectedCityId || undefined });
 
@@ -72,6 +72,8 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
     const [cartModalOpen, setCartModalOpen] = useState(false);
     const [deliveryPickupModalOpen, setDeliveryPickupModalOpen] = useState(false);
     const [extrasModalOpen, setExtrasModalOpen] = useState(false);
+    const [unavailableProducts, setUnavailableProducts] = useState<Array<{ id: number; name: string; image: string | null; reason: string }>>([]);
+    const [unavailableModalOpen, setUnavailableModalOpen] = useState(false);
 
     // Авто-открытие выбора города при первом визите (нет куки и не авторизован)
     useEffect(() => {
@@ -138,7 +140,16 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
         setSelectedProduct(product);
         setProductModalOpen(true);
     }, []);
-    const openCheckoutModal = useCallback(() => setCheckoutModalOpen(true), []);
+    const openCheckoutModal = useCallback(async () => {
+        // Валидация корзины перед открытием чекаута
+        const unavailable = await validateCart();
+        if (unavailable.length > 0) {
+            setUnavailableProducts(unavailable);
+            setUnavailableModalOpen(true);
+            return; // Не открываем чекаут
+        }
+        setCheckoutModalOpen(true);
+    }, [validateCart]);
     const openCategoriesModal = useCallback(() => setCategoriesModalOpen(true), []);
     const openCartModal = useCallback(() => setCartModalOpen(true), []);
     const openDeliveryPickupModal = useCallback(() => setDeliveryPickupModalOpen(true), []);
@@ -391,8 +402,14 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
             <CartModal
                 isOpen={cartModalOpen}
                 onClose={() => setCartModalOpen(false)}
-                onCheckout={() => {
+                onCheckout={async () => {
                     setCartModalOpen(false);
+                    const unavailable = await validateCart();
+                    if (unavailable.length > 0) {
+                        setUnavailableProducts(unavailable);
+                        setUnavailableModalOpen(true);
+                        return;
+                    }
                     setCheckoutModalOpen(true);
                 }}
             />
@@ -401,6 +418,34 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
                 isOpen={deliveryPickupModalOpen}
                 onClose={() => setDeliveryPickupModalOpen(false)}
             />
+
+            {/* Уведомление о недоступных товарах */}
+            {unavailableModalOpen && (
+                <div className="unavailable-products-overlay" onClick={() => setUnavailableModalOpen(false)}>
+                    <div className="unavailable-products-popup" onClick={e => e.stopPropagation()}>
+                        <button className="unavailable-products-close" onClick={() => setUnavailableModalOpen(false)}>✕</button>
+                        <div className="unavailable-products-icon">😔</div>
+                        <h3 className="unavailable-products-title">К сожалению, некоторые товары больше недоступны</h3>
+                        <p className="unavailable-products-text">
+                            Следующие товары были убраны из корзины, так как они раскуплены или недоступны в вашем городе:
+                        </p>
+                        <ul className="unavailable-products-list">
+                            {unavailableProducts.map(p => (
+                                <li key={p.id} className="unavailable-products-item">
+                                    {p.image && <img src={p.image} alt={p.name} className="unavailable-products-item-image" />}
+                                    <span className="unavailable-products-item-name">{p.name}</span>
+                                </li>
+                            ))}
+                        </ul>
+                        <button
+                            className="unavailable-products-button"
+                            onClick={() => setUnavailableModalOpen(false)}
+                        >
+                            Понятно
+                        </button>
+                    </div>
+                </div>
+            )}
 
             {/* Баннер согласия с cookie */}
             <CookieConsentBanner />
