@@ -66,4 +66,5 @@ class ArticlePolicy
     {
         return $authUser->can('Reorder:Article');
     }
+
 }
