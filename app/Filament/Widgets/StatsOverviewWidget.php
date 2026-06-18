@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 class StatsOverviewWidget extends BaseWidget
 {
     protected static ?int $sort = 1;
+    protected int | string $columns = 4;
 
     protected function getStats(): array
     {
@@ -44,16 +45,14 @@ class StatsOverviewWidget extends BaseWidget
         // 6. Рекордный заказ
         $maxOrder = (clone $paidOrdersQuery)->max('total');
 
-        // 7. Последняя продажа
+        // 7. Последний заказ (любой, кроме отменённых)
         $lastOrder = Order::where('status', '!=', OrderStatus::CANCELLED->value)
-            ->where('status', '!=', OrderStatus::NEW->value)
             ->latest('created_at')
             ->first();
 
         $lastSaleText = 'Нет заказов';
         if ($lastOrder) {
-            $diff = $lastOrder->created_at->diffForHumans();
-            $lastSaleText = $diff;
+            $lastSaleText = $lastOrder->created_at->diffForHumans();
         }
 
         // 8. Конверсия (% клиентов с хотя бы 1 заказом)
@@ -95,15 +94,15 @@ class StatsOverviewWidget extends BaseWidget
                 ->descriptionIcon('heroicon-o-trophy')
                 ->color('warning'),
 
-            Stat::make('Последняя продажа', $lastSaleText)
-                ->description($lastOrder ? $lastOrder->created_at->format('d.m.Y H:i') : '')
-                ->descriptionIcon('heroicon-o-bolt')
-                ->color('info'),
-
             Stat::make('Конверсия', $conversionRate . '%')
                 ->description($customersWithOrders . ' из ' . $totalCustomers . ' клиентов')
                 ->descriptionIcon('heroicon-o-chart-bar')
                 ->color('success'),
+
+            Stat::make('Последний заказ', $lastSaleText)
+                ->description($lastOrder ? $lastOrder->created_at->format('d.m.Y H:i') : '')
+                ->descriptionIcon('heroicon-o-bolt')
+                ->color('info'),
         ];
     }
 }
