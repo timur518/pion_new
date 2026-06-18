@@ -50,9 +50,16 @@ class StatsOverviewWidget extends BaseWidget
             ->latest('created_at')
             ->first();
 
-        $lastSaleText = 'Нет заказов';
+        $lastSaleText = '—';
         if ($lastOrder) {
-            $lastSaleText = $lastOrder->created_at->diffForHumans();
+            $diffMinutes = (int) $lastOrder->created_at->diffInMinutes(now());
+            if ($diffMinutes < 60) {
+                $lastSaleText = $diffMinutes . 'мин назад';
+            } elseif ($diffMinutes < 1440) {
+                $lastSaleText = (int) ($diffMinutes / 60) . 'ч назад';
+            } else {
+                $lastSaleText = (int) ($diffMinutes / 1440) . 'дн назад';
+            }
         }
 
         // 8. Конверсия (% клиентов с хотя бы 1 заказом)
