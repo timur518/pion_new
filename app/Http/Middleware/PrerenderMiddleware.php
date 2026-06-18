@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -103,12 +104,37 @@ class PrerenderMiddleware
         return false;
     }
 
+    /**
+     * Параметры URL, которые не влияют на контент страницы (UTM, рекламные метки).
+     * Исключаются из ключа кэша, чтобы один и тот же URL с разными метками
+     * использовал единый кэш.
+     */
+    private const IGNORED_QUERY_PARAMS = [
+        'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
+        'yclid', 'gclid', 'fbclid', 'ysclid', 'from',
+    ];
+
+    /**
+     * TTL кэша пререндера — 24 часа.
+     */
+    private const CACHE_TTL_SECONDS = 86400;
+
     private function getPrerenderedResponse(Request $request): ?Response
     {
+        $cacheKey = $this->buildCacheKey($request);
+
+        // Проверяем кэш
+        $cached = Cache::get($cacheKey);
+        if ($cached !== null) {
+            return response($cached, 200)
+                ->header('Content-Type', 'text/html')
+                ->header('X-Prerender', 'cached');
+        }
+
+        // Рендерим
         $prerenderUrl = config('prerender.server_url', 'http://localhost:3000');
         $siteUrl = config('prerender.site_url', config('app.url'));
 
-        // Собираем полный URL страницы
         $pageUrl = $siteUrl . $request->getRequestUri();
         $renderUrl = rtrim($prerenderUrl, '/') . '/render?url=' . urlencode($pageUrl);
 
@@ -116,15 +142,38 @@ class PrerenderMiddleware
             $response = Http::timeout(20)->get($renderUrl);
 
             if ($response->successful()) {
-                return response($response->body(), $response->status())
+                $html = $response->body();
+
+                // Сохраняем в кэш на 24 часа
+                Cache::put($cacheKey, $html, self::CACHE_TTL_SECONDS);
+
+                return response($html, $response->status())
                     ->header('Content-Type', 'text/html')
                     ->header('X-Prerender', 'true');
             }
         } catch (\Exception $e) {
-            // Если prerender-сервер недоступен — отдаём обычный SPA
             report($e);
         }
 
         return null;
+    }
+
+    /**
+     * Формирует ключ кэша из URL, исключая UTM и рекламные параметры.
+     */
+    private function buildCacheKey(Request $request): string
+    {
+        $path = $request->getPathInfo();
+
+        // Берём только значимые query-параметры (city, category и т.д.)
+        $params = $request->query();
+        foreach (self::IGNORED_QUERY_PARAMS as $param) {
+            unset($params[$param]);
+        }
+
+        ksort($params);
+        $query = !empty($params) ? '?' . http_build_query($params) : '';
+
+        return 'prerender:' . md5($path . $query);
     }
 }
