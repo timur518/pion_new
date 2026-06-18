@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Auth;
 class StatsOverviewWidget extends BaseWidget
 {
     protected static ?int $sort = 1;
-    protected int | string $columns = 4;
+    protected int | array | null $columns = 4;
 
     protected function getStats(): array
     {
