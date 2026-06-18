@@ -5,9 +5,11 @@ namespace App\Filament\Widgets;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\User;
+use Carbon\Carbon;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class StatsOverviewWidget extends BaseWidget
 {
@@ -39,6 +41,22 @@ class StatsOverviewWidget extends BaseWidget
 
         $totalRevenue = (clone $paidOrdersQuery)->sum('total');
 
+        // График выручки за последние 30 дней
+        $revenueChart = [];
+        $startDate = Carbon::now()->subDays(29)->startOfDay();
+        $dailyRevenue = (clone $paidOrdersQuery)
+            ->where('created_at', '>=', $startDate)
+            ->select(DB::raw('DATE(created_at) as date'), DB::raw('SUM(total) as daily_total'))
+            ->groupBy('date')
+            ->orderBy('date')
+            ->pluck('daily_total', 'date')
+            ->toArray();
+
+        for ($i = 0; $i < 30; $i++) {
+            $date = Carbon::now()->subDays(29 - $i)->format('Y-m-d');
+            $revenueChart[] = (int) ($dailyRevenue[$date] ?? 0);
+        }
+
         // 5. Средний чек
         $avgCheck = (clone $paidOrdersQuery)->avg('total');
 
@@ -63,11 +81,24 @@ class StatsOverviewWidget extends BaseWidget
         }
 
         // 8. Конверсия (% клиентов с хотя бы 1 заказом)
-        $customersWithOrders = User::role('customer')
-            ->whereHas('orders', fn ($q) => $q->where('status', '!=', OrderStatus::CANCELLED->value))
-            ->count();
-        $conversionRate = $totalCustomers > 0
-            ? round(($customersWithOrders / $totalCustomers) * 100, 1)
+        // Для city_admin: считаем только клиентов с city_id его города
+        if ($user && $user->hasRole('city_admin') && $user->city_id) {
+            $totalCustomersForConversion = User::role('customer')
+                ->where('city_id', $user->city_id)
+                ->count();
+            $customersWithOrders = User::role('customer')
+                ->where('city_id', $user->city_id)
+                ->whereHas('orders', fn ($q) => $q->where('status', '!=', OrderStatus::CANCELLED->value))
+                ->count();
+        } else {
+            // super_admin: все клиенты
+            $totalCustomersForConversion = $totalCustomers;
+            $customersWithOrders = User::role('customer')
+                ->whereHas('orders', fn ($q) => $q->where('status', '!=', OrderStatus::CANCELLED->value))
+                ->count();
+        }
+        $conversionRate = $totalCustomersForConversion > 0
+            ? round(($customersWithOrders / $totalCustomersForConversion) * 100, 1)
             : 0;
 
         return [
@@ -89,6 +120,7 @@ class StatsOverviewWidget extends BaseWidget
             Stat::make('Общая выручка', number_format($totalRevenue, 0, ',', ' ') . ' ₽')
                 ->description('По оплаченным заказам')
                 ->descriptionIcon('heroicon-o-currency-dollar')
+                ->chart($revenueChart)
                 ->color('success'),
 
             Stat::make('Средний чек', number_format($avgCheck, 0, ',', ' ') . ' ₽')
@@ -102,7 +134,7 @@ class StatsOverviewWidget extends BaseWidget
                 ->color('warning'),
 
             Stat::make('Конверсия', $conversionRate . '%')
-                ->description($customersWithOrders . ' из ' . $totalCustomers . ' клиентов')
+                ->description($customersWithOrders . ' из ' . $totalCustomersForConversion . ' клиентов')
                 ->descriptionIcon('heroicon-o-chart-bar')
                 ->color('success'),
 
