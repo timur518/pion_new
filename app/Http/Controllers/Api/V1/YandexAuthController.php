@@ -97,9 +97,19 @@ class YandexAuthController extends Controller
             }
         }
 
+        // 5. Если не нашли по yandex_id и email, пробуем по телефону
+        if (!$user && $phone) {
+            $user = User::where('phone', $phone)->first();
+
+            if ($user) {
+                // Привязываем yandex_id к существующему пользователю
+                $user->update(['yandex_id' => $yandexId]);
+            }
+        }
+
         $isNewUser = false;
 
-        // 5. Если пользователь не найден — создаём нового
+        // 6. Если пользователь не найден — создаём нового
         if (!$user) {
             $user = User::create([
                 'name' => $name,
