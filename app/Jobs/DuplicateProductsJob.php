@@ -37,7 +37,7 @@ class DuplicateProductsJob implements ShouldQueue
                 $this->userId,
             );
 
-            Log::info('Product duplication completed', [
+            Log::info('Дублирование продуктов завершено', [
                 'source_city_id' => $this->sourceCityId,
                 'target_city_id' => $this->targetCityId,
                 'result' => $result,
@@ -51,7 +51,7 @@ class DuplicateProductsJob implements ShouldQueue
                 'error' => $e->getMessage(),
             ]), now()->addMinutes(10));
 
-            Log::error('Product duplication failed', [
+            Log::error('Дублирование продуктов ОШИБКА', [
                 'source_city_id' => $this->sourceCityId,
                 'target_city_id' => $this->targetCityId,
                 'error' => $e->getMessage(),

@@ -33,9 +33,36 @@ class StatsOverviewWidget extends BaseWidget
         ])->count();
 
         // 4. Всего выручка (статус != отменен)
-        $totalRevenue = Order::where('status', '!=', OrderStatus::CANCELLED->value)
+        $paidOrdersQuery = Order::where('status', '!=', OrderStatus::CANCELLED->value)
+            ->where('status', '!=', OrderStatus::NEW->value);
+
+        $totalRevenue = (clone $paidOrdersQuery)->sum('total');
+
+        // 5. Средний чек
+        $avgCheck = (clone $paidOrdersQuery)->avg('total');
+
+        // 6. Рекордный заказ
+        $maxOrder = (clone $paidOrdersQuery)->max('total');
+
+        // 7. Последняя продажа
+        $lastOrder = Order::where('status', '!=', OrderStatus::CANCELLED->value)
             ->where('status', '!=', OrderStatus::NEW->value)
-            ->sum('total');
+            ->latest('created_at')
+            ->first();
+
+        $lastSaleText = 'Нет заказов';
+        if ($lastOrder) {
+            $diff = $lastOrder->created_at->diffForHumans();
+            $lastSaleText = $diff;
+        }
+
+        // 8. Конверсия (% клиентов с хотя бы 1 заказом)
+        $customersWithOrders = User::role('customer')
+            ->whereHas('orders', fn ($q) => $q->where('status', '!=', OrderStatus::CANCELLED->value))
+            ->count();
+        $conversionRate = $totalCustomers > 0
+            ? round(($customersWithOrders / $totalCustomers) * 100, 1)
+            : 0;
 
         return [
             Stat::make('Всего клиентов', $totalCustomers)
@@ -56,6 +83,26 @@ class StatsOverviewWidget extends BaseWidget
             Stat::make('Общая выручка', number_format($totalRevenue, 0, ',', ' ') . ' ₽')
                 ->description('Без учета отмененных')
                 ->descriptionIcon('heroicon-o-currency-dollar')
+                ->color('success'),
+
+            Stat::make('Средний чек', number_format($avgCheck, 0, ',', ' ') . ' ₽')
+                ->description('Без учета отмененных')
+                ->descriptionIcon('heroicon-o-calculator')
+                ->color('primary'),
+
+            Stat::make('Рекордный заказ', number_format($maxOrder, 0, ',', ' ') . ' ₽')
+                ->description('Максимальная сумма')
+                ->descriptionIcon('heroicon-o-trophy')
+                ->color('warning'),
+
+            Stat::make('Последняя продажа', $lastSaleText)
+                ->description($lastOrder ? $lastOrder->created_at->format('d.m.Y H:i') : '')
+                ->descriptionIcon('heroicon-o-bolt')
+                ->color('info'),
+
+            Stat::make('Конверсия', $conversionRate . '%')
+                ->description($customersWithOrders . ' из ' . $totalCustomers . ' клиентов')
+                ->descriptionIcon('heroicon-o-chart-bar')
                 ->color('success'),
         ];
     }
