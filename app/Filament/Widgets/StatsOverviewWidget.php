@@ -87,12 +87,12 @@ class StatsOverviewWidget extends BaseWidget
                 ->color('warning'),
 
             Stat::make('Общая выручка', number_format($totalRevenue, 0, ',', ' ') . ' ₽')
-                ->description('Без учета отмененных')
+                ->description('По оплаченным заказам')
                 ->descriptionIcon('heroicon-o-currency-dollar')
                 ->color('success'),
 
             Stat::make('Средний чек', number_format($avgCheck, 0, ',', ' ') . ' ₽')
-                ->description('Без учета отмененных')
+                ->description('По всем заказам')
                 ->descriptionIcon('heroicon-o-calculator')
                 ->color('primary'),
 
