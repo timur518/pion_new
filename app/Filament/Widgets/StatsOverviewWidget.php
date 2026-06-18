@@ -134,7 +134,7 @@ class StatsOverviewWidget extends BaseWidget
                 ->color('warning'),
 
             Stat::make('Покупатели', $conversionRate . '%')
-                ->description($customersWithOrders . ' из ' . $totalCustomersForConversion . ' зарегистрированных')
+                ->description($customersWithOrders . ' из ' . $totalCustomersForConversion . ' польз-й')
                 ->descriptionIcon('heroicon-o-chart-bar')
                 ->color('success'),
 
