@@ -47,7 +47,7 @@ class YandexYmlService
                 ->first();
 
             if (!$store) {
-                \Log::warning("No active store found for city: {$city->name}");
+                \Log::warning("YML: Не найдено активного магазина для {$city->name}");
                 return false;
             }
 
@@ -65,11 +65,11 @@ class YandexYmlService
 
             Storage::disk('public')->put($filepath, $xml);
 
-            \Log::info("YML feed generated for city: {$city->name}");
+            \Log::info("YML файл сгенерирован для города: {$city->name}");
             return true;
 
         } catch (\Exception $e) {
-            \Log::error("Error generating YML for city {$city->name}: " . $e->getMessage());
+            \Log::error("YML: Ошибка при генерации файла для города {$city->name}: " . $e->getMessage());
             return false;
         }
     }
@@ -87,7 +87,7 @@ class YandexYmlService
 
         // Получаем настройки сайта для бренда
         $settings = SiteSetting::first();
-        $siteBrand = $settings?->site_brand ?? 'Цветочный магазин';
+        $siteBrand = $settings?->site_brand ?? 'PIONFLO';
 
         // Основная информация о магазине
         $shop->addChild('name', htmlspecialchars($siteBrand));

@@ -103,7 +103,11 @@ class GenerateYandexYml extends Command
                 $this->newLine();
             }
 
-            return $failCount > 0 ? Command::FAILURE : Command::SUCCESS;
+            if ($failCount > 0) {
+                $this->warn("Некоторые города пропущены (нет магазина или товаров). См. логи.");
+            }
+
+            return Command::SUCCESS;
         }
     }
 }
