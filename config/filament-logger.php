@@ -134,13 +134,13 @@ return [
 //                'log_names' => ['Access'],
 //                'events' => [\MrAdder\FilamentLogger\Support\ActivityEvents::FAILED_LOGIN, 'Lockout'],
 //            ],
-            'failed_logins' => [
-                'label' => 'Неудачные входы',
-                'icon' => 'heroicon-o-exclamation-triangle',
-                'log_names' => ['Access'],
-                'events' => [\MrAdder\FilamentLogger\Support\ActivityEvents::FAILED_LOGIN],
-                'date_preset' => 'last_7_days',
-            ],
+//            'failed_logins' => [
+//                'label' => 'Неудачные входы',
+//                'icon' => 'heroicon-o-exclamation-triangle',
+//                'log_names' => ['Access'],
+//                'events' => [\MrAdder\FilamentLogger\Support\ActivityEvents::FAILED_LOGIN],
+//                'date_preset' => 'last_7_days',
+//            ],
         ],
     ],
 
