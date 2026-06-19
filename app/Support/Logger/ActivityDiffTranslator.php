@@ -265,7 +265,7 @@ class ActivityDiffTranslator
 
     /**
      * Перевести описание активности.
-     * "Product Updated by Челны" → "Товар Изменен (польз: Челны)"
+     * "Product Updated by Челны" → "Товар Изменен"
      */
     public static function translateDescription(string $description): string
     {
@@ -289,9 +289,9 @@ class ActivityDiffTranslator
             }
         }
 
-        if ($byUser) {
-            $translated .= " (польз: {$byUser})";
-        }
+//        if ($byUser) {
+//            $translated .= " (польз: {$byUser})";
+//        }
 
         return $translated;
     }
