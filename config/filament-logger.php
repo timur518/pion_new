@@ -99,11 +99,11 @@ return [
         ],
         'saved' => [
             'all' => [
-                'label' => 'Вся активность',
+                'label' => 'Вся лента',
                 'icon' => 'heroicon-o-bars-3-bottom-left',
             ],
             'high_risk' => [
-                'label' => 'Высокий риск',
+                'label' => 'Риски',
                 'icon' => 'heroicon-o-shield-exclamation',
                 'risk' => ['high'],
             ],
@@ -113,7 +113,7 @@ return [
                 'events' => ['Deleted', \MrAdder\FilamentLogger\Support\ActivityEvents::FORCE_DELETED],
             ],
             'auth_issues' => [
-                'label' => 'Проблемы авторизации',
+                'label' => 'Авторизации',
                 'icon' => 'heroicon-o-lock-closed',
                 'log_names' => ['Access'],
                 'events' => [\MrAdder\FilamentLogger\Support\ActivityEvents::FAILED_LOGIN, 'Lockout'],

@@ -3,10 +3,10 @@
 namespace App\Filament\Resources\ActivityLog;
 
 use App\Filament\Resources\ActivityLog\Pages\ListActivities;
+use App\Support\Logger\ActivityDiffTranslator;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
 use MrAdder\FilamentLogger\Resources\ActivityResource\Pages\ViewActivity;
 use MrAdder\FilamentLogger\Resources\ActivityResource\Support\ActivityResourceTableOptions;
 use MrAdder\FilamentLogger\Resources\ActivityResourceV4;
@@ -53,6 +53,9 @@ class ActivityLogResource extends ActivityResourceV4
     protected static function getTableColumns(): array
     {
         return [
+            TextColumn::make('causer.name')
+                ->label(static::resourceLabel('user')),
+
             TextColumn::make('log_name')
                 ->badge()
                 ->colors(ActivityResourceTableOptions::logNameColors())
@@ -60,43 +63,56 @@ class ActivityLogResource extends ActivityResourceV4
                 ->formatStateUsing(fn (?string $state): string => static::formatTitleCaseState($state))
                 ->sortable(),
 
-            TextColumn::make('event')
-                ->label(static::resourceLabel('event'))
-                ->sortable(),
-
-            TextColumn::make('properties.risk')
-                ->label('Риск')
-                ->badge()
-                ->toggleable()
-                ->color(fn (?string $state): string => match ($state) {
-                    'high' => 'danger',
-                    'medium' => 'warning',
-                    default => 'gray',
-                })
-                ->formatStateUsing(fn (?string $state): string => match ($state) {
-                    'high' => 'Высокий',
-                    'medium' => 'Средний',
-                    'low' => 'Низкий',
-                    default => '-',
-                }),
-
-            TextColumn::make('description')
-                ->label(static::resourceLabel('description'))
-                ->toggleable()
-                ->toggledHiddenByDefault()
-                ->wrap(),
-
             TextColumn::make('subject_type')
                 ->label(static::resourceLabel('subject'))
                 ->formatStateUsing(fn ($state, Model $record): string => static::formatSubjectState($state, $record)),
 
-            TextColumn::make('causer.name')
-                ->label(static::resourceLabel('user')),
+            TextColumn::make('event')
+                ->label(static::resourceLabel('event'))
+                ->formatStateUsing(fn (?string $state): string => ActivityDiffTranslator::translateEvent($state))
+                ->sortable(),
 
             TextColumn::make('created_at')
                 ->label(static::resourceLabel('logged_at'))
                 ->dateTime(static::defaultDateTimeFormat(), config('app.timezone'))
                 ->sortable(),
         ];
+    }
+
+    protected static function getInfolistEntries(): array
+    {
+        return [
+            TextEntry::make('causer.name')
+                ->label(static::resourceLabel('user'))
+                ->placeholder('-'),
+
+            TextEntry::make('subject_type')
+                ->label(static::resourceLabel('subject'))
+                ->formatStateUsing(fn ($state, Model $record): string => static::formatSubjectState($state, $record)),
+
+            TextEntry::make('description')
+                ->label(static::resourceLabel('description'))
+                ->columnSpanFull()
+                ->copyable()
+                ->prose()
+                ->formatStateUsing(fn (?string $state): string => $state ? ActivityDiffTranslator::translateDescription($state) : '-'),
+
+            static::makeBadgeTextEntry('log_name', 'type'),
+
+            static::makeBadgeTextEntry('event', 'event'),
+
+            TextEntry::make('created_at')
+                ->label(static::resourceLabel('logged_at'))
+                ->dateTime(static::defaultDateTimeFormat(), config('app.timezone')),
+        ];
+    }
+
+    protected static function formatSubjectState(?string $state, Model $record): string
+    {
+        if (! $state) {
+            return '-';
+        }
+
+        return ActivityDiffTranslator::translateModel($state) . ' #' . $record->subject_id;
     }
 }

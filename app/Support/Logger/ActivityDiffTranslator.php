@@ -194,4 +194,105 @@ class ActivityDiffTranslator
 
         return $display;
     }
+
+    /**
+     * Маппинг моделей на русские названия.
+     */
+    protected static array $modelLabels = [
+        'Product' => 'Товар',
+        'Order' => 'Заказ',
+        'User' => 'Пользователь',
+        'Category' => 'Категория',
+        'City' => 'Город',
+        'Store' => 'Магазин',
+        'Tag' => 'Тег',
+        'Article' => 'Статья',
+        'Address' => 'Адрес',
+        'Delivery Zone' => 'Зона доставки',
+        'Delivery Period' => 'Период доставки',
+        'Ingredient' => 'Ингредиент',
+        'Banner' => 'Баннер',
+        'Promo Code' => 'Промокод',
+        'Site Setting' => 'Настройка сайта',
+        'Role' => 'Роль',
+        'Permission' => 'Разрешение',
+    ];
+
+    /**
+     * Маппинг событий на русские названия.
+     */
+    protected static array $eventLabels = [
+        'Created' => 'Создан',
+        'Updated' => 'Изменен',
+        'Deleted' => 'Удален',
+        'Restored' => 'Восстановлен',
+        'Force Deleted' => 'Удален навсегда',
+        'Replicated' => 'Скопирован',
+        'Login' => 'Вход',
+        'Logout' => 'Выход',
+        'Failed Login' => 'Неудачный вход',
+        'Lockout' => 'Блокировка',
+        'Password Reset' => 'Сброс пароля',
+        'Two Factor Recovery' => 'Двухфакторное восстановление',
+    ];
+
+    /**
+     * Перевести название события.
+     */
+    public static function translateEvent(?string $event): string
+    {
+        if (!$event) {
+            return '-';
+        }
+
+        return static::$eventLabels[$event] ?? $event;
+    }
+
+    /**
+     * Перевести название модели (class_basename → русский).
+     */
+    public static function translateModel(?string $className): string
+    {
+        if (!$className) {
+            return '-';
+        }
+
+        // headline превращает "DeliveryZone" → "Delivery Zone"
+        $headline = \Illuminate\Support\Str::of($className)->afterLast('\\')->headline()->toString();
+
+        return static::$modelLabels[$headline] ?? $headline;
+    }
+
+    /**
+     * Перевести описание активности.
+     * "Product Updated by Челны" → "Товар Изменен (польз: Челны)"
+     */
+    public static function translateDescription(string $description): string
+    {
+        // Разбираем паттерн: "{Model} {Event} by {User}" или "{Model} {Event}"
+        $byUser = null;
+        $mainPart = $description;
+
+        if (preg_match('/^(.+?) by (.+)$/', $description, $matches)) {
+            $mainPart = $matches[1];
+            $byUser = $matches[2];
+        }
+
+        // Ищем модель и событие в mainPart
+        $translated = $mainPart;
+        foreach (static::$eventLabels as $enEvent => $ruEvent) {
+            if (str_ends_with($mainPart, ' ' . $enEvent)) {
+                $modelPart = substr($mainPart, 0, -strlen(' ' . $enEvent));
+                $ruModel = static::$modelLabels[$modelPart] ?? $modelPart;
+                $translated = "{$ruModel} — {$ruEvent}";
+                break;
+            }
+        }
+
+        if ($byUser) {
+            $translated .= " (польз: {$byUser})";
+        }
+
+        return $translated;
+    }
 }
