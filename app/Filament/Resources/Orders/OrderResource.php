@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Orders;
 
+use App\Enums\OrderStatus;
 use App\Filament\Resources\Orders\Pages\CreateOrder;
 use App\Filament\Resources\Orders\Pages\EditOrder;
 use App\Filament\Resources\Orders\Pages\ListOrders;
@@ -37,6 +38,15 @@ class OrderResource extends Resource
     public static function getRelations(): array
     {
         return [];
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        $count = Order::query()
+            ->whereNotIn('status', [OrderStatus::COMPLETED->value, OrderStatus::CANCELLED->value])
+            ->count();
+
+        return $count > 0 ? (string) $count : null;
     }
 
     public static function getPages(): array

@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Enums\OrderStatus;
 use App\Models\Order;
 use Filament\Http\Middleware\Authenticate;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
@@ -90,7 +91,13 @@ class AdminPanelProvider extends PanelProvider
                             ->url('/admin'),
                         MobileBottomNavItem::make('Заказы')
                             ->icon('heroicon-o-shopping-cart')
-                            ->url('/admin/orders'),
+                            ->url('/admin/orders')
+                            ->badge(
+                                Order::query()
+                                    ->whereNotIn('status', [OrderStatus::COMPLETED->value, OrderStatus::CANCELLED->value])
+                                    ->count() ?: null,
+                                'danger'
+                            ),
                         MobileBottomNavItem::make('Товары')
                             ->icon('heroicon-o-shopping-bag')
                             ->url('/admin/products'),
