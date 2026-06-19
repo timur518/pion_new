@@ -46,21 +46,21 @@ class ListActivities extends BaseListActivities
         ];
     }
 
-    protected function getHeaderActions(): array
-    {
-        $actions = parent::getHeaderActions();
-
-        // Переводим лейблы кнопок
-        return collect($actions)->map(function ($action) {
-            if ($action instanceof ActionGroup) {
-                $label = $action->getLabel();
-                if ($label === 'Export') {
-                    $action->label('Экспорт');
-                } elseif ($label === 'Playbooks') {
-                    $action->label('Сценарии');
-                }
-            }
-            return $action;
-        })->all();
-    }
+//    protected function getHeaderActions(): array
+//    {
+//        $actions = parent::getHeaderActions();
+//
+//        // Переводим лейблы кнопок
+//        return collect($actions)->map(function ($action) {
+//            if ($action instanceof ActionGroup) {
+//                $label = $action->getLabel();
+//                if ($label === 'Export') {
+//                    $action->label('Экспорт');
+//                } elseif ($label === 'Playbooks') {
+//                    $action->label('Сценарии');
+//                }
+//            }
+//            return $action;
+//        })->all();
+//    }
 }
