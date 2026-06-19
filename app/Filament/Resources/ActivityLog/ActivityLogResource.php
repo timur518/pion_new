@@ -13,6 +13,11 @@ use MrAdder\FilamentLogger\Resources\ActivityResourceV4;
 
 class ActivityLogResource extends ActivityResourceV4
 {
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasRole('super_admin') ?? false;
+    }
+
     protected static ?string $label = 'Журнал активности';
 
     protected static ?string $slug = 'activity-logs';
