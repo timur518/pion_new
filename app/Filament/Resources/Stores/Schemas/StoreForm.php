@@ -82,7 +82,8 @@ class StoreForm
 
                                 Toggle::make('is_active')
                                     ->label('Активен')
-                                    ->default(true),
+                                    ->default(true)
+                                    ->visible(fn () => auth()->user()?->hasRole('super_admin')),
                             ])
                             ->columns(2),
 
