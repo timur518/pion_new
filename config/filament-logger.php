@@ -185,7 +185,7 @@ return [
         'color' => 'primary',
     ],
 
-    'activity_resource' => \MrAdder\FilamentLogger\Resources\ActivityResource::class,
+    'activity_resource' => \App\Filament\Resources\ActivityLog\ActivityLogResource::class,
     'scoped_to_tenant' => true,
     'navigation_sort' => null,
 

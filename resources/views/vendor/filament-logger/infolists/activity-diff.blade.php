@@ -287,15 +287,15 @@
             <div class="fi-in-activity-diff-grid">
                 <div class="fi-in-activity-diff-row fi-in-activity-diff-head">
                     <div class="fi-in-activity-diff-cell fi-in-activity-diff-field-head">
-                        {{ __('Field') }}
+                        Поле
                     </div>
 
                     <div class="fi-in-activity-diff-cell fi-in-activity-diff-old-head">
-                        {{ __('filament-logger::filament-logger.resource.label.old') }}
+                        Было
                     </div>
 
                     <div class="fi-in-activity-diff-cell fi-in-activity-diff-new-head">
-                        {{ __('filament-logger::filament-logger.resource.label.new') }}
+                        Стало
                     </div>
                 </div>
 
@@ -310,7 +310,7 @@
                         <div class="fi-in-activity-diff-row">
                             <div
                                 class="fi-in-activity-diff-cell fi-in-activity-diff-field"
-                                data-label="{{ __('Field') }}"
+                                data-label="Поле"
                             >
                                 @if ($row['is_nested'] ?? false)
                                     <span class="fi-in-activity-diff-path-parent">{{ \Illuminate\Support\Str::beforeLast($row['field'], '.') }}</span>
@@ -347,7 +347,7 @@
                     @endforeach
                 @empty
                     <div class="fi-in-activity-diff-empty-state">
-                        {{ __('No recorded field changes for this activity.') }}
+                        Нет записанных изменений полей для этого действия.
                     </div>
                 @endforelse
             </div>
