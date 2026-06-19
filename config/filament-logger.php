@@ -125,18 +125,15 @@ return [
                 'events' => [\MrAdder\FilamentLogger\Support\ActivityEvents::FAILED_LOGIN],
                 'date_preset' => 'last_7_days',
             ],
-            'destructive_recent' => [
-                'label' => 'Недавние удаления',
-                'icon' => 'heroicon-o-fire',
-                'events' => ['Deleted', \MrAdder\FilamentLogger\Support\ActivityEvents::FORCE_DELETED],
-                'date_preset' => 'last_7_days',
+            'orders' => [
+                'label' => 'Заказы',
+                'icon' => 'heroicon-o-shopping-cart',
+                'subject_types' => [\App\Models\Order::class],
             ],
-            'auth_anomalies' => [
-                'label' => 'Аномалии входа',
-                'icon' => 'heroicon-o-finger-print',
-                'log_names' => ['Access'],
-                'events' => [\MrAdder\FilamentLogger\Support\ActivityEvents::FAILED_LOGIN, 'Lockout', 'Two Factor Recovery'],
-                'date_preset' => 'last_30_days',
+            'products' => [
+                'label' => 'Товары',
+                'icon' => 'heroicon-o-shopping-bag',
+                'subject_types' => [\App\Models\Product::class],
             ],
         ],
     ],
