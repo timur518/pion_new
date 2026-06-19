@@ -159,7 +159,7 @@ class ActivityDiffTranslator
         $label = static::$fieldLabels[$leaf] ?? null;
 
         if ($label) {
-            return "{$label} ({$field})";
+            return "{$label}"; // ({$field})
         }
 
         return $field;
@@ -177,8 +177,8 @@ class ActivityDiffTranslator
         // Булевы поля
         if (in_array($leaf, static::$booleanFields, true)) {
             return match (strtolower($display)) {
-                'true', '1' => 'Да (true)',
-                'false', '0' => 'Нет (false)',
+                'true', '1' => 'Да', // (true)
+                'false', '0' => 'Нет', // (false)
                 default => $display,
             };
         }
@@ -188,7 +188,7 @@ class ActivityDiffTranslator
             $enumClass = static::$enumFields[$leaf];
             $enumCase = $enumClass::tryFrom($display);
             if ($enumCase) {
-                return $enumCase->label() . " ({$display})";
+                return $enumCase->label(); // . " ({$display})"
             }
         }
 
