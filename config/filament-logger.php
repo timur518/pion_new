@@ -91,48 +91,48 @@ return [
 
     'activity_filters' => [
         'date_presets' => [
-            'today' => 'Today',
-            'last_24_hours' => 'Last 24 Hours',
-            'last_7_days' => 'Last 7 Days',
-            'last_30_days' => 'Last 30 Days',
-            'this_month' => 'This Month',
+            'today' => 'Сегодня',
+            'last_24_hours' => 'За 24 часа',
+            'last_7_days' => 'За 7 дней',
+            'last_30_days' => 'За 30 дней',
+            'this_month' => 'Этот месяц',
         ],
         'saved' => [
             'all' => [
-                'label' => 'All Activity',
+                'label' => 'Вся активность',
                 'icon' => 'heroicon-o-bars-3-bottom-left',
             ],
             'high_risk' => [
-                'label' => 'High Risk',
+                'label' => 'Высокий риск',
                 'icon' => 'heroicon-o-shield-exclamation',
                 'risk' => ['high'],
             ],
             'destructive' => [
-                'label' => 'Deletes',
+                'label' => 'Удаления',
                 'icon' => 'heroicon-o-trash',
                 'events' => ['Deleted', \MrAdder\FilamentLogger\Support\ActivityEvents::FORCE_DELETED],
             ],
             'auth_issues' => [
-                'label' => 'Auth Issues',
+                'label' => 'Проблемы авторизации',
                 'icon' => 'heroicon-o-lock-closed',
                 'log_names' => ['Access'],
                 'events' => [\MrAdder\FilamentLogger\Support\ActivityEvents::FAILED_LOGIN, 'Lockout'],
             ],
             'failed_logins' => [
-                'label' => 'Failed Logins',
+                'label' => 'Неудачные входы',
                 'icon' => 'heroicon-o-exclamation-triangle',
                 'log_names' => ['Access'],
                 'events' => [\MrAdder\FilamentLogger\Support\ActivityEvents::FAILED_LOGIN],
                 'date_preset' => 'last_7_days',
             ],
             'destructive_recent' => [
-                'label' => 'Recent Destructive',
+                'label' => 'Недавние удаления',
                 'icon' => 'heroicon-o-fire',
                 'events' => ['Deleted', \MrAdder\FilamentLogger\Support\ActivityEvents::FORCE_DELETED],
                 'date_preset' => 'last_7_days',
             ],
             'auth_anomalies' => [
-                'label' => 'Auth Anomalies',
+                'label' => 'Аномалии входа',
                 'icon' => 'heroicon-o-finger-print',
                 'log_names' => ['Access'],
                 'events' => [\MrAdder\FilamentLogger\Support\ActivityEvents::FAILED_LOGIN, 'Lockout', 'Two Factor Recovery'],
@@ -157,19 +157,19 @@ return [
         'rules' => [
             'destructive_activity' => [
                 'enabled' => true,
-                'label' => 'Destructive activity detected',
+                'label' => 'Обнаружено деструктивное действие',
                 'channels' => ['mail', 'slack', 'discord'],
                 'events' => ['Deleted', \MrAdder\FilamentLogger\Support\ActivityEvents::FORCE_DELETED],
             ],
             'role_changes' => [
                 'enabled' => true,
-                'label' => 'Role or permission change detected',
+                'label' => 'Обнаружено изменение ролей или прав',
                 'channels' => ['mail', 'slack', 'discord'],
                 'risk_reasons' => ['role_change'],
             ],
             'failed_login_spike' => [
                 'enabled' => true,
-                'label' => 'Repeated failed login attempts detected',
+                'label' => 'Обнаружены повторные неудачные попытки входа',
                 'channels' => ['mail', 'slack', 'discord'],
                 'type' => 'threshold',
                 'log_names' => ['Access'],
