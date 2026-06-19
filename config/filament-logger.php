@@ -6,7 +6,7 @@ return [
     'redacted_placeholder' => '[REDACTED]',
 
     'authorization' => [
-        'strict' => true,
+        'strict' => false,
         'sensitive_ability' => 'viewSensitiveData',
     ],
 
