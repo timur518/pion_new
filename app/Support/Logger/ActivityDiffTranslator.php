@@ -1,0 +1,197 @@
+<?php
+
+namespace App\Support\Logger;
+
+use App\Enums\DeliveryType;
+use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
+use App\Enums\PaymentType;
+
+class ActivityDiffTranslator
+{
+    /**
+     * Маппинг названий полей БД → русские названия.
+     */
+    protected static array $fieldLabels = [
+        // Order
+        'order_number' => 'Номер заказа',
+        'status' => 'Статус',
+        'payment_type' => 'Тип оплаты',
+        'payment_status' => 'Статус оплаты',
+        'payment_id' => 'ID платежа',
+        'payment_url' => 'Ссылка на оплату',
+        'promo_code' => 'Промокод',
+        'courier' => 'Курьер',
+        'user_id' => 'ID пользователя',
+        'customer_phone' => 'Телефон клиента',
+        'is_anonymous' => 'Анонимный заказ',
+        'recipient_name' => 'Имя получателя',
+        'recipient_phone' => 'Телефон получателя',
+        'recipient_social' => 'Соцсеть получателя',
+        'city_id' => 'Город',
+        'store_id' => 'Магазин',
+        'delivery_type' => 'Тип доставки',
+        'delivery_address' => 'Адрес доставки',
+        'delivery_date' => 'Дата доставки',
+        'delivery_time' => 'Время доставки',
+        'comment' => 'Комментарий',
+        'subtotal' => 'Сумма товаров',
+        'discount' => 'Скидка',
+        'delivery_cost' => 'Стоимость доставки',
+        'delivery_zone_id' => 'Зона доставки',
+        'total' => 'Итого',
+        'card_text' => 'Текст открытки',
+        'utm_source' => 'UTM Source',
+        'utm_medium' => 'UTM Medium',
+        'utm_campaign' => 'UTM Campaign',
+        'utm_content' => 'UTM Content',
+        'utm_term' => 'UTM Term',
+        'from' => 'Источник',
+
+        // User
+        'name' => 'Название',
+        'email' => 'Email',
+        'phone' => 'Телефон',
+        'password' => 'Пароль',
+        'yandex_id' => 'Yandex ID',
+
+        // Product
+        'description' => 'Описание',
+        'price' => 'Цена',
+        'sale_price' => 'Цена со скидкой',
+        'width' => 'Ширина',
+        'height' => 'Высота',
+        'sort_order' => 'Порядок сортировки',
+        'is_active' => 'Активен',
+        'source_product_id' => 'ID исходного товара',
+
+        // Category
+        'image' => 'Изображение',
+        'menu_image' => 'Картинка в меню',
+        'slug' => 'Slug',
+
+        // City
+        'region' => 'Регион',
+        'latitude' => 'Широта',
+        'longitude' => 'Долгота',
+
+        // Store
+        'address' => 'Адрес',
+        'whatsapp_url' => 'WhatsApp',
+        'telegram_chat_url' => 'Telegram чат',
+        'telegram_channel_url' => 'Telegram канал',
+        'telegram_chat_id' => 'Telegram Chat ID',
+        'instagram_url' => 'Instagram',
+        'vk_url' => 'VK',
+        'max_chat_url' => 'MAX чат',
+        'max_group_url' => 'MAX группа',
+        'working_hours' => 'Часы работы',
+        'legal_name' => 'Юр. название',
+        'inn' => 'ИНН',
+        'ogrn' => 'ОГРН',
+        'legal_address' => 'Юр. адрес',
+        'night_delivery_from' => 'Ночная доставка с',
+        'night_delivery_to' => 'Ночная доставка до',
+        'orders_blocked' => 'Заказы заблокированы',
+        'payment_on_delivery' => 'Оплата при получении',
+        'payment_online' => 'Онлайн оплата',
+        'notify_order_created' => 'Уведомления о заказах',
+        'yandex_maps_url' => 'Яндекс Карты URL',
+        'yandex_maps_code' => 'Яндекс Карты код',
+        'vat_code' => 'Код НДС',
+        'marquee_active' => 'Бегущая строка',
+        'marquee_text' => 'Текст бег. строки',
+        'marquee_link' => 'Ссылка бег. строки',
+
+        // Tag
+        'color' => 'Цвет',
+        'is_occasion' => 'Повод',
+
+        // Article
+        'title' => 'Заголовок',
+        'content' => 'Содержание',
+
+        // Address
+        'apartment' => 'Квартира',
+        'entrance' => 'Подъезд',
+        'floor' => 'Этаж',
+        'intercom' => 'Домофон',
+        'is_default' => 'По умолчанию',
+
+        // DeliveryZone
+        'polygon_coordinates' => 'Координаты зоны',
+        'min_free_delivery_amount' => 'Мин. сумма бесп. доставки',
+        'night_delivery_cost' => 'Стоимость ночной доставки',
+
+        // Common
+        'created_at' => 'Дата создания',
+        'updated_at' => 'Дата обновления',
+        'deleted_at' => 'Дата удаления',
+        'email_verified_at' => 'Email подтверждён',
+        'remember_token' => 'Токен',
+    ];
+
+    /**
+     * Enum-маппинги: поле → enum-класс.
+     */
+    protected static array $enumFields = [
+        'status' => OrderStatus::class,
+        'payment_type' => PaymentType::class,
+        'payment_status' => PaymentStatus::class,
+        'delivery_type' => DeliveryType::class,
+    ];
+
+    /**
+     * Булевы поля — для перевода true/false.
+     */
+    protected static array $booleanFields = [
+        'is_active', 'is_anonymous', 'is_default', 'is_occasion',
+        'orders_blocked', 'payment_on_delivery', 'payment_online',
+        'notify_order_created', 'marquee_active',
+    ];
+
+    /**
+     * Перевести имя поля: status → Статус (status)
+     */
+    public static function translateField(string $field): string
+    {
+        $leaf = str_contains($field, '.') ? \Illuminate\Support\Str::afterLast($field, '.') : $field;
+        $label = static::$fieldLabels[$leaf] ?? null;
+
+        if ($label) {
+            return "{$label} ({$field})";
+        }
+
+        return $field;
+    }
+
+    /**
+     * Перевести значение поля, если это enum или boolean.
+     * Возвращает "Русский лейбл (original)" или оригинал, если перевода нет.
+     */
+    public static function translateValue(string $field, string $display): string
+    {
+        // Определяем «листовое» имя поля
+        $leaf = str_contains($field, '.') ? \Illuminate\Support\Str::afterLast($field, '.') : $field;
+
+        // Булевы поля
+        if (in_array($leaf, static::$booleanFields, true)) {
+            return match (strtolower($display)) {
+                'true', '1' => 'Да (true)',
+                'false', '0' => 'Нет (false)',
+                default => $display,
+            };
+        }
+
+        // Enum-поля
+        if (isset(static::$enumFields[$leaf])) {
+            $enumClass = static::$enumFields[$leaf];
+            $enumCase = $enumClass::tryFrom($display);
+            if ($enumCase) {
+                return $enumCase->label() . " ({$display})";
+            }
+        }
+
+        return $display;
+    }
+}

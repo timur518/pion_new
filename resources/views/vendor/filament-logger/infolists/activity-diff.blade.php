@@ -1,4 +1,6 @@
 @php
+    use App\Support\Logger\ActivityDiffTranslator;
+
     $rows = $getState()['rows'] ?? [];
     $metadata = $getState()['metadata'] ?? [];
     $groupedRows = collect($rows)->groupBy('group');
@@ -312,12 +314,7 @@
                                 class="fi-in-activity-diff-cell fi-in-activity-diff-field"
                                 data-label="Поле"
                             >
-                                @if ($row['is_nested'] ?? false)
-                                    <span class="fi-in-activity-diff-path-parent">{{ \Illuminate\Support\Str::beforeLast($row['field'], '.') }}</span>
-                                    <span class="fi-in-activity-diff-path-leaf">{{ \Illuminate\Support\Str::afterLast($row['field'], '.') }}</span>
-                                @else
-                                    {{ $row['field'] }}
-                                @endif
+                                {{ ActivityDiffTranslator::translateField($row['field']) }}
                             </div>
 
                             @foreach (['old', 'new'] as $column)
@@ -330,16 +327,16 @@
                                     @if ($cell['expandable'])
                                         <details>
                                             <summary class="fi-in-activity-diff-summary">
-                                                {{ $cell['summary'] }}
+                                                {{ $cell['empty'] ? $cell['summary'] : ActivityDiffTranslator::translateValue($row['field'], $cell['summary']) }}
                                                 <span class="fi-in-activity-diff-summary-meta">
                                                     {{ $cell['line_count'] ?? 1 }}L · {{ $cell['char_count'] ?? 0 }}C
                                                 </span>
                                             </summary>
 
-                                            <pre class="fi-in-activity-diff-code">{{ $cell['display'] }}</pre>
+                                            <pre class="fi-in-activity-diff-code">{{ $cell['empty'] ? $cell['display'] : ActivityDiffTranslator::translateValue($row['field'], $cell['display']) }}</pre>
                                         </details>
                                     @else
-                                        <pre>{{ $cell['display'] }}</pre>
+                                        <pre>{{ $cell['empty'] ? $cell['display'] : ActivityDiffTranslator::translateValue($row['field'], $cell['display']) }}</pre>
                                     @endif
                                 </div>
                             @endforeach
@@ -363,7 +360,7 @@
                     @foreach ($metadata as $item)
                         <div class="fi-in-activity-diff-metadata-row">
                             <div class="fi-in-activity-diff-metadata-key">
-                                {{ $item['field'] }}
+                                {{ ActivityDiffTranslator::translateField($item['field']) }}
                             </div>
 
                             <div
