@@ -102,29 +102,6 @@ return [
                 'label' => 'Вся лента',
                 'icon' => 'heroicon-o-bars-3-bottom-left',
             ],
-            'high_risk' => [
-                'label' => 'Риски',
-                'icon' => 'heroicon-o-shield-exclamation',
-                'risk' => ['high'],
-            ],
-            'destructive' => [
-                'label' => 'Удаления',
-                'icon' => 'heroicon-o-trash',
-                'events' => ['Deleted', \MrAdder\FilamentLogger\Support\ActivityEvents::FORCE_DELETED],
-            ],
-            'auth_issues' => [
-                'label' => 'Авторизации',
-                'icon' => 'heroicon-o-lock-closed',
-                'log_names' => ['Access'],
-                'events' => [\MrAdder\FilamentLogger\Support\ActivityEvents::FAILED_LOGIN, 'Lockout'],
-            ],
-            'failed_logins' => [
-                'label' => 'Неудачные входы',
-                'icon' => 'heroicon-o-exclamation-triangle',
-                'log_names' => ['Access'],
-                'events' => [\MrAdder\FilamentLogger\Support\ActivityEvents::FAILED_LOGIN],
-                'date_preset' => 'last_7_days',
-            ],
             'orders' => [
                 'label' => 'Заказы',
                 'icon' => 'heroicon-o-shopping-cart',
@@ -134,6 +111,35 @@ return [
                 'label' => 'Товары',
                 'icon' => 'heroicon-o-shopping-bag',
                 'subject_types' => [\App\Models\Product::class],
+            ],
+            'stores' => [
+                'label' => 'Магазины',
+                'icon' => 'heroicon-o-building-storefront',
+                'subject_types' => [\App\Models\Store::class],
+            ],
+            'destructive' => [
+                'label' => 'Удаления',
+                'icon' => 'heroicon-o-trash',
+                'events' => ['Deleted', \MrAdder\FilamentLogger\Support\ActivityEvents::FORCE_DELETED],
+            ],
+
+            'high_risk' => [
+                'label' => 'Риски',
+                'icon' => 'heroicon-o-shield-exclamation',
+                'risk' => ['high'],
+            ],
+//            'auth_issues' => [
+//                'label' => 'Авторизации',
+//                'icon' => 'heroicon-o-lock-closed',
+//                'log_names' => ['Access'],
+//                'events' => [\MrAdder\FilamentLogger\Support\ActivityEvents::FAILED_LOGIN, 'Lockout'],
+//            ],
+            'failed_logins' => [
+                'label' => 'Неудачные входы',
+                'icon' => 'heroicon-o-exclamation-triangle',
+                'log_names' => ['Access'],
+                'events' => [\MrAdder\FilamentLogger\Support\ActivityEvents::FAILED_LOGIN],
+                'date_preset' => 'last_7_days',
             ],
         ],
     ],
