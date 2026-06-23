@@ -56,7 +56,10 @@ class StoreStatsWidget extends BaseWidget
                     ])
                     ->withSum([
                         'orders as revenue' => function (Builder $query) use ($dateFrom, $dateTo) {
-                            $query->where('status', '!=', OrderStatus::CANCELLED->value)
+                            $query->whereNotIn('status', [
+                                        OrderStatus::CANCELLED->value,
+                                        OrderStatus::NEW->value,
+                                    ])
                                   ->when($dateFrom, fn($q) => $q->whereDate('created_at', '>=', $dateFrom))
                                   ->when($dateTo,   fn($q) => $q->whereDate('created_at', '<=', $dateTo));
                         },
