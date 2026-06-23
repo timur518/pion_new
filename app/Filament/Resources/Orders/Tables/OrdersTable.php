@@ -40,7 +40,8 @@ class OrdersTable
                     ->label('Город')
                     ->badge()
                     ->color('info')
-                    ->toggleable(),
+                    ->toggleable()
+                    ->description(fn ($record) => $record->store->address),
                 TextColumn::make('store.address')
                     ->label('Магазин')
                     ->badge()
