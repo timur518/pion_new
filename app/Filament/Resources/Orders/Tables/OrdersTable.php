@@ -35,9 +35,7 @@ class OrdersTable
                     ->label('№')
                     ->searchable()
                     ->sortable()
-                    ->description(fn ($record) => $record->created_at->format('d.m.Y H:i'))
-                    ->summarize(
-                        Count::make()->label('Количество')),
+                    ->description(fn ($record) => $record->created_at->format('d.m.Y H:i')),
                 TextColumn::make('city.name')
                     ->label('Город')
                     ->badge()
