@@ -49,8 +49,7 @@ class OrdersTable
                 TextColumn::make('user.name')
                     ->label('Заказчик')
                     ->searchable()
-                    ->default('—')
-                    ->description(fn ($record) => $record->utm_source),
+                    ->default('—'),
                 TextColumn::make('total')
                     ->label('Сумма')
                     ->money('RUB')
