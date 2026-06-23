@@ -42,11 +42,11 @@ class OrdersTable
                     ->color('info')
                     ->toggleable()
                     ->description(fn ($record) => $record->store->address),
-                TextColumn::make('store.address')
-                    ->label('Магазин')
-                    ->badge()
-                    ->color('warning')
-                    ->toggleable(),
+//                TextColumn::make('store.address')
+//                    ->label('Магазин')
+//                    ->badge()
+//                    ->color('warning')
+//                    ->toggleable(),
                 TextColumn::make('user.name')
                     ->label('Заказчик')
                     ->searchable()
