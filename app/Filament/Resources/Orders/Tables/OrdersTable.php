@@ -72,7 +72,8 @@ class OrdersTable
             ->filters([
                 SelectFilter::make('status')
                     ->label('Статус')
-                    ->options(OrderStatus::options()),
+                    ->options(OrderStatus::options())
+                    ->multiple(),
                 SelectFilter::make('payment_type')
                     ->label('Тип оплаты')
                     ->options(PaymentType::options()),
