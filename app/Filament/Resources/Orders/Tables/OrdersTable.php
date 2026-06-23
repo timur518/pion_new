@@ -11,6 +11,8 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
+use Filament\Tables\Columns\Summarizers\Count;
+use Filament\Tables\Columns\Summarizers\Sum;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -33,7 +35,9 @@ class OrdersTable
                     ->label('№')
                     ->searchable()
                     ->sortable()
-                    ->description(fn ($record) => $record->created_at->format('d.m.Y H:i')),
+                    ->description(fn ($record) => $record->created_at->format('d.m.Y H:i'))
+                    ->summarize(
+                        Count::make()->label('Количество')),
                 TextColumn::make('city.name')
                     ->label('Город')
                     ->badge()
@@ -51,7 +55,8 @@ class OrdersTable
                 TextColumn::make('total')
                     ->label('Сумма')
                     ->money('RUB')
-                    ->sortable(),
+                    ->sortable()
+                    ->summarize(Sum::make()->label('Сумма')),
                 TextColumn::make('status')
                     ->label('Статус')
                     ->badge()
