@@ -72,7 +72,7 @@ class StatsOverviewWidget extends BaseWidget
         if ($lastOrder) {
             $diffMinutes = (int) $lastOrder->created_at->diffInMinutes(now());
             if ($diffMinutes < 60) {
-                $lastSaleText = $diffMinutes . 'мин назад';
+                $lastSaleText = $diffMinutes . 'м назад';
             } elseif ($diffMinutes < 1440) {
                 $lastSaleText = (int) ($diffMinutes / 60) . 'ч назад';
             } else {
