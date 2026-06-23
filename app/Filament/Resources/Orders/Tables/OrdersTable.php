@@ -50,7 +50,7 @@ class OrdersTable
                     ->label('Заказчик')
                     ->searchable()
                     ->default('—')
-                    ->description(fn ($record) => $record->utm_source),
+                    ->description(fn ($record) => 'UTM: ' . $record->utm_source),
                 TextColumn::make('total')
                     ->label('Сумма')
                     ->money('RUB')
