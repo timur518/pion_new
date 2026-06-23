@@ -60,15 +60,12 @@ class UtmStatsWidget extends BaseWidget
                         utm_source,
                         utm_campaign,
                         COUNT(*) as orders_count,
-                        SUM(CASE WHEN status != ? THEN total ELSE 0 END) as total_amount,
-                        ROUND(
-                            SUM(CASE WHEN status != ? THEN total ELSE 0 END)
-                            / NULLIF(SUM(CASE WHEN status != ? THEN 1 ELSE 0 END), 0),
-                        2) as avg_order
-                    ", [
+                        SUM(total) as total_amount,
+                        ROUND(SUM(total) / NULLIF(COUNT(*), 0), 2) as avg_order
+                    ")
+                    ->whereNotIn('status', [
                         OrderStatus::CANCELLED->value,
-                        OrderStatus::CANCELLED->value,
-                        OrderStatus::CANCELLED->value,
+                        OrderStatus::NEW->value,
                     ])
                     ->when($dateFrom, fn($q) => $q->whereDate('created_at', '>=', $dateFrom))
                     ->when($dateTo,   fn($q) => $q->whereDate('created_at', '<=', $dateTo))
