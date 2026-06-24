@@ -1,32 +1,36 @@
 <x-filament-panels::page>
 
+
     <div style="
-    display:flex;
-    flex-direction:column;
+    display:grid;
+    grid-template-columns: 1fr 1fr;
     gap:24px;
+    align-items:start;
 ">
 
 
 
-        {{-- Поиск клиента --}}
+        {{-- Левая колонка: поиск --}}
+
         <div style="
-        background:white;
-        border:1px solid #e5e7eb;
-        border-radius:16px;
-        overflow:hidden;
-    ">
+    background:white;
+    border:1px solid #e5e7eb;
+    border-radius:16px;
+    overflow:hidden;
+">
+
 
 
             <div style="
-            padding:20px 24px;
-            border-bottom:1px solid #e5e7eb;
-        ">
+        padding:20px 24px;
+        border-bottom:1px solid #e5e7eb;
+    ">
 
                 <h2 style="
-                margin:0;
-                font-size:20px;
-                font-weight:700;
-            ">
+            margin:0;
+            font-size:20px;
+            font-weight:700;
+        ">
                     Поиск клиента
                 </h2>
 
@@ -34,18 +38,23 @@
 
 
 
+
             <div style="
-            padding:24px;
+        padding:24px;
+    ">
+
+
+                <label style="
+            display:block;
+            font-size:14px;
+            font-weight:600;
+            margin-bottom:10px;
         ">
 
-
-                <div style="
-                font-size:14px;
-                font-weight:600;
-                margin-bottom:10px;
-            ">
                     Поиск по номеру телефона
-                </div>
+
+                </label>
+
 
 
 
@@ -56,13 +65,12 @@
                     placeholder="+7 (___) ___-__-__"
 
                     style="
-                    width:320px;
-                    height:42px;
-                    padding:0 14px;
-                    border-radius:10px;
-                    border:1px solid #d1d5db;
-                    font-size:14px;
-                "
+                width:100%;
+                height:42px;
+                padding:0 14px;
+                border-radius:10px;
+                border:1px solid #d1d5db;
+            "
 
                 >
 
@@ -70,20 +78,20 @@
 
 
                 <div style="
-                display:flex;
-                gap:10px;
-                margin-top:16px;
-            ">
+            display:flex;
+            gap:10px;
+            margin-top:16px;
+        ">
 
 
                     <button style="
-                    height:42px;
-                    padding:0 20px;
-                    border-radius:10px;
-                    border:none;
-                    background:#fbbf24;
-                    font-weight:600;
-                ">
+                height:42px;
+                padding:0 20px;
+                border-radius:10px;
+                border:none;
+                background:#fbbf24;
+                font-weight:600;
+            ">
 
                         🔍 Найти
 
@@ -93,17 +101,18 @@
 
 
                     <button style="
-                    height:42px;
-                    padding:0 20px;
-                    border-radius:10px;
-                    border:1px solid #d1d5db;
-                    background:white;
-                    font-weight:600;
-                ">
+                height:42px;
+                padding:0 20px;
+                border-radius:10px;
+                border:1px solid #d1d5db;
+                background:white;
+                font-weight:600;
+            ">
 
-                        ▦ Сканировать QR
+                        ▦ QR
 
                     </button>
+
 
 
                 </div>
@@ -120,26 +129,31 @@
 
 
 
-        {{-- Баллы клиента --}}
+
+
+
+        {{-- Правая колонка: бонусы --}}
+
         <div style="
-        background:white;
-        border:1px solid #e5e7eb;
-        border-radius:16px;
-        overflow:hidden;
-    ">
+    background:white;
+    border:1px solid #e5e7eb;
+    border-radius:16px;
+    overflow:hidden;
+">
+
 
 
             <div style="
-            padding:20px 24px;
-            border-bottom:1px solid #e5e7eb;
-        ">
+    padding:20px 24px;
+    border-bottom:1px solid #e5e7eb;
+">
 
 
                 <h2 style="
-                margin:0;
-                font-size:20px;
-                font-weight:700;
-            ">
+    margin:0;
+    font-size:20px;
+    font-weight:700;
+">
 
                     Баллы клиента
 
@@ -151,49 +165,47 @@
 
 
 
+
             <div style="
-            padding:24px;
-        ">
+    padding:24px;
+">
 
 
-
-
-                {{-- Клиент --}}
 
                 <div style="
-                display:flex;
-                justify-content:space-between;
-                align-items:center;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
 
-                padding:16px;
+    background:#eff6ff;
 
-                background:#eff6ff;
+    border:1px solid #bfdbfe;
 
-                border:1px solid #bfdbfe;
+    border-radius:12px;
 
-                border-radius:12px;
+    padding:16px;
 
-                margin-bottom:24px;
-            ">
+">
+
 
 
                     <div>
 
 
                         <div style="
-                        font-size:16px;
-                        font-weight:700;
-                    ">
+    font-weight:700;
+">
 
                             Клиент: Иван Иванов
 
                         </div>
 
 
+
                         <div style="
-                        font-size:14px;
-                        color:#6b7280;
-                    ">
+    color:#6b7280;
+    font-size:14px;
+">
 
                             Бонусы клиента
 
@@ -204,21 +216,22 @@
 
 
 
+
                     <div style="
-                    padding:8px 16px;
+    background:white;
 
-                    border-radius:10px;
+    border:1px solid #bfdbfe;
 
-                    background:white;
+    border-radius:10px;
 
-                    border:1px solid #bfdbfe;
+    padding:8px 16px;
 
-                    font-size:22px;
+    font-size:22px;
 
-                    font-weight:700;
+    font-weight:700;
 
-                    color:#2563eb;
-                ">
+    color:#2563eb;
+">
 
                         500 Б
 
@@ -233,19 +246,16 @@
 
 
 
-                {{-- Списание --}}
 
                 <div style="
-                width:380px;
-            ">
+    margin-top:24px;
+">
 
 
                     <label style="
-                    display:block;
-                    font-size:14px;
-                    font-weight:600;
-                    margin-bottom:8px;
-                ">
+    font-size:14px;
+    font-weight:600;
+">
 
                         Введите сумму покупки
 
@@ -254,8 +264,9 @@
 
 
                     <div style="
-                    display:flex;
-                ">
+    display:flex;
+    margin-top:8px;
+">
 
 
                         <input
@@ -263,34 +274,34 @@
                             value="5500"
 
                             style="
-                            height:42px;
-                            width:100%;
-                            border:1px solid #d1d5db;
-                            border-radius:10px 0 0 10px;
-                            padding:0 12px;
-                        "
+    height:42px;
+    flex:1;
+    border:1px solid #d1d5db;
+    border-radius:10px 0 0 10px;
+    padding:0 12px;
+"
 
-                        >
+                        />
 
 
 
                         <div style="
-                        width:45px;
-                        height:42px;
-                        display:flex;
-                        align-items:center;
-                        justify-content:center;
+    width:45px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
 
-                        border:1px solid #d1d5db;
+    border:1px solid #d1d5db;
 
-                        border-left:none;
+    border-left:none;
 
-                        border-radius:0 10px 10px 0;
-                    ">
+    border-radius:0 10px 10px 0;
+">
 
                             ₽
 
                         </div>
+
 
 
                     </div>
@@ -300,20 +311,20 @@
 
 
                     <div style="
-                    margin-top:14px;
-                    font-size:14px;
-                ">
-
+    margin-top:14px;
+    font-size:14px;
+">
 
                         Доступно для списания:
 
 
-                        <span style="
-                        color:#2563eb;
-                        font-weight:700;
-                    ">
-                        500 Б
-                    </span>
+                        <b style="
+    color:#2563eb;
+">
+
+                            500 Б
+
+                        </b>
 
 
                     </div>
@@ -323,22 +334,22 @@
 
 
                     <button style="
-                    margin-top:16px;
+    margin-top:16px;
 
-                    height:42px;
+    height:42px;
 
-                    padding:0 24px;
+    padding:0 24px;
 
-                    border:none;
+    border-radius:10px;
 
-                    border-radius:10px;
+    background:#22c55e;
 
-                    background:#22c55e;
+    color:white;
 
-                    color:white;
+    border:none;
 
-                    font-weight:600;
-                ">
+    font-weight:600;
+">
 
                         ✓ Списать
 
@@ -355,8 +366,9 @@
             </div>
 
 
-
         </div>
+
+
 
 
 
