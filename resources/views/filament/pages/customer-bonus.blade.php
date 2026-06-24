@@ -427,6 +427,14 @@
 
                         </th>
 
+                        <th style="
+    padding:12px 16px;
+    text-align:left;
+">
+
+                            Локация
+
+                        </th>
 
                         <th style="
     padding:12px 16px;
@@ -518,6 +526,14 @@
 ">
 
                                 {{ $item['amount'] }}
+
+                            </td>
+
+                            <td style="
+    padding:12px 16px;
+">
+
+                                {{ $item['location'] }}
 
                             </td>
 

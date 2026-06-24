@@ -67,7 +67,10 @@ class CustomerBonus extends Page
 
                     'reason' => 'Оффлайн продажа №123123',
 
+                    'location' => 'Островского 35',
+
                     'amount' => '+300 Б',
+
 
                 ],
 
@@ -80,6 +83,8 @@ class CustomerBonus extends Page
                     'type' => 'Начисление',
 
                     'reason' => 'Заказ №4521',
+
+                    'location' => 'Сайт',
 
                     'amount' => '+300 Б',
 
@@ -95,6 +100,8 @@ class CustomerBonus extends Page
                     'type' => 'Списание',
 
                     'reason' => 'Оффлайн продажа',
+
+                    'location' => 'Островского 35',
 
                     'amount' => '-150 Б',
 
