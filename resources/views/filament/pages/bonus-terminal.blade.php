@@ -78,38 +78,86 @@
 
 
                 <div style="
-            display:flex;
-            gap:10px;
-            margin-top:16px;
-        ">
+    display:flex;
+    gap:10px;
+    margin-top:16px;
+">
 
+
+                    {{-- Найти --}}
 
                     <button style="
-                height:42px;
-                padding:0 20px;
-                border-radius:10px;
-                border:none;
-                background:#fbbf24;
-                font-weight:600;
-            ">
+        height:42px;
+        padding:0 22px;
+        border-radius:10px;
+        border:none;
+        background:#fbbf24;
+        font-weight:600;
+        cursor:pointer;
+    ">
 
-                        🔍 Найти
+                        Найти
 
                     </button>
 
 
 
 
-                    <button style="
-                height:42px;
-                padding:0 20px;
-                border-radius:10px;
-                border:1px solid #d1d5db;
-                background:white;
-                font-weight:600;
-            ">
 
-                        ▦ QR
+                    {{-- Сканировать QR --}}
+
+                    <button style="
+        height:42px;
+        padding:0 18px;
+
+        display:flex;
+        align-items:center;
+        gap:10px;
+
+        border-radius:10px;
+        border:1px solid #d1d5db;
+
+        background:white;
+
+        font-weight:600;
+
+        cursor:pointer;
+    ">
+
+
+        <span>
+
+            Сканировать QR
+
+        </span>
+
+
+
+                        {{-- QR icon --}}
+
+                        <svg
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+
+                            <rect x="3" y="3" width="7" height="7" rx="1"/>
+
+                            <rect x="14" y="3" width="7" height="7" rx="1"/>
+
+                            <rect x="3" y="14" width="7" height="7" rx="1"/>
+
+                            <path d="M14 14h3v3h-3z"/>
+
+                            <path d="M21 14v7h-7"/>
+
+                        </svg>
+
 
                     </button>
 
