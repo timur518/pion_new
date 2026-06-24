@@ -10,10 +10,10 @@ class CustomerBonus extends Page
     protected string $view = 'filament.pages.customer-bonus';
 
 
-    protected static ?string $navigationLabel = 'Баллы клиента';
+    protected static ?string $navigationLabel = 'Страница клиента';
 
 
-    protected static ?string $title = 'Баллы клиента';
+    protected static ?string $title = 'Страница клиента';
 
 
     protected static string|null|\BackedEnum $navigationIcon = 'heroicon-o-user-circle';

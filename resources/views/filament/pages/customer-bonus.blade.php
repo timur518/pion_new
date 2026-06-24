@@ -1,64 +1,142 @@
 <x-filament-panels::page>
 
 
-    <div style="
+    <style>
+
+        .customer-page {
+
+            font-size:14px;
+
+            color:#111827;
+
+        }
+
+
+        .customer-page h2 {
+
+            margin:0;
+
+            font-size:16px !important;
+
+            font-weight:700;
+
+            line-height:24px;
+
+        }
+
+
+        .customer-page h3 {
+
+            margin-top:0;
+
+            font-size:15px !important;
+
+            font-weight:600;
+
+        }
+
+
+
+        .customer-page input {
+
+            font-size:14px;
+
+        }
+
+
+
+        .customer-page button {
+
+            font-size:14px;
+
+        }
+
+
+
+        .customer-page table {
+
+            font-size:13px;
+
+        }
+
+
+
+        .customer-page b {
+
+            font-weight:600;
+
+        }
+
+
+    </style>
+
+
+
+
+    <div
+        class="customer-page"
+
+        style="
     display:flex;
     flex-direction:column;
-    gap:24px;
+    gap:20px;
 ">
 
 
 
+
+
+
         {{-- ==========================
-            ВЕРХНИЕ БЛОКИ
+             ВЕРХНИЕ КАРТОЧКИ
         ========================== --}}
+
 
 
         <div style="
     display:grid;
     grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
-    gap:24px;
+    gap:20px;
 ">
+
+
 
 
 
             {{-- Покупатель --}}
 
+
             <div style="
     background:white;
     border:1px solid #e5e7eb;
-    border-radius:16px;
+    border-radius:14px;
     overflow:hidden;
 ">
 
 
+
                 <div style="
-    padding:20px 24px;
+    padding:16px 20px;
     border-bottom:1px solid #e5e7eb;
 ">
 
-
-                    <h2 style="
-    margin:0;
-    font-size:20px;
-    font-weight:700;
-">
+                    <h2>
 
                         Покупатель
 
                     </h2>
-
 
                 </div>
 
 
 
 
+
                 <div style="
-    padding:24px;
+    padding:20px;
     display:flex;
     flex-direction:column;
-    gap:12px;
+    gap:10px;
 ">
 
 
@@ -67,16 +145,17 @@
 
                         <b>Имя:</b>
 
-                        Иванов Иван
+                        {{ $customer['name'] }}
 
                     </div>
+
 
 
                     <div>
 
                         <b>Телефон:</b>
 
-                        +7(927)443-34-99
+                        {{ $customer['phone'] }}
 
                     </div>
 
@@ -86,10 +165,9 @@
 
                         <b>Email:</b>
 
-                        info@site.ru
+                        {{ $customer['email'] }}
 
                     </div>
-
 
 
 
@@ -97,14 +175,13 @@
 
                         <b>Город:</b>
 
-                        Казань
+                        {{ $customer['city'] }}
 
                     </div>
 
 
 
                 </div>
-
 
 
             </div>
@@ -115,27 +192,28 @@
 
 
 
+
+
             {{-- Сводка --}}
+
+
 
             <div style="
     background:white;
     border:1px solid #e5e7eb;
-    border-radius:16px;
+    border-radius:14px;
     overflow:hidden;
 ">
 
 
+
                 <div style="
-    padding:20px 24px;
+    padding:16px 20px;
     border-bottom:1px solid #e5e7eb;
 ">
 
 
-                    <h2 style="
-    margin:0;
-    font-size:20px;
-    font-weight:700;
-">
+                    <h2>
 
                         Сводка
 
@@ -149,9 +227,10 @@
 
 
                 <div style="
-    padding:24px;
-    display:grid;
-    gap:18px;
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
 ">
 
 
@@ -164,19 +243,23 @@
 ">
 
 <span>
+
 Баланс баллов:
+
 </span>
+
 
                         <b style="
     color:#2563eb;
 ">
 
-                            555 Б
+                            {{ $summary['balance'] }} Б
 
                         </b>
 
 
                     </div>
+
 
 
 
@@ -187,12 +270,16 @@
 ">
 
 <span>
+
 Списано баллов:
+
 </span>
 
 
                         <b>
-                            1200 Б
+
+                            {{ $summary['spent'] }} Б
+
                         </b>
 
 
@@ -208,16 +295,21 @@
 ">
 
 <span>
+
 Количество продаж:
+
 </span>
 
 
                         <b>
-                            6
+
+                            {{ $summary['orders'] }}
+
                         </b>
 
 
                     </div>
+
 
 
 
@@ -225,8 +317,9 @@
                 </div>
 
 
-
             </div>
+
+
 
 
 
@@ -241,7 +334,7 @@
 
 
         {{-- ==========================
-             ИСТОРИЯ БАЛЛОВ
+             ИСТОРИЯ
         ========================== --}}
 
 
@@ -249,23 +342,19 @@
         <div style="
     background:white;
     border:1px solid #e5e7eb;
-    border-radius:16px;
+    border-radius:14px;
     overflow:hidden;
 ">
 
 
 
             <div style="
-    padding:20px 24px;
+    padding:16px 20px;
     border-bottom:1px solid #e5e7eb;
 ">
 
 
-                <h2 style="
-    margin:0;
-    font-size:20px;
-    font-weight:700;
-">
+                <h2>
 
                     История баллов
 
@@ -293,16 +382,15 @@
 
                     <thead>
 
+
                     <tr style="
     background:#f9fafb;
 ">
 
 
-
                         <th style="
-    padding:14px;
+    padding:12px 16px;
     text-align:left;
-    font-size:14px;
 ">
 
                             ID
@@ -310,9 +398,8 @@
                         </th>
 
 
-
                         <th style="
-    padding:14px;
+    padding:12px 16px;
     text-align:left;
 ">
 
@@ -321,9 +408,8 @@
                         </th>
 
 
-
                         <th style="
-    padding:14px;
+    padding:12px 16px;
     text-align:left;
 ">
 
@@ -332,9 +418,8 @@
                         </th>
 
 
-
                         <th style="
-    padding:14px;
+    padding:12px 16px;
     text-align:left;
 ">
 
@@ -343,19 +428,18 @@
                         </th>
 
 
-
                         <th style="
-    padding:14px;
+    padding:12px 16px;
     text-align:left;
 ">
 
-                            Кол-во баллов
+                            Баллы
 
                         </th>
 
 
-
                     </tr>
+
 
                     </thead>
 
@@ -367,74 +451,84 @@
 
 
 
-                    <tr style="
+                    @foreach($history as $item)
+
+
+
+                        <tr style="
     border-top:1px solid #e5e7eb;
 ">
 
 
-                        <td style="padding:14px;">
-                            1
-                        </td>
 
-
-                        <td style="padding:14px;">
-                            24.06.2026 12:40
-                        </td>
-
-
-                        <td style="padding:14px;color:#16a34a;font-weight:600;">
-                            Начисление
-                        </td>
-
-
-                        <td style="padding:14px;">
-                            Заказ №4521
-                        </td>
-
-
-                        <td style="padding:14px;font-weight:700;">
-                            +300 Б
-                        </td>
-
-
-                    </tr>
-
-
-
-
-
-                    <tr style="
-    border-top:1px solid #e5e7eb;
+                            <td style="
+    padding:12px 16px;
 ">
 
+                                {{ $item['id'] }}
 
-                        <td style="padding:14px;">
-                            2
-                        </td>
-
-
-                        <td style="padding:14px;">
-                            22.06.2026 15:20
-                        </td>
+                            </td>
 
 
-                        <td style="padding:14px;color:#dc2626;font-weight:600;">
-                            Списание
-                        </td>
+
+                            <td style="
+    padding:12px 16px;
+">
+
+                                {{ $item['date'] }}
+
+                            </td>
 
 
-                        <td style="padding:14px;">
-                            Оффлайн продажа
-                        </td>
 
 
-                        <td style="padding:14px;font-weight:700;">
-                            -150 Б
-                        </td>
+                            <td style="
+    padding:12px 16px;
+
+    @if($item['type'] === 'Начисление')
+        color:#16a34a;
+    @else
+        color:#dc2626;
+    @endif
+
+    font-weight:600;
+">
+
+                                {{ $item['type'] }}
+
+                            </td>
 
 
-                    </tr>
 
+
+                            <td style="
+    padding:12px 16px;
+">
+
+                                {{ $item['reason'] }}
+
+                            </td>
+
+
+
+
+                            <td style="
+    padding:12px 16px;
+    font-weight:600;
+">
+
+                                {{ $item['amount'] }}
+
+                            </td>
+
+
+
+
+                        </tr>
+
+
+
+                    @endforeach
 
 
 
@@ -446,11 +540,12 @@
                 </table>
 
 
-
             </div>
 
 
+
         </div>
+
 
 
 
@@ -469,23 +564,19 @@
         <div style="
     background:white;
     border:1px solid #e5e7eb;
-    border-radius:16px;
+    border-radius:14px;
     overflow:hidden;
 ">
 
 
 
             <div style="
-    padding:20px 24px;
+    padding:16px 20px;
     border-bottom:1px solid #e5e7eb;
 ">
 
 
-                <h2 style="
-    margin:0;
-    font-size:20px;
-    font-weight:700;
-">
+                <h2>
 
                     Управление балансом
 
@@ -499,14 +590,15 @@
 
 
 
+
             <div style="
-    padding:24px;
+    padding:20px;
 
     display:grid;
 
-    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
 
-    gap:24px;
+    gap:20px;
 ">
 
 
@@ -514,25 +606,22 @@
 
 
 
-
-                {{-- Начисление --}}
+                {{-- Начислить --}}
 
 
                 <div style="
-    padding:20px;
+    padding:16px;
 
     background:#f0fdf4;
 
     border:1px solid #bbf7d0;
 
-    border-radius:14px;
+    border-radius:12px;
 ">
 
 
 
-                    <h3 style="
-    margin-top:0;
-">
+                    <h3>
 
                         Начислить баллы
 
@@ -546,12 +635,16 @@
                         placeholder="Количество баллов"
 
                         style="
-width:100%;
-height:42px;
-border-radius:10px;
-border:1px solid #d1d5db;
-padding:0 12px;
-margin-bottom:12px;
+    width:100%;
+    height:40px;
+
+    border:1px solid #d1d5db;
+
+    border-radius:8px;
+
+    padding:0 12px;
+
+    margin-bottom:10px;
 "
 
                     />
@@ -563,12 +656,16 @@ margin-bottom:12px;
                         placeholder="Основание"
 
                         style="
-width:100%;
-height:42px;
-border-radius:10px;
-border:1px solid #d1d5db;
-padding:0 12px;
-margin-bottom:16px;
+    width:100%;
+    height:40px;
+
+    border:1px solid #d1d5db;
+
+    border-radius:8px;
+
+    padding:0 12px;
+
+    margin-bottom:12px;
 "
 
                     />
@@ -576,14 +673,21 @@ margin-bottom:16px;
 
 
 
+
                     <button style="
-height:42px;
-padding:0 24px;
-background:#22c55e;
-border:none;
-border-radius:10px;
-color:white;
-font-weight:600;
+    height:40px;
+
+    padding:0 20px;
+
+    background:#22c55e;
+
+    color:white;
+
+    border:none;
+
+    border-radius:8px;
+
+    font-weight:600;
 ">
 
                         Начислить
@@ -601,24 +705,24 @@ font-weight:600;
 
 
 
-                {{-- Списание --}}
+
+                {{-- Списать --}}
+
 
 
                 <div style="
-    padding:20px;
+    padding:16px;
 
     background:#fef2f2;
 
     border:1px solid #fecaca;
 
-    border-radius:14px;
+    border-radius:12px;
 ">
 
 
 
-                    <h3 style="
-    margin-top:0;
-">
+                    <h3>
 
                         Списать баллы
 
@@ -632,12 +736,16 @@ font-weight:600;
                         placeholder="Количество баллов"
 
                         style="
-width:100%;
-height:42px;
-border-radius:10px;
-border:1px solid #d1d5db;
-padding:0 12px;
-margin-bottom:12px;
+    width:100%;
+    height:40px;
+
+    border:1px solid #d1d5db;
+
+    border-radius:8px;
+
+    padding:0 12px;
+
+    margin-bottom:10px;
 "
 
                     />
@@ -649,12 +757,16 @@ margin-bottom:12px;
                         placeholder="Основание"
 
                         style="
-width:100%;
-height:42px;
-border-radius:10px;
-border:1px solid #d1d5db;
-padding:0 12px;
-margin-bottom:16px;
+    width:100%;
+    height:40px;
+
+    border:1px solid #d1d5db;
+
+    border-radius:8px;
+
+    padding:0 12px;
+
+    margin-bottom:12px;
 "
 
                     />
@@ -662,14 +774,21 @@ margin-bottom:16px;
 
 
 
+
                     <button style="
-height:42px;
-padding:0 24px;
-background:#ef4444;
-border:none;
-border-radius:10px;
-color:white;
-font-weight:600;
+    height:40px;
+
+    padding:0 20px;
+
+    background:#ef4444;
+
+    color:white;
+
+    border:none;
+
+    border-radius:8px;
+
+    font-weight:600;
 ">
 
                         Списать
@@ -679,7 +798,6 @@ font-weight:600;
 
 
                 </div>
-
 
 
 
@@ -698,32 +816,7 @@ font-weight:600;
 
 
 
-
     </div>
-
-
-
-
-
-    <style>
-
-        @media(max-width:640px){
-
-
-            table{
-                font-size:13px;
-            }
-
-
-            h2{
-                font-size:18px!important;
-            }
-
-
-        }
-
-
-    </style>
 
 
 
