@@ -90,7 +90,6 @@ class CustomerBonus extends Page
 
                 ],
 
-
                 [
 
                     'id' => 2,
