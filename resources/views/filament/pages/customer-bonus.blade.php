@@ -517,7 +517,13 @@
                             </td>
 
 
+                            <td style="
+    padding:12px 16px;
+">
 
+                                {{ $item['location'] }}
+
+                            </td>
 
                             <td style="
     padding:12px 16px;
@@ -528,13 +534,7 @@
 
                             </td>
 
-                            <td style="
-    padding:12px 16px;
-">
 
-                                {{ $item['location'] }}
-
-                            </td>
 
 
 
