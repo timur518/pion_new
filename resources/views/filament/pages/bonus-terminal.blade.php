@@ -311,6 +311,15 @@
 
                     <div>
 
+                        <div style="
+    color:#6b7280;
+
+    font-size:14px;
+">
+
+                            Бонусы клиента
+
+                        </div>
 
                         <div style="
     font-weight:700;
@@ -325,15 +334,7 @@
 
 
 
-                        <div style="
-    color:#6b7280;
 
-    font-size:14px;
-">
-
-                            Бонусы клиента
-
-                        </div>
 
 
 
