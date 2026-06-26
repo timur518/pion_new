@@ -20,8 +20,7 @@ class SalesReport extends Page
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-chart-bar';
     protected static ?string $navigationLabel = 'Отчет продаж';
     protected static ?string $title = 'Отчет продаж';
-    protected static string|\UnitEnum|null $navigationGroup = 'Маркетинг';
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 3;
 
     protected string $view = 'filament.pages.sales-report';
 
