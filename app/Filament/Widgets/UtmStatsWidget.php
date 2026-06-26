@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Auth;
 
 class UtmStatsWidget extends BaseWidget
 {
+    protected static bool $isDiscovered = false;
     protected static ?int $sort = 4;
     protected int | string | array $columnSpan = 'full';
 

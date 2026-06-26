@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Auth;
 
 class StoreStatsWidget extends BaseWidget
 {
+    protected static bool $isDiscovered = false;
     protected static ?int $sort = 5;
     protected int | string | array $columnSpan = 'full';
 

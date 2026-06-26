@@ -75,6 +75,12 @@
                     </select>
                 </div>
             @endif
+            <div class="sr-filter-group" style="justify-content: end;">
+                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none;">
+                    <input type="checkbox" wire:model="onlyYandexDirect" style="width:16px; height:16px; accent-color:#d97706;" />
+                    Только из Я.&nbsp;Директа
+                </label>
+            </div>
             <div class="sr-filter-group">
                 <label>&nbsp;</label>
                 <button wire:click="applyFilters" wire:loading.attr="disabled" class="sr-apply-btn">

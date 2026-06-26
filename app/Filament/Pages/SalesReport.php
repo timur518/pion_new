@@ -24,9 +24,23 @@ class SalesReport extends Page
 
     protected string $view = 'filament.pages.sales-report';
 
+    protected function getFooterWidgets(): array
+    {
+        return [
+            \App\Filament\Widgets\UtmStatsWidget::class,
+            \App\Filament\Widgets\StoreStatsWidget::class,
+        ];
+    }
+
+    public function getFooterWidgetsColumns(): int | array
+    {
+        return 1;
+    }
+
     public ?string $dateFrom = null;
     public ?string $dateTo = null;
     public ?int $selectedCityId = null;
+    public bool $onlyYandexDirect = false;
 
     /** Кеш агрегированных данных в рамках одного запроса */
     protected ?Collection $cachedRawData = null;
@@ -123,6 +137,7 @@ class SalesReport extends Page
             ->when($this->dateFrom, fn($q) => $q->whereDate('created_at', '>=', $this->dateFrom))
             ->when($this->dateTo, fn($q) => $q->whereDate('created_at', '<=', $this->dateTo))
             ->when($this->selectedCityId, fn($q) => $q->where('city_id', $this->selectedCityId))
+            ->when($this->onlyYandexDirect, fn($q) => $q->where('utm_source', 'yandex'))
             ->select(
                 'store_id',
                 DB::raw('DATE(created_at) as date'),
