@@ -9,6 +9,7 @@ use App\Models\Store;
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Carbon\Carbon;
 use Filament\Pages\Page;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -27,6 +28,12 @@ class SalesReport extends Page
     public ?string $dateFrom = null;
     public ?string $dateTo = null;
     public ?int $selectedCityId = null;
+
+    /** Кеш агрегированных данных в рамках одного запроса */
+    protected ?Collection $cachedRawData = null;
+
+    /** Кеш карты магазинов */
+    protected ?Collection $cachedStoreMap = null;
 
     public function mount(): void
     {
@@ -53,16 +60,62 @@ class SalesReport extends Page
             ->toArray();
     }
 
-    public function updatedDateFrom(): void {}
-    public function updatedDateTo(): void {}
-    public function updatedSelectedCityId(): void {}
+    public function applyFilters(): void
+    {
+        $this->cachedRawData = null;
+        $this->cachedStoreMap = null;
+
+        $raw = $this->fetchAggregatedData();
+        $stores = $this->getStoreMap($raw);
+
+        $this->dispatch('charts-updated', charts: [
+            'sales' => $this->buildSalesChartData($raw, $stores),
+            'weekday' => $this->buildWeekdayChartData($raw),
+            'hourly' => $this->buildHourlyChartData($raw),
+        ]);
+    }
 
     /**
-     * Базовый запрос заказов с фильтрами (без new и cancelled)
+     * Вызывается из JS при первой загрузке страницы.
+     * Один запрос — все три графика.
      */
-    protected function baseOrdersQuery()
+    public function getChartsData(): array
     {
-        return Order::query()
+        $raw = $this->fetchAggregatedData();
+        $stores = $this->getStoreMap($raw);
+
+        return [
+            'sales' => $this->buildSalesChartData($raw, $stores),
+            'weekday' => $this->buildWeekdayChartData($raw),
+            'hourly' => $this->buildHourlyChartData($raw),
+        ];
+    }
+
+    /**
+     * Вызывается из blade для рендера таблицы.
+     */
+    public function getTableData(): array
+    {
+        $raw = $this->fetchAggregatedData();
+        $stores = $this->getStoreMap($raw);
+
+        return $this->buildTableData($raw, $stores);
+    }
+
+    // ─── Единственный запрос к БД ───────────────────────────────────
+
+    protected function fetchAggregatedData(): Collection
+    {
+        if ($this->cachedRawData !== null) {
+            return $this->cachedRawData;
+        }
+
+        $driver = DB::getDriverName();
+        $hourExpr = $driver === 'sqlite'
+            ? "CAST(strftime('%H', created_at) AS INTEGER)"
+            : 'HOUR(created_at)';
+
+        $this->cachedRawData = Order::query()
             ->withoutGlobalScopes()
             ->whereNotIn('status', [
                 OrderStatus::NEW->value,
@@ -70,47 +123,72 @@ class SalesReport extends Page
             ])
             ->when($this->dateFrom, fn($q) => $q->whereDate('created_at', '>=', $this->dateFrom))
             ->when($this->dateTo, fn($q) => $q->whereDate('created_at', '<=', $this->dateTo))
-            ->when($this->selectedCityId, fn($q) => $q->where('city_id', $this->selectedCityId));
-    }
-
-    /**
-     * График 1: Продажи по дням — линия для каждого магазина
-     */
-    public function getSalesChartData(): array
-    {
-        $query = $this->baseOrdersQuery();
-
-        // Получаем данные сгруппированные по store_id и дате
-        $rows = (clone $query)
+            ->when($this->selectedCityId, fn($q) => $q->where('city_id', $this->selectedCityId))
             ->select(
                 'store_id',
                 DB::raw('DATE(created_at) as date'),
-                DB::raw('SUM(total) as day_total')
+                DB::raw("{$hourExpr} as hour"),
+                DB::raw('COUNT(*) as cnt'),
+                DB::raw('SUM(total) as total_sum')
             )
-            ->groupBy('store_id', DB::raw('DATE(created_at)'))
-            ->orderBy('date')
+            ->groupBy('store_id', DB::raw('DATE(created_at)'), DB::raw($hourExpr))
             ->get();
 
-        // Определяем диапазон дат
-        $from = Carbon::parse($this->dateFrom);
-        $to = Carbon::parse($this->dateTo);
-        $labels = [];
-        $current = $from->copy();
-        while ($current->lte($to)) {
-            $labels[] = $current->format('d.m');
-            $current->addDay();
+        return $this->cachedRawData;
+    }
+
+    protected function getStoreMap(Collection $raw): Collection
+    {
+        if ($this->cachedStoreMap !== null) {
+            return $this->cachedStoreMap;
         }
 
-        // Получаем магазины из результата
-        $storeIds = $rows->pluck('store_id')->unique()->filter()->values();
-        $stores = Store::withoutGlobalScopes()
+        $storeIds = $raw->pluck('store_id')->unique()->filter()->values();
+
+        $this->cachedStoreMap = Store::withoutGlobalScopes()
             ->whereIn('id', $storeIds)
             ->with('city')
             ->get()
             ->keyBy('id');
 
-        // Группируем данные по магазину
-        $grouped = $rows->groupBy('store_id');
+        return $this->cachedStoreMap;
+    }
+
+    protected function getDateRange(): array
+    {
+        $from = Carbon::parse($this->dateFrom);
+        $to = Carbon::parse($this->dateTo);
+        $dates = [];
+        $labels = [];
+        $current = $from->copy();
+
+        while ($current->lte($to)) {
+            $dates[] = $current->format('Y-m-d');
+            $labels[] = $current->format('d.m');
+            $current->addDay();
+        }
+
+        return [$dates, $labels];
+    }
+
+    protected function storeLabel(Collection $stores, $storeId): string
+    {
+        $store = $stores->get($storeId);
+
+        return $store
+            ? ($store->city?->name ?? '') . ' — ' . $store->address
+            : "Магазин #{$storeId}";
+    }
+
+    // ─── Построение данных для графиков ─────────────────────────────
+
+    protected function buildSalesChartData(Collection $raw, Collection $stores): array
+    {
+        [$dates, $labels] = $this->getDateRange();
+
+        $byStoreDate = $raw->groupBy('store_id')->map(fn($rows) =>
+            $rows->groupBy('date')->map(fn($hrs) => (float) $hrs->sum('total_sum'))
+        );
 
         $colors = [
             '#f59e0b', '#3b82f6', '#10b981', '#ef4444', '#8b5cf6',
@@ -119,24 +197,16 @@ class SalesReport extends Page
 
         $datasets = [];
         $i = 0;
-        foreach ($storeIds as $storeId) {
-            $store = $stores->get($storeId);
-            $storeLabel = $store
-                ? ($store->city?->name ?? '') . ' — ' . $store->address
-                : "Магазин #{$storeId}";
 
-            $storeRows = $grouped->get($storeId, collect())->keyBy('date');
+        foreach ($byStoreDate as $storeId => $dateSums) {
             $data = [];
-            $current = $from->copy();
-            while ($current->lte($to)) {
-                $dateKey = $current->format('Y-m-d');
-                $data[] = (float) ($storeRows[$dateKey]->day_total ?? 0);
-                $current->addDay();
+            foreach ($dates as $date) {
+                $data[] = $dateSums[$date] ?? 0;
             }
 
             $color = $colors[$i % count($colors)];
             $datasets[] = [
-                'label' => $storeLabel,
+                'label' => $this->storeLabel($stores, $storeId),
                 'data' => $data,
                 'borderColor' => $color,
                 'backgroundColor' => $color . '33',
@@ -149,108 +219,100 @@ class SalesReport extends Page
         return ['labels' => $labels, 'datasets' => $datasets];
     }
 
-    /**
-     * График 2: Продажи по дням недели (столбчатый)
-     */
-    public function getWeekdayChartData(): array
+    protected function buildWeekdayChartData(Collection $raw): array
     {
-        $query = $this->baseOrdersQuery();
+        // Группируем по дате, определяем день недели через Carbon
+        $byDate = $raw->groupBy('date');
+        $weekdays = array_fill(1, 7, 0); // 1=Пн ... 7=Вс
 
-        // SQLite uses strftime, MySQL uses DAYOFWEEK
-        $driver = DB::getDriverName();
-
-        if ($driver === 'sqlite') {
-            // strftime('%w') returns 0=Sunday, 1=Monday...6=Saturday
-            $rows = (clone $query)
-                ->select(
-                    DB::raw("CAST(strftime('%w', created_at) AS INTEGER) as dow"),
-                    DB::raw('COUNT(*) as cnt')
-                )
-                ->groupBy('dow')
-                ->get()
-                ->keyBy('dow');
-            // Convert: 0=Sun -> 7, 1=Mon -> 1, etc.
-            $mapped = [];
-            for ($d = 1; $d <= 7; $d++) {
-                $sqliteDow = $d % 7; // Mon=1, Tue=2...Sat=6, Sun=0
-                $mapped[$d] = (int) ($rows[$sqliteDow]->cnt ?? 0);
-            }
-        } else {
-            // MySQL DAYOFWEEK: 1=Sunday, 2=Monday...7=Saturday
-            $rows = (clone $query)
-                ->select(
-                    DB::raw('DAYOFWEEK(created_at) as dow'),
-                    DB::raw('COUNT(*) as cnt')
-                )
-                ->groupBy('dow')
-                ->get()
-                ->keyBy('dow');
-            $mapped = [];
-            // Mon=2, Tue=3, Wed=4, Thu=5, Fri=6, Sat=7, Sun=1
-            $dayMap = [2, 3, 4, 5, 6, 7, 1];
-            foreach ($dayMap as $idx => $mysqlDow) {
-                $mapped[$idx + 1] = (int) ($rows[$mysqlDow]->cnt ?? 0);
-            }
+        foreach ($byDate as $date => $rows) {
+            $dow = Carbon::parse($date)->dayOfWeekIso;
+            $weekdays[$dow] += (int) $rows->sum('cnt');
         }
 
-        $labels = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
-        $data = array_values($mapped);
-
         return [
-            'labels' => $labels,
+            'labels' => ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
             'datasets' => [[
                 'label' => 'Кол-во заказов',
-                'data' => $data,
+                'data' => array_values($weekdays),
                 'backgroundColor' => '#3b82f6',
                 'borderRadius' => 4,
             ]],
         ];
     }
 
-    /**
-     * График 3: Продажи по часам суток (столбчатый)
-     */
-    public function getHourlyChartData(): array
+    protected function buildHourlyChartData(Collection $raw): array
     {
-        $query = $this->baseOrdersQuery();
+        $byHour = $raw->groupBy('hour');
+        $hours = array_fill(0, 24, 0);
 
-        $driver = DB::getDriverName();
-
-        if ($driver === 'sqlite') {
-            $rows = (clone $query)
-                ->select(
-                    DB::raw("CAST(strftime('%H', created_at) AS INTEGER) as hr"),
-                    DB::raw('COUNT(*) as cnt')
-                )
-                ->groupBy('hr')
-                ->get()
-                ->keyBy('hr');
-        } else {
-            $rows = (clone $query)
-                ->select(
-                    DB::raw('HOUR(created_at) as hr'),
-                    DB::raw('COUNT(*) as cnt')
-                )
-                ->groupBy('hr')
-                ->get()
-                ->keyBy('hr');
+        foreach ($byHour as $hour => $rows) {
+            $hours[(int) $hour] = (int) $rows->sum('cnt');
         }
 
         $labels = [];
-        $data = [];
         for ($h = 0; $h < 24; $h++) {
             $labels[] = str_pad($h, 2, '0', STR_PAD_LEFT);
-            $data[] = (int) ($rows[$h]->cnt ?? 0);
         }
 
         return [
             'labels' => $labels,
             'datasets' => [[
                 'label' => 'Кол-во заказов',
-                'data' => $data,
+                'data' => array_values($hours),
                 'backgroundColor' => '#10b981',
                 'borderRadius' => 4,
             ]],
+        ];
+    }
+
+    // ─── Таблица продаж ─────────────────────────────────────────────
+
+    protected function buildTableData(Collection $raw, Collection $stores): array
+    {
+        [$dates, $dateLabels] = $this->getDateRange();
+
+        // store_id → date → {cnt, sum}
+        $byStoreDate = $raw->groupBy('store_id')->map(fn($rows) =>
+            $rows->groupBy('date')->map(fn($hrs) => [
+                'cnt' => (int) $hrs->sum('cnt'),
+                'sum' => (float) $hrs->sum('total_sum'),
+            ])
+        );
+
+        $storeRows = [];
+        $summaryDays = array_fill(0, count($dates), ['cnt' => 0, 'sum' => 0]);
+        $grandCnt = 0;
+        $grandSum = 0;
+
+        foreach ($byStoreDate as $storeId => $dateCells) {
+            $row = [
+                'name' => $this->storeLabel($stores, $storeId),
+                'days' => [],
+                'totalCnt' => 0,
+                'totalSum' => 0,
+            ];
+
+            foreach ($dates as $idx => $date) {
+                $cell = $dateCells[$date] ?? ['cnt' => 0, 'sum' => 0];
+                $row['days'][] = $cell;
+                $row['totalCnt'] += $cell['cnt'];
+                $row['totalSum'] += $cell['sum'];
+                $summaryDays[$idx]['cnt'] += $cell['cnt'];
+                $summaryDays[$idx]['sum'] += $cell['sum'];
+            }
+
+            $grandCnt += $row['totalCnt'];
+            $grandSum += $row['totalSum'];
+            $storeRows[] = $row;
+        }
+
+        return [
+            'dateLabels' => $dateLabels,
+            'stores' => $storeRows,
+            'summaryDays' => $summaryDays,
+            'grandCnt' => $grandCnt,
+            'grandSum' => $grandSum,
         ];
     }
 }
