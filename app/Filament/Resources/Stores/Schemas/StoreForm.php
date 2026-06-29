@@ -282,8 +282,7 @@ class StoreForm
                             ->schema([
                                 Toggle::make('orders_blocked')
                                     ->label('Блокировка заказов')
-                                    ->default(false)
-                                    ->columnSpanFull(),
+                                    ->default(false),
                                 Toggle::make('payment_online')
                                     ->label('Оплата онлайн')
                                     ->default(true),
