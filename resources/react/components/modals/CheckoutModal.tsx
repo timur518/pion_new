@@ -503,9 +503,12 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
     };
 
     // Показывать кнопку Сплита: включен в настройках + сумма >= минимальной
+    const splitMinAmount = storeDetail?.payment_settings?.yandex_pay_min_amount != null
+        ? Number(storeDetail.payment_settings.yandex_pay_min_amount)
+        : 0;
     const showSplitButton = !!(
         storeDetail?.payment_settings?.yandex_pay_enabled &&
-        total >= (storeDetail?.payment_settings?.yandex_pay_min_amount ?? 0)
+        total >= splitMinAmount
     );
 
     const buildOrderData = (paymentType: string, yandexPayMethod?: string) => {

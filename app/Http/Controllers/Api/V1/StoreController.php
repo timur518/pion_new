@@ -144,7 +144,7 @@ class StoreController extends Controller
                     'payment_on_delivery' => $store->payment_on_delivery,
                     'payment_online' => $store->payment_online,
                     'yandex_pay_enabled' => (bool) $store->yandex_pay_enabled,
-                    'yandex_pay_min_amount' => $store->yandex_pay_min_amount,
+                    'yandex_pay_min_amount' => $store->yandex_pay_min_amount !== null ? (float) $store->yandex_pay_min_amount : null,
                 ],
                 'delivery_periods' => $store->deliveryPeriods->map(function ($period) {
                     return [

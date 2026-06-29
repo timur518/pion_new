@@ -68,9 +68,12 @@ const ProductModal: React.FC<ProductModalProps> = ({
         : 0;
 
     const actualPrice = parseFloat(detail.sale_price || detail.price);
+    const splitMinAmount = storeDetail?.payment_settings?.yandex_pay_min_amount != null
+        ? Number(storeDetail.payment_settings.yandex_pay_min_amount)
+        : 0;
     const showSplitBanner = !!(
         storeDetail?.payment_settings?.yandex_pay_enabled &&
-        actualPrice >= (storeDetail?.payment_settings?.yandex_pay_min_amount ?? 0)
+        actualPrice >= splitMinAmount
     );
     const splitHalfPrice = Math.ceil(actualPrice / 2);
 
