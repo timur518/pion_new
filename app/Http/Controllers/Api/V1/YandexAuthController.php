@@ -48,7 +48,7 @@ class YandexAuthController extends Controller
         ]);
 
         if ($tokenResponse->failed()) {
-            Log::error('Yandex OAuth: ошибка получения токена', [
+            Log::warning('Yandex OAuth: ошибка получения токена', [
                 'status' => $tokenResponse->status(),
                 'body' => $tokenResponse->body(),
             ]);

@@ -94,10 +94,11 @@ class GuestRegistrationService
         try {
             $this->emailService->send($user->email, new GuestRegistrationMail($user, $password));
 
-            Log::info('Отправлено письмо о регистрации', [
-                'user_id' => $user->id,
-                'email' => $user->email,
-            ]);
+            //Логирование письма о регистрации
+//            Log::info('Отправлено письмо о регистрации', [
+//                'user_id' => $user->id,
+//                'email' => $user->email,
+//            ]);
         } catch (\Exception $e) {
             Log::error('Ошибка отправки email о регистрации', [
                 'user_id' => $user->id,

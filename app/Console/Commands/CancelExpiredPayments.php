@@ -108,10 +108,10 @@ class CancelExpiredPayments extends Command
         $this->telegramService->sendOrderCancelledNotification($order);
 
         // Отправляем email уведомление клиенту об отмене заказа из-за неоплаты
-        $order->load(['items', 'user']);
-        if ($order->user && $order->user->email) {
-            $this->emailService->send($order->user->email, new OrderPaymentCancelledMail($order));
-        }
+//        $order->load(['items', 'user']);
+//        if ($order->user && $order->user->email) {
+//            $this->emailService->send($order->user->email, new OrderPaymentCancelledMail($order));
+//        }
     }
 }
 

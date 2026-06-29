@@ -96,10 +96,11 @@ class OrderController extends Controller
                 $authToken = $registrationResult['token'];
                 $isNewUser = $registrationResult['is_new'];
 
-                Log::info('Гостевой заказ: пользователь создан', [
-                    'user_id' => $user->id,
-                    'is_new' => $isNewUser,
-                ]);
+                //Логирование регистрации при оформлении заказа
+//                Log::info('Гостевой заказ: пользователь создан', [
+//                    'user_id' => $user->id,
+//                    'is_new' => $isNewUser,
+//                ]);
             }
 
             // Генерируем номер заказа
@@ -340,13 +341,13 @@ class OrderController extends Controller
                 if (empty($store->yookassa_shop_id) || empty($store->yookassa_secret_key)) {
                     Log::warning('Онлайн-оплата невозможна: у магазина не настроены данные YooKassa', [
                         'order_id' => $order->id,
-                        'store_id' => $store->id,
+                        'store_id' => $store->address,
                     ]);
 
                     $order->update(['status' => 'cancelled', 'payment_status' => 'cancelled']);
 
                     return response()->json([
-                        'message' => 'Онлайн-оплата временно недоступна. Попробуйте выбрать оплату при получении.',
+                        'message' => 'Онлайн-оплата временно недоступна. Мы с вами скоро свяжемся!',
                     ], 422);
                 }
 
@@ -390,7 +391,7 @@ class OrderController extends Controller
                     ]);
                 }
                 // Функционала выбора типа оплаты пока нет, по этому это заглушка на будущее
-                // TODO: Email-уведомление клиенту о созданном заказе
+                // Email-уведомление клиенту о созданном заказе
             }
 
             return response()->json($response, 201);

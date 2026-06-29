@@ -89,10 +89,11 @@ class EmailService
 
             Mail::to($to)->send($mailable);
 
-            \Log::info('EmailService: Письмо успешно отправлено', [
-                'to' => $to,
-                'mailable' => get_class($mailable),
-            ]);
+            //Логирование успешной отправки email
+//            \Log::info('EmailService: Письмо успешно отправлено', [
+//                'to' => $to,
+//                'mailable' => get_class($mailable),
+//            ]);
 
             return true;
         } catch (\Exception $e) {

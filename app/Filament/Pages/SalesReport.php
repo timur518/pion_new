@@ -29,6 +29,7 @@ class SalesReport extends Page
         return [
             \App\Filament\Widgets\UtmStatsWidget::class,
             \App\Filament\Widgets\StoreStatsWidget::class,
+            \App\Filament\Widgets\CancelledOrdersChartWidget::class,
         ];
     }
 

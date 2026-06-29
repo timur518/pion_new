@@ -180,10 +180,17 @@ class YooKassaService
 
             return false;
         } catch (\Exception $e) {
-            Log::error('YooKassa cancelPayment error', [
-                'payment_id' => $paymentId,
-                'error' => $e->getMessage(),
-            ]);
+            // Платёж не найден или уже отменён — штатная ситуация, не ошибка
+            if (str_contains($e->getMessage(), "Payment doesn't exist") || str_contains($e->getMessage(), 'invalid_request')) {
+                Log::warning('YooKassa cancelPayment: платёж не найден или уже отменён', [
+                    'payment_id' => $paymentId,
+                ]);
+            } else {
+                Log::error('YooKassa cancelPayment error', [
+                    'payment_id' => $paymentId,
+                    'error' => $e->getMessage(),
+                ]);
+            }
             return false;
         }
     }
