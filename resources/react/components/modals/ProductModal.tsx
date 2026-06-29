@@ -75,7 +75,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
         storeDetail?.payment_settings?.yandex_pay_enabled &&
         actualPrice >= splitMinAmount
     );
-    const splitHalfPrice = Math.ceil(actualPrice / 2);
+    const splitHalfPrice = Math.ceil(actualPrice / 4);
 
     const images = productDetail?.images || productImages || (product.image ? [{ id: 0, image: product.image, sort_order: 0 }] : []);
     // Приоритет: тег без пометки "Это повод?", иначе первый попавшийся
@@ -412,7 +412,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                                         <clipPath id="clip1_pm"><rect width="16.0192" height="16.0192" rx="1.29398" fill="white"/></clipPath>
                                     </defs>
                                 </svg>
-                                <span>{splitHalfPrice.toLocaleString('ru-RU')} ₽ × 2 платежа в Сплит</span>
+                                <span>{splitHalfPrice.toLocaleString('ru-RU')} ₽ × 4 платежа в Сплит</span>
                             </div>
                         )}
 
@@ -490,7 +490,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                                     <clipPath id="clip1_pm_m"><rect width="16.0192" height="16.0192" rx="1.29398" fill="white"/></clipPath>
                                 </defs>
                             </svg>
-                            <span>{splitHalfPrice.toLocaleString('ru-RU')} ₽ × 2 платежа в Сплит</span>
+                            <span>{splitHalfPrice.toLocaleString('ru-RU')} ₽ × 4 платежа в Сплит</span>
                         </div>
                     )}
 
