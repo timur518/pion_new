@@ -1192,7 +1192,6 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                             onClick={handleSplitSubmit}
                                             style={{
                                                 backgroundColor: '#242424',
-                                                marginTop: '8px',
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
