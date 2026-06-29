@@ -129,6 +129,13 @@ class YandexPayService
                 $orderData['cart']['discounts'] = $discounts;
             }
 
+            Log::info('Yandex Pay: sending orderData', [
+                'order_id' => $order->id,
+                'cart_total' => $orderData['cart']['total'],
+                'cart_discounts' => $orderData['cart']['discounts'] ?? 'NOT SET',
+                'cart_items_count' => count($orderData['cart']['items']),
+            ]);
+
             $baseUrl = $this->getBaseUrl();
 
             $response = Http::withHeaders([
