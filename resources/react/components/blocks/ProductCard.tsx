@@ -142,6 +142,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart, onClick
                                 {parseFloat(product.price).toLocaleString('ru-RU')} ₽
                             </span>
                         )}
+                        <br/>
                         <span className="product-price-sale">
                             {parseFloat(product.sale_price || product.price).toLocaleString('ru-RU')} ₽
                         </span>
