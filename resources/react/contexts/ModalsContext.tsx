@@ -209,7 +209,7 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
         deliveryTime: string;
         cardMessage?: string;
         comment?: string;
-        paymentType: 'online' | 'on_delivery';
+        paymentType: 'online' | 'on_delivery' | 'yandex_pay';
         isAnonymous: boolean;
         latitude?: number | null;
         longitude?: number | null;
@@ -220,6 +220,8 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
         customerName?: string;
         customerPhone?: string;
         customerEmail?: string;
+        // Метод оплаты Yandex Pay
+        yandexPayMethod?: 'SPLIT' | 'CARD';
     }) => {
         try {
             if (stores.length === 0) {
@@ -242,6 +244,7 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
                 card_text: data.cardMessage || undefined,
                 comment: data.comment || undefined,
                 payment_type: data.paymentType,
+                yandex_pay_method: data.yandexPayMethod || undefined,
                 is_anonymous: data.isAnonymous,
                 promo_code: data.promoCode || undefined,
                 items: cartItems.map(item => ({

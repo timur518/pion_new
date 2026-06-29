@@ -57,6 +57,8 @@ export interface PaymentSettings {
     orders_blocked: boolean;
     payment_on_delivery: boolean;
     payment_online: boolean;
+    yandex_pay_enabled: boolean;
+    yandex_pay_min_amount: number | null;
 }
 
 export interface DeliveryPeriod extends BaseModel {

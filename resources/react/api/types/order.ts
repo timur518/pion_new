@@ -96,6 +96,8 @@ export interface CreateOrderData {
     utm_content?: string;
     utm_term?: string;
     from?: string;
+    // Метод оплаты Yandex Pay (SPLIT или CARD)
+    yandex_pay_method?: 'SPLIT' | 'CARD';
 }
 
 export interface CreateOrderResponse {
@@ -113,7 +115,7 @@ export interface OrderItemData {
 }
 
 export type OrderStatus = 'new' | 'processing' | 'assembling' | 'awaiting_delivery' | 'delivering' | 'completed' | 'cancelled';
-export type PaymentType = 'on_delivery' | 'online';
+export type PaymentType = 'on_delivery' | 'online' | 'yandex_pay';
 export type PaymentStatus = 'pending' | 'succeeded' | 'cancelled';
 export type DeliveryType = 'delivery' | 'pickup';
 
