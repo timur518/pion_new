@@ -307,6 +307,12 @@ class StoreForm
                                             ->label('Secret Key YooKassa')
                                             ->password()
                                             ->revealable(),
+                                        Placeholder::make('yookassa_webhook_url')
+                                            ->label('Callback URL для вебхука')
+                                            ->content(fn () => url('/api/v1/yookassa/webhook'))
+                                            ->columnSpanFull()
+                                            ->extraAttributes(['x-on:click' => 'navigator.clipboard.writeText($el.querySelector(\'.fi-placeholder-content\')?.textContent?.trim()); $tooltip(\'Скопировано!\', { timeout: 1500 })', 'style' => 'cursor: pointer;'])
+                                            ->helperText('Нажмите, чтобы скопировать. Укажите этот URL в настройках вебхуков ЮКассы.'),
                                     ])
                                     ->columns(2)
                                     ->columnSpanFull()
@@ -332,6 +338,12 @@ class StoreForm
                                             ->placeholder('Например: 1000')
                                             ->helperText('Минимальная сумма заказа (или товара), при которой будет предложен Сплит')
                                             ->columnSpanFull(),
+                                        Placeholder::make('yandex_pay_webhook_url')
+                                            ->label('Callback URL для вебхука')
+                                            ->content(fn () => url('/api/v1/yandex-pay/webhook'))
+                                            ->columnSpanFull()
+                                            ->extraAttributes(['x-on:click' => 'navigator.clipboard.writeText($el.querySelector(\'.fi-placeholder-content\')?.textContent?.trim()); $tooltip(\'Скопировано!\', { timeout: 1500 })', 'style' => 'cursor: pointer;'])
+                                            ->helperText('Нажмите, чтобы скопировать. Укажите этот URL в настройках вебхуков Яндекс Пэй.'),
                                     ])
                                     ->columns(2)
                                     ->columnSpanFull()
