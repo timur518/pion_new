@@ -63,6 +63,17 @@ class YandexPayService
             }
 
             // Скидка (всегда передаём если есть, не только с промокодом)
+            Log::info('Yandex Pay: debug order data', [
+                'order_id' => $order->id,
+                'order_discount_raw' => $order->discount,
+                'order_discount_type' => gettype($order->discount),
+                'order_discount_float' => (float) $order->discount,
+                'order_promo_code' => $order->promo_code,
+                'order_total' => $order->total,
+                'order_subtotal' => $order->subtotal,
+                'order_delivery_cost' => $order->delivery_cost,
+                'items_sum' => $itemsSum,
+            ]);
             $discountAmount = round((float) $order->discount, 2);
             $discountsSum = 0;
             $discounts = [];
