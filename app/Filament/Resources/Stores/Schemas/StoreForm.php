@@ -311,7 +311,7 @@ class StoreForm
                                             ->label('Callback URL для вебхука')
                                             ->content(fn () => url('/api/v1/yookassa/webhook'))
                                             ->columnSpanFull()
-                                            ->extraAttributes(['x-on:click' => 'navigator.clipboard.writeText($el.querySelector(\'.fi-placeholder-content\')?.textContent?.trim()); $tooltip(\'Скопировано!\', { timeout: 1500 })', 'style' => 'cursor: pointer;'])
+                                            ->extraAttributes(['x-on:click' => 'navigator.clipboard.writeText(\'' . url('/api/v1/yookassa/webhook') . '\'); $tooltip(\'Скопировано!\', { timeout: 1500 })', 'style' => 'cursor: pointer;'])
                                             ->helperText('Нажмите, чтобы скопировать. Укажите этот URL в настройках вебхуков ЮКассы.'),
                                     ])
                                     ->columns(2)
@@ -342,7 +342,7 @@ class StoreForm
                                             ->label('Callback URL для вебхука')
                                             ->content(fn () => url('/api/v1/yandex-pay/webhook'))
                                             ->columnSpanFull()
-                                            ->extraAttributes(['x-on:click' => 'navigator.clipboard.writeText($el.querySelector(\'.fi-placeholder-content\')?.textContent?.trim()); $tooltip(\'Скопировано!\', { timeout: 1500 })', 'style' => 'cursor: pointer;'])
+                                            ->extraAttributes(['x-on:click' => 'navigator.clipboard.writeText(\'' . url('/api/v1/yandex-pay/webhook') . '\'); $tooltip(\'Скопировано!\', { timeout: 1500 })', 'style' => 'cursor: pointer;'])
                                             ->helperText('Нажмите, чтобы скопировать. Укажите этот URL в настройках вебхуков Яндекс Пэй.'),
                                     ])
                                     ->columns(2)
