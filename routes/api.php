@@ -80,6 +80,9 @@ Route::prefix('v1')->group(function () {
     Route::post('/yookassa/webhook', [OrderController::class, 'yookassaWebhook']);
 
     // Webhook для Yandex Pay (без аутентификации)
+    // Яндекс Пэй автоматически добавляет /v1/webhook к Callback URL
+    // Callback URL в консоли Яндекса: https://pionflo.ru/api/v1/yandex-pay
     Route::post('/yandex-pay/webhook', [OrderController::class, 'yandexPayWebhook']);
+    Route::post('/yandex-pay/v1/webhook', [OrderController::class, 'yandexPayWebhook']);
 });
 

@@ -338,11 +338,11 @@ class StoreForm
                                             ->helperText('Минимальная сумма заказа (или товара), при которой будет предложен Сплит')
                                             ->columnSpanFull(),
                                         Placeholder::make('yandex_pay_webhook_url')
-                                            ->label('Callback URL для вебхука')
-                                            ->content(fn () => url('/api/v1/yandex-pay/webhook'))
+                                            ->label('Callback URL для консоли Яндекс Пэй')
+                                            ->content(fn () => url('/api/v1/yandex-pay'))
                                             ->columnSpanFull()
-                                            ->extraAttributes(['x-on:click' => 'navigator.clipboard.writeText(\'' . url('/api/v1/yandex-pay/webhook') . '\'); $tooltip(\'Скопировано!\', { timeout: 1500 })', 'style' => 'cursor: pointer;'])
-                                            ->helperText('Нажмите, чтобы скопировать. Укажите этот URL в настройках вебхуков Яндекс Пэй.'),
+                                            ->extraAttributes(['x-on:click' => 'navigator.clipboard.writeText(\'' . url('/api/v1/yandex-pay') . '\'); $tooltip(\'Скопировано!\', { timeout: 1500 })', 'style' => 'cursor: pointer;'])
+                                            ->helperText('Нажмите, чтобы скопировать. Яндекс автоматически добавит /v1/webhook к этому URL.'),
                                     ])
                                     ->columns(2)
                                     ->columnSpanFull()
