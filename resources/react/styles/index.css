@@ -1720,7 +1720,7 @@ body {
 /* Строка цен + сплит */
 .product-prices-row {
     display: flex;
-    align-items: baseline;
+    align-items: flex-end;
     justify-content: space-between;
     gap: 5px;
     margin-top: auto;
@@ -1729,8 +1729,8 @@ body {
 /* Цены под картинкой */
 .product-prices {
     display: flex;
-    align-items: baseline;
-    gap: 5px;
+    flex-direction: column;
+    gap: 1px;
 }
 
 .product-prices .product-price-old {
