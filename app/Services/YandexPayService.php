@@ -29,14 +29,37 @@ class YandexPayService
     ): array {
         try {
             // Формируем корзину для Yandex Pay
-            // Товары передаём по полной цене, скидку — отдельным полем discounts
-            // Yandex Pay требует: cart_total = items_sum - discounts_sum
+            // Yandex Pay /v1/orders не поддерживает discounts на уровне корзины,
+            // поэтому скидку распределяем пропорционально по товарам
             $cartItems = [];
-            $itemsSum = 0;
+            $discount = round((float) $order->discount, 2);
+            $subtotal = 0;
+            $discountApplied = 0;
+            $itemsCount = $order->items->count();
 
+            // Считаем общую сумму товаров для пропорционального распределения скидки
+            $totalSubtotal = 0;
             foreach ($order->items as $item) {
+                $totalSubtotal += round((float) $item->price * $item->quantity, 2);
+            }
+
+            foreach ($order->items as $index => $item) {
                 $itemTotal = round((float) $item->price * $item->quantity, 2);
-                $itemsSum += $itemTotal;
+
+                // Пропорциональное распределение скидки по товарам
+                $itemDiscount = 0;
+                if ($discount > 0 && $totalSubtotal > 0) {
+                    if ($index === $itemsCount - 1) {
+                        // Последний товар получает остаток скидки (избегаем ошибок округления)
+                        $itemDiscount = $discount - $discountApplied;
+                    } else {
+                        $itemDiscount = round(($itemTotal / $totalSubtotal) * $discount, 2);
+                        $discountApplied += $itemDiscount;
+                    }
+                }
+
+                $itemTotalWithDiscount = $itemTotal - $itemDiscount;
+                $subtotal += $itemTotalWithDiscount;
 
                 $cartItems[] = [
                     'productId' => (string) $item->product_id,
@@ -44,14 +67,14 @@ class YandexPayService
                     'quantity' => [
                         'count' => (string) $item->quantity,
                     ],
-                    'total' => number_format($itemTotal, 2, '.', ''),
+                    'total' => number_format($itemTotalWithDiscount, 2, '.', ''),
                 ];
             }
 
             // Добавляем доставку как отдельный товар, если есть
             $deliveryCost = round((float) $order->delivery_cost, 2);
             if ($deliveryCost > 0) {
-                $itemsSum += $deliveryCost;
+                $subtotal += $deliveryCost;
                 $cartItems[] = [
                     'productId' => 'delivery',
                     'title' => 'Доставка',
@@ -62,40 +85,8 @@ class YandexPayService
                 ];
             }
 
-            // Скидка (всегда передаём если есть, не только с промокодом)
-            Log::info('Yandex Pay: debug order data', [
-                'order_id' => $order->id,
-                'order_discount_raw' => $order->discount,
-                'order_discount_type' => gettype($order->discount),
-                'order_discount_float' => (float) $order->discount,
-                'order_promo_code' => $order->promo_code,
-                'order_total' => $order->total,
-                'order_subtotal' => $order->subtotal,
-                'order_delivery_cost' => $order->delivery_cost,
-                'items_sum' => $itemsSum,
-            ]);
-            $discountAmount = round((float) $order->discount, 2);
-            $discountsSum = 0;
-            $discounts = [];
-
-            if ($discountAmount > 0) {
-                $discountsSum = $discountAmount;
-                $discountDescription = $order->promo_code
-                    ? 'Промокод ' . $order->promo_code
-                    : 'Скидка';
-                $discountId = $order->promo_code
-                    ? 'promo-' . $order->promo_code
-                    : 'discount-' . $order->id;
-
-                $discounts[] = [
-                    'amount' => number_format($discountAmount, 2, '.', ''),
-                    'description' => $discountDescription,
-                    'discountId' => $discountId,
-                ];
-            }
-
-            // cart_total = items_sum - discounts_sum (требование Yandex Pay)
-            $cartTotal = round($itemsSum - $discountsSum, 2);
+            // cart_total = items_sum (скидка уже учтена в ценах товаров)
+            $cartTotal = $subtotal;
 
             // Формируем redirect URLs
             $successUrl = config('app.url') . '?order_success=' . $order->id;
@@ -124,17 +115,6 @@ class YandexPayService
                 'availablePaymentMethods' => $availablePaymentMethods,
                 'ttl' => 1800, // 30 минут
             ];
-
-            if (!empty($discounts)) {
-                $orderData['cart']['discounts'] = $discounts;
-            }
-
-            Log::info('Yandex Pay: sending orderData', [
-                'order_id' => $order->id,
-                'cart_total' => $orderData['cart']['total'],
-                'cart_discounts' => $orderData['cart']['discounts'] ?? 'NOT SET',
-                'cart_items_count' => count($orderData['cart']['items']),
-            ]);
 
             $baseUrl = $this->getBaseUrl();
 
