@@ -284,12 +284,12 @@ class StoreForm
                                     ->label('Блокировка заказов')
                                     ->default(false)
                                     ->columnSpanFull(),
+                                Toggle::make('payment_online')
+                                    ->label('Оплата онлайн')
+                                    ->default(true),
                                 Toggle::make('payment_on_delivery')
                                     ->label('Оплата при получении')
                                     ->hidden()
-                                    ->default(true),
-                                Toggle::make('payment_online')
-                                    ->label('Оплата онлайн')
                                     ->default(true),
                                 Select::make('vat_code')
                                     ->label('Ставка НДС')
