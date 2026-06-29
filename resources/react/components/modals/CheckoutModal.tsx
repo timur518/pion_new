@@ -759,19 +759,6 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                 </CollapsibleBlock>
                                 )}
 
-                                <div className="checkout-form-group">
-                                    <label className="checkout-checkbox-label">
-                                        <input
-                                            type="checkbox"
-                                            checked={isAnonymous}
-                                            onChange={(e) => setIsAnonymous(e.target.checked)}
-                                            className="checkout-checkbox"
-                                        />
-                                        <span>Анонимный заказ</span>
-                                    </label>
-                                    <p className="checkout-checkbox-hint">Не говорить получателю от кого заказ</p>
-                                </div>
-
                                 {/* Блок 2: Получатель */}
                                 <CollapsibleBlock title="Получатель">
                                     <div className="checkout-form-fields">
@@ -828,6 +815,19 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                 <span className="checkout-toggle-circle"></span>
                                             </button>
                                         </div>
+                                        <div className="checkout-toggle-field">
+                                            <span className="checkout-toggle-label">Анонимный заказ</span>
+                                            <button
+                                                type="button"
+                                                className={`checkout-toggle ${isAnonymous ? 'active' : ''}`}
+                                                onClick={() => setIsAnonymous(!isAnonymous)}
+                                            >
+                                                <span className="checkout-toggle-circle"></span>
+                                            </button>
+                                        </div>
+                                        {isAnonymous && (
+                                            <p className="checkout-checkbox-hint" style={{ marginTop: '-8px' }}>Не говорить получателю от кого заказ</p>
+                                        )}
                                         <div className="checkout-form-row">
                                             <div className="checkout-form-group">
                                                 <label className="checkout-form-label">Дата доставки <span className="required-asterisk">*</span></label>
