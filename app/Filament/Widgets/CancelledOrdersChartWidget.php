@@ -20,8 +20,8 @@ class CancelledOrdersChartWidget extends ChartWidget
     protected static ?int $sort = 6;
     protected int | string | array $columnSpan = 'full';
 
-    protected static ?string $heading = 'График отменённых заказов';
-    protected static ?string $maxHeight = '350px';
+    protected ?string $heading = 'График отменённых заказов';
+    protected ?string $maxHeight = '350px';
 
     public function filtersSchema(Schema $schema): Schema
     {
