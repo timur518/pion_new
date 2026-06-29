@@ -308,6 +308,7 @@ class StoreForm
                                             ->revealable(),
                                     ])
                                     ->columns(2)
+                                    ->columnSpanFull()
                                     ->collapsible(),
 
                                 // Yandex Pay
@@ -328,10 +329,11 @@ class StoreForm
                                             ->label('Мин. сумма заказа для Сплит (₽)')
                                             ->numeric()
                                             ->placeholder('Например: 1000')
-                                            ->helperText('Минимальная сумма заказа, при которой будет доступна оплата через Сплит')
+                                            ->helperText('Минимальная сумма заказа (или товара), при которой будет предложен Сплит')
                                             ->columnSpanFull(),
                                     ])
                                     ->columns(2)
+                                    ->columnSpanFull()
                                     ->collapsible(),
 
                                 // Эвотор
@@ -347,6 +349,7 @@ class StoreForm
                                     ])
                                     ->columns(2)
                                     ->collapsible()
+                                    ->columnSpanFull()
                                     ->collapsed(),
                             ])
                             ->columns(2),
