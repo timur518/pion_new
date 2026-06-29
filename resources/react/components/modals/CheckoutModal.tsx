@@ -1193,9 +1193,10 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                             style={{
                                                 backgroundColor: '#242424',
                                                 display: 'flex',
+                                                flexDirection: 'column',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
-                                                gap: '4px',
+                                                gap: '2px',
                                                 color: '#fff',
                                                 transition: 'filter 0.15s ease',
                                             }}
@@ -1212,6 +1213,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                 </span>
                                             ) : (
                                                 <>
+                                                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                                                     Оплатить частями в
                                                     <svg width="17" height="17" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                         <g clipPath="url(#clip0_split)">
@@ -1254,6 +1256,10 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                         </defs>
                                                     </svg>
                                                     СПЛИТ
+                                                    </span>
+                                                    <span style={{ fontSize: '11px', opacity: 0.7 }}>
+                                                        {Math.ceil(total / 4)} ₽ × 4 платежа
+                                                    </span>
                                                 </>
                                             )}
                                         </button>
