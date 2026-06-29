@@ -461,15 +461,17 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
     const validateForm = (): boolean => {
         const errors: {[key: string]: boolean} = {};
 
-        // Валидация заказчика
-        if (!customerData.name.trim()) {
-            errors['customer_name'] = true;
-        }
-        if (!customerData.phone.trim() || customerData.phone === '+7') {
-            errors['customer_phone'] = true;
-        }
-        if (!customerData.email.trim()) {
-            errors['customer_email'] = true;
+        // Валидация заказчика (только для гостей)
+        if (!user) {
+            if (!customerData.name.trim()) {
+                errors['customer_name'] = true;
+            }
+            if (!customerData.phone.trim() || customerData.phone === '+7') {
+                errors['customer_phone'] = true;
+            }
+            if (!customerData.email.trim()) {
+                errors['customer_email'] = true;
+            }
         }
 
         if (deliveryMode === 'delivery') {
@@ -713,8 +715,9 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
                             {deliveryMode === 'delivery' ? (
                                 <>
-                                {/* Блок 1: Заказчик */}
-                                <CollapsibleBlock title="Заказчик" defaultOpen={!user}>
+                                {/* Блок 1: Заказчик (только для гостей) */}
+                                {!user && (
+                                <CollapsibleBlock title="Заказчик" defaultOpen={true}>
                                     <div className="checkout-form-fields">
                                         <div className="checkout-form-group">
                                             <label className="checkout-form-label">Имя <span className="required-asterisk">*</span></label>
@@ -752,20 +755,22 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                 required
                                             />
                                         </div>
-                                        <div className="checkout-form-group">
-                                            <label className="checkout-checkbox-label">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={isAnonymous}
-                                                    onChange={(e) => setIsAnonymous(e.target.checked)}
-                                                    className="checkout-checkbox"
-                                                />
-                                                <span>Анонимный заказ</span>
-                                            </label>
-                                            <p className="checkout-checkbox-hint">Не говорить получателю от кого заказ</p>
-                                        </div>
                                     </div>
                                 </CollapsibleBlock>
+                                )}
+
+                                <div className="checkout-form-group">
+                                    <label className="checkout-checkbox-label">
+                                        <input
+                                            type="checkbox"
+                                            checked={isAnonymous}
+                                            onChange={(e) => setIsAnonymous(e.target.checked)}
+                                            className="checkout-checkbox"
+                                        />
+                                        <span>Анонимный заказ</span>
+                                    </label>
+                                    <p className="checkout-checkbox-hint">Не говорить получателю от кого заказ</p>
+                                </div>
 
                                 {/* Блок 2: Получатель */}
                                 <CollapsibleBlock title="Получатель">
@@ -792,17 +797,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                 placeholder="+7(999)999-99-99"
                                             />
                                         </div>
-                                        <div className="checkout-form-group">
-                                            <label className="checkout-form-label">Ссылка на соц сеть</label>
-                                            <input
-                                                type="text"
-                                                name="social_link"
-                                                value={recipientData.social_link}
-                                                onChange={handleRecipientChange}
-                                                className="checkout-form-input"
-                                                placeholder="https://..."
-                                            />
-                                        </div>
+
                                         <div className="checkout-form-group checkout-address-group">
                                             <label className="checkout-form-label">Адрес <span className="required-asterisk">*</span></label>
                                             <AddressAutocomplete
@@ -1011,8 +1006,9 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                     </div>
                                 </CollapsibleBlock>
 
-                                {/* Блок 3: Заказчик */}
-                                <CollapsibleBlock title="Заказчик" defaultOpen={!user}>
+                                {/* Блок 3: Заказчик (только для гостей) */}
+                                {!user && (
+                                <CollapsibleBlock title="Заказчик" defaultOpen={true}>
                                     <div className="checkout-form-fields">
                                         <div className="checkout-form-group">
                                             <label className="checkout-form-label">Имя <span className="required-asterisk">*</span></label>
@@ -1052,6 +1048,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                         </div>
                                     </div>
                                 </CollapsibleBlock>
+                                )}
 
 
                                 </>
