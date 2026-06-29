@@ -138,11 +138,13 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart, onClick
                 <div className="product-prices-row">
                     <div className="product-prices">
                         {hasDiscount && (
-                            <span className="product-price-old">
-                                {parseFloat(product.price).toLocaleString('ru-RU')} ₽
-                            </span>
+                            <>
+                                <span className="product-price-old">
+                                    {parseFloat(product.price).toLocaleString('ru-RU')} ₽
+                                </span>
+                                <br />
+                            </>
                         )}
-                        <br/>
                         <span className="product-price-sale">
                             {parseFloat(product.sale_price || product.price).toLocaleString('ru-RU')} ₽
                         </span>
