@@ -14,6 +14,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { useCategories, useProducts, useCity, useCart, useTags, useModals } from '@/hooks';
+import { useStores, useStore } from '@/hooks/useStores';
 import { Product, ProductTag } from '@/api/types';
 import { Header, Footer, MobileHeader } from '@/components';
 import { CategoriesSidebar, CartSidebar, BouquetBuilder, ProductCard } from '@/components/blocks';
@@ -25,7 +26,14 @@ type SortOption = 'price_asc' | 'price_desc' | null;
 const CategoryPage: React.FC = () => {
     const { slug } = useParams<{ slug: string }>();
     const { categories, loading: categoriesLoading } = useCategories();
-    const { selectedCityId } = useCity();
+    const { selectedCityId, selectedStoreId } = useCity();
+    const { stores } = useStores({ city_id: selectedCityId || undefined });
+    const effectiveStoreId = selectedStoreId || (stores.length > 0 ? stores[0].id : null);
+    const { store: storeDetail } = useStore(effectiveStoreId);
+    const splitEnabled = !!storeDetail?.payment_settings?.yandex_pay_enabled;
+    const splitMinAmount = storeDetail?.payment_settings?.yandex_pay_min_amount != null
+        ? Number(storeDetail.payment_settings.yandex_pay_min_amount)
+        : 0;
     const { addItem } = useCart();
     const { tags: allTags } = useTags();
     const { openProductModal } = useModals();
@@ -350,6 +358,8 @@ const CategoryPage: React.FC = () => {
                                                 product={product}
                                                 onClick={handleProductClick}
                                                 onAddToCart={handleAddToCart}
+                                                splitEnabled={splitEnabled}
+                                                splitMinAmount={splitMinAmount}
                                             />
                                         ))}
                                     </div>

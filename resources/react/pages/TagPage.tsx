@@ -12,6 +12,7 @@
 import React, { useState, useMemo } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { useProducts, useCity, useCart, useTags, useModals } from '@/hooks';
+import { useStores, useStore } from '@/hooks/useStores';
 import { Product } from '@/api/types';
 import { Header, Footer, MobileHeader } from '@/components';
 import { CategoriesSidebar, CartSidebar, BouquetBuilder, ProductCard } from '@/components/blocks';
@@ -24,7 +25,14 @@ const TagPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const tagId = id ? parseInt(id, 10) : null;
     const { tags, loading: tagsLoading } = useTags();
-    const { selectedCityId } = useCity();
+    const { selectedCityId, selectedStoreId } = useCity();
+    const { stores } = useStores({ city_id: selectedCityId || undefined });
+    const effectiveStoreId = selectedStoreId || (stores.length > 0 ? stores[0].id : null);
+    const { store: storeDetail } = useStore(effectiveStoreId);
+    const splitEnabled = !!storeDetail?.payment_settings?.yandex_pay_enabled;
+    const splitMinAmount = storeDetail?.payment_settings?.yandex_pay_min_amount != null
+        ? Number(storeDetail.payment_settings.yandex_pay_min_amount)
+        : 0;
     const { addItem } = useCart();
     const { openProductModal } = useModals();
 
@@ -218,6 +226,8 @@ const TagPage: React.FC = () => {
                                                 product={product}
                                                 onClick={handleProductClick}
                                                 onAddToCart={handleAddToCart}
+                                                splitEnabled={splitEnabled}
+                                                splitMinAmount={splitMinAmount}
                                             />
                                         ))}
                                     </div>

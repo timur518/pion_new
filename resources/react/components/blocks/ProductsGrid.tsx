@@ -7,6 +7,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useProducts, useCart, useCity } from '@/hooks';
+import { useStores, useStore } from '@/hooks/useStores';
 import { Product, ProductParams } from '@/api/types';
 import ProductCard from './ProductCard';
 import PromoBlock from './PromoBlock';
@@ -52,7 +53,14 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({
     promoblock = false,
     onProductClick
 }) => {
-    const { selectedCityId } = useCity();
+    const { selectedCityId, selectedStoreId } = useCity();
+    const { stores } = useStores({ city_id: selectedCityId || undefined });
+    const effectiveStoreId = selectedStoreId || (stores.length > 0 ? stores[0].id : null);
+    const { store: storeDetail } = useStore(effectiveStoreId);
+    const splitEnabled = !!storeDetail?.payment_settings?.yandex_pay_enabled;
+    const splitMinAmount = storeDetail?.payment_settings?.yandex_pay_min_amount != null
+        ? Number(storeDetail.payment_settings.yandex_pay_min_amount)
+        : 0;
 
     // Формируем параметры запроса
     // exclude_category_id может быть числом или массивом — преобразуем в строку через запятую
@@ -153,6 +161,8 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({
                                     product={product}
                                     onClick={onProductClick}
                                     onAddToCart={handleAddToCart}
+                                    splitEnabled={splitEnabled}
+                                    splitMinAmount={splitMinAmount}
                                 />
                             );
 

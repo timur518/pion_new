@@ -1717,12 +1717,20 @@ body {
     user-select: none;
 }
 
+/* Строка цен + сплит */
+.product-prices-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 5px;
+    margin-top: auto;
+}
+
 /* Цены под картинкой */
 .product-prices {
     display: flex;
     align-items: baseline;
     gap: 5px;
-    margin-top: auto;
 }
 
 .product-prices .product-price-old {
@@ -1734,6 +1742,16 @@ body {
 .product-prices .product-price-sale {
     font-size: 13px;
     color: #CF0025;
+}
+
+/* Баннер Сплита в карточке товара */
+.product-split-badge {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 9px;
+    color: #737373;
+    white-space: nowrap;
 }
 
 /* ============================================
