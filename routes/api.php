@@ -78,5 +78,8 @@ Route::prefix('v1')->group(function () {
 
     // Webhook для YooKassa (без аутентификации)
     Route::post('/yookassa/webhook', [OrderController::class, 'yookassaWebhook']);
+
+    // Webhook для Yandex Pay (без аутентификации)
+    Route::post('/yandex-pay/webhook', [OrderController::class, 'yandexPayWebhook']);
 });
 

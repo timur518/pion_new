@@ -295,13 +295,59 @@ class StoreForm
                                     ->options(VatCode::options())
                                     ->placeholder('Выберите ставку НДС')
                                     ->columnSpanFull(),
-                                TextInput::make('yookassa_shop_id')
-                                    ->label('ShopID YooKassa')
-                                    ->numeric(),
-                                TextInput::make('yookassa_secret_key')
-                                    ->label('Secret Key YooKassa')
-                                    ->password()
-                                    ->revealable(),
+
+                                // ЮКасса
+                                Section::make('ЮКасса')
+                                    ->schema([
+                                        TextInput::make('yookassa_shop_id')
+                                            ->label('ShopID YooKassa')
+                                            ->numeric(),
+                                        TextInput::make('yookassa_secret_key')
+                                            ->label('Secret Key YooKassa')
+                                            ->password()
+                                            ->revealable(),
+                                    ])
+                                    ->columns(2)
+                                    ->collapsible(),
+
+                                // Yandex Pay
+                                Section::make('Яндекс Пэй (Сплит)')
+                                    ->schema([
+                                        Toggle::make('yandex_pay_enabled')
+                                            ->label('Включить Яндекс Пэй (Сплит)')
+                                            ->default(false)
+                                            ->columnSpanFull(),
+                                        TextInput::make('yandex_pay_merchant_id')
+                                            ->label('Merchant ID')
+                                            ->placeholder('UUID мерчанта из личного кабинета Яндекс Пэй'),
+                                        TextInput::make('yandex_pay_api_key')
+                                            ->label('API Ключ (Merchant API Key)')
+                                            ->password()
+                                            ->revealable(),
+                                        TextInput::make('yandex_pay_min_amount')
+                                            ->label('Мин. сумма заказа для Сплит (₽)')
+                                            ->numeric()
+                                            ->placeholder('Например: 1000')
+                                            ->helperText('Минимальная сумма заказа, при которой будет доступна оплата через Сплит')
+                                            ->columnSpanFull(),
+                                    ])
+                                    ->columns(2)
+                                    ->collapsible(),
+
+                                // Эвотор
+                                Section::make('Эвотор (онлайн-касса)')
+                                    ->schema([
+                                        TextInput::make('evotor_group_id')
+                                            ->label('Идентификатор группы ККТ')
+                                            ->placeholder('UUID группы ККТ'),
+                                        TextInput::make('evotor_token')
+                                            ->label('Токен доступа API кассы')
+                                            ->password()
+                                            ->revealable(),
+                                    ])
+                                    ->columns(2)
+                                    ->collapsible()
+                                    ->collapsed(),
                             ])
                             ->columns(2),
 

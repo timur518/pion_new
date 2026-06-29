@@ -13,10 +13,12 @@ use App\Models\Product;
 use App\Models\Store;
 use App\Services\DeliveryService;
 use App\Services\EmailService;
+use App\Services\EvotorService;
 use App\Services\GuestRegistrationService;
 use App\Services\PriceModifierService;
 use App\Services\PromoCodeService;
 use App\Services\TelegramService;
+use App\Services\YandexPayService;
 use App\Services\YooKassaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -31,6 +33,7 @@ class OrderController extends Controller
         private DeliveryService $deliveryService,
         private PriceModifierService $priceModifier,
         private YooKassaService $yooKassaService,
+        private YandexPayService $yandexPayService,
         private GuestRegistrationService $guestRegistrationService,
         private EmailService $emailService
     ) {}
@@ -380,6 +383,61 @@ class OrderController extends Controller
                         'message' => 'Ошибка при создании платежа. Попробуйте позже.',
                     ], 500);
                 }
+            } elseif ($request->payment_type === 'yandex_pay') {
+                // Оплата через Yandex Pay (Сплит)
+                if (!$store->yandex_pay_enabled || empty($store->yandex_pay_merchant_id) || empty($store->yandex_pay_api_key)) {
+                    Log::warning('Yandex Pay недоступен: у магазина не настроены данные', [
+                        'order_id' => $order->id,
+                        'store_id' => $store->id,
+                    ]);
+
+                    $order->update(['status' => 'cancelled', 'payment_status' => 'cancelled']);
+
+                    return response()->json([
+                        'message' => 'Оплата через Яндекс Пэй временно недоступна.',
+                    ], 422);
+                }
+
+                try {
+                    $paymentResult = $this->yandexPayService->createPayment(
+                        order: $order,
+                        store: $store,
+                        authToken: $authToken,
+                        availablePaymentMethods: [$request->yandex_pay_method]
+                    );
+
+                    if (!$paymentResult['success']) {
+                        Log::error('Yandex Pay: ошибка создания платежа', [
+                            'order_id' => $order->id,
+                            'error' => $paymentResult['error'] ?? 'unknown',
+                        ]);
+
+                        $order->update(['status' => 'cancelled', 'payment_status' => 'cancelled']);
+
+                        return response()->json([
+                            'message' => 'Ошибка при создании платежа через Яндекс Пэй. Попробуйте позже.',
+                        ], 500);
+                    }
+
+                    $order->update([
+                        'payment_url' => $paymentResult['payment_url'],
+                    ]);
+
+                    $response['payment_url'] = $paymentResult['payment_url'];
+                    $response['message'] = 'Заказ создан. Перейдите по ссылке для оплаты.';
+
+                } catch (\Exception $e) {
+                    Log::error('Ошибка создания платежа в Yandex Pay', [
+                        'order_id' => $order->id,
+                        'error' => $e->getMessage(),
+                    ]);
+
+                    $order->update(['status' => 'cancelled', 'payment_status' => 'cancelled']);
+
+                    return response()->json([
+                        'message' => 'Ошибка при создании платежа. Попробуйте позже.',
+                    ], 500);
+                }
             } else {
                 // Для наличной оплаты отправляем Telegram уведомление сразу
                 try {
@@ -390,7 +448,6 @@ class OrderController extends Controller
                         'error' => $e->getMessage(),
                     ]);
                 }
-                // Функционала выбора типа оплаты пока нет, по этому это заглушка на будущее
                 // Email-уведомление клиенту о созданном заказе
             }
 
@@ -549,6 +606,211 @@ class OrderController extends Controller
             ]);
 
             return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Webhook для обработки уведомлений от Yandex Pay
+     *
+     * URL webhook: POST /api/v1/yandex-pay/webhook
+     * Документация: https://pay.yandex.ru/docs/ru/custom/backend/merchant-api/webhook
+     */
+    public function yandexPayWebhook(Request $request): JsonResponse
+    {
+        try {
+            $payload = $request->all();
+
+            Log::info('Yandex Pay webhook: получено уведомление', [
+                'event' => $payload['event'] ?? 'unknown',
+                'order_id' => $payload['order']['orderId'] ?? null,
+            ]);
+
+            // Парсим уведомление через сервис
+            $notification = $this->yandexPayService->parseWebhookNotification($payload);
+
+            if (!$notification) {
+                Log::error('Yandex Pay webhook: не удалось распарсить уведомление');
+                return response()->json(['error' => 'Invalid notification'], 400);
+            }
+
+            $event = $notification['event'];
+            $orderNumber = $notification['order_id']; // orderId в Yandex Pay = наш order_number
+            $paymentStatus = $notification['payment_status'];
+
+            // Находим заказ по order_number (orderId в Yandex Pay = наш order_number)
+            $order = Order::where('order_number', $orderNumber)->first();
+
+            if (!$order) {
+                Log::error('Yandex Pay webhook: заказ не найден', [
+                    'order_number' => $orderNumber,
+                ]);
+                return response()->json(['error' => 'Order not found'], 404);
+            }
+
+            // Обрабатываем события
+            if ($event === 'ORDER_STATUS_UPDATED') {
+                $this->handleYandexPayOrderStatusUpdate($order, $paymentStatus, $notification);
+            } elseif ($event === 'OPERATION_STATUS_UPDATED') {
+                $this->handleYandexPayOperationStatusUpdate($order, $notification);
+            } else {
+                Log::info('Yandex Pay webhook: неизвестное событие', [
+                    'event' => $event,
+                ]);
+            }
+
+            return response()->json(['status' => 'success']);
+
+        } catch (\Exception $e) {
+            Log::error('Yandex Pay webhook: ошибка обработки', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Обработка изменения статуса заказа в Yandex Pay
+     */
+    private function handleYandexPayOrderStatusUpdate(Order $order, ?string $paymentStatus, array $notification): void
+    {
+        switch ($paymentStatus) {
+            case 'AUTHORIZED':
+            case 'CAPTURED':
+                // Платёж успешен
+                if ($order->payment_status !== 'succeeded') {
+                    $order->update([
+                        'payment_status' => 'succeeded',
+                        'status' => 'processing',
+                    ]);
+
+                    $order->load(['items', 'user', 'store']);
+
+                    // Telegram уведомление магазину
+                    $this->telegramService->sendNewOrderNotification($order);
+
+                    // Email клиенту
+                    if ($order->user && $order->user->email) {
+                        $this->emailService->send($order->user->email, new NewOrderMail($order));
+                    }
+
+                    // Пробитие чека через Эвотор (если настроен)
+                    if ($order->store && !empty($order->store->evotor_token)) {
+                        try {
+                            app(EvotorService::class)->createReceipt($order, $order->store);
+                        } catch (\Exception $e) {
+                            Log::warning('Evotor: ошибка пробития чека', [
+                                'order_id' => $order->id,
+                                'error' => $e->getMessage(),
+                            ]);
+                        }
+                    }
+
+                    Log::info('Yandex Pay webhook: платёж успешен', [
+                        'order_id' => $order->id,
+                        'order_number' => $order->order_number,
+                    ]);
+                }
+                break;
+
+            case 'FAILED':
+            case 'VOIDED':
+                // Платёж отменён/неуспешен
+                if ($order->payment_status !== 'cancelled') {
+                    $order->update([
+                        'payment_status' => 'cancelled',
+                        'status' => 'cancelled',
+                    ]);
+
+                    $order->load(['items', 'user']);
+
+                    $this->telegramService->sendOrderCancelledNotification($order);
+
+                    if ($order->user && $order->user->email) {
+                        $this->emailService->send($order->user->email, new OrderPaymentCancelledMail($order));
+                    }
+
+                    Log::info('Yandex Pay webhook: платёж отменён', [
+                        'order_id' => $order->id,
+                        'order_number' => $order->order_number,
+                    ]);
+                }
+                break;
+
+            default:
+                Log::info('Yandex Pay webhook: статус платежа не обработан', [
+                    'payment_status' => $paymentStatus,
+                    'order_number' => $order->order_number,
+                ]);
+        }
+    }
+
+    /**
+     * Обработка изменения статуса операции в Yandex Pay
+     */
+    private function handleYandexPayOperationStatusUpdate(Order $order, array $notification): void
+    {
+        $operation = $notification['operation'] ?? null;
+
+        if (!$operation) {
+            return;
+        }
+
+        $operationType = $operation['operationType'] ?? null;
+        $operationStatus = $operation['status'] ?? null;
+
+        Log::info('Yandex Pay webhook: обновление статуса операции', [
+            'order_number' => $order->order_number,
+            'operation_type' => $operationType,
+            'operation_status' => $operationStatus,
+        ]);
+
+        // Обработка подтверждения авторизации
+        if ($operationType === 'AUTHORIZE' && $operationStatus === 'SUCCESS') {
+            if ($order->payment_status !== 'succeeded') {
+                $order->update([
+                    'payment_status' => 'succeeded',
+                    'status' => 'processing',
+                ]);
+
+                $order->load(['items', 'user', 'store']);
+
+                $this->telegramService->sendNewOrderNotification($order);
+
+                if ($order->user && $order->user->email) {
+                    $this->emailService->send($order->user->email, new NewOrderMail($order));
+                }
+
+                if ($order->store && !empty($order->store->evotor_token)) {
+                    try {
+                        app(EvotorService::class)->createReceipt($order, $order->store);
+                    } catch (\Exception $e) {
+                        Log::warning('Evotor: ошибка пробития чека', [
+                            'order_id' => $order->id,
+                            'error' => $e->getMessage(),
+                        ]);
+                    }
+                }
+            }
+        }
+
+        // Обработка отмены
+        if (in_array($operationType, ['VOID', 'REFUND']) && $operationStatus === 'SUCCESS') {
+            if ($order->payment_status !== 'cancelled') {
+                $order->update([
+                    'payment_status' => 'cancelled',
+                    'status' => 'cancelled',
+                ]);
+
+                $order->load(['items', 'user']);
+
+                $this->telegramService->sendOrderCancelledNotification($order);
+
+                if ($order->user && $order->user->email) {
+                    $this->emailService->send($order->user->email, new OrderPaymentCancelledMail($order));
+                }
+            }
         }
     }
 

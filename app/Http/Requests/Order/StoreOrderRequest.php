@@ -50,7 +50,10 @@ class StoreOrderRequest extends FormRequest
     {
         $rules = [
             // Тип оплаты
-            'payment_type' => ['required', 'string', 'in:on_delivery,online'],
+            'payment_type' => ['required', 'string', 'in:on_delivery,online,yandex_pay'],
+
+            // Метод оплаты Yandex Pay (SPLIT или CARD), обязателен при payment_type = yandex_pay
+            'yandex_pay_method' => ['nullable', 'string', 'in:SPLIT,CARD', 'required_if:payment_type,yandex_pay'],
 
             // Промокод (опционально)
             'promo_code' => ['nullable', 'string', 'max:50'],
