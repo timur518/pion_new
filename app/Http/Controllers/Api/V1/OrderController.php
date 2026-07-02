@@ -450,7 +450,6 @@ class OrderController extends Controller
                         'error' => $e->getMessage(),
                     ]);
                 }
-                // Email-уведомление клиенту о созданном заказе
             }
 
             return response()->json($response, 201);
@@ -523,12 +522,12 @@ class OrderController extends Controller
             $orderId = $notification['order_id'];
             $status = $notification['status'];
 
-            Log::info('YooKassa webhook: обработка события', [
-                'event' => $event,
-                'payment_id' => $paymentId,
-                'order_id' => $orderId,
-                'status' => $status,
-            ]);
+//            Log::info('YooKassa webhook: обработка события', [
+//                'event' => $event,
+//                'payment_id' => $paymentId,
+//                'order_id' => $orderId,
+//                'status' => $status,
+//            ]);
 
             // Находим заказ
             $order = Order::where('payment_id', $paymentId)->first();
@@ -538,10 +537,10 @@ class OrderController extends Controller
             }
 
             if (!$order) {
-                Log::error('YooKassa webhook: заказ не найден', [
-                    'payment_id' => $paymentId,
-                    'order_id' => $orderId,
-                ]);
+//                Log::error('YooKassa webhook: заказ не найден', [
+//                    'payment_id' => $paymentId,
+//                    'order_id' => $orderId,
+//                ]);
                 return response()->json(['error' => 'Order not found'], 404);
             }
 
@@ -564,10 +563,10 @@ class OrderController extends Controller
                         $this->emailService->send($order->user->email, new NewOrderMail($order));
                     }
 
-                    Log::info('YooKassa webhook: платёж успешен', [
-                        'order_id' => $order->id,
-                        'order_number' => $order->order_number,
-                    ]);
+//                    Log::info('YooKassa webhook: платёж успешен', [
+//                        'order_id' => $order->id,
+//                        'order_number' => $order->order_number,
+//                    ]);
                     break;
 
                 case 'payment.canceled':
@@ -693,7 +692,7 @@ class OrderController extends Controller
                         $this->emailService->send($order->user->email, new NewOrderMail($order));
                     }
 
-                    // ✨ ФИСКАЛИЗАЦИЯ: Пробить чек в Evotor
+                    // ФИСКАЛИЗАЦИЯ: Пробить чек в Evotor
                     if ($order->store->evotor_enabled) {
                         $receipt = $this->evotorService->createReceipt($order, $order->store);
 
@@ -726,8 +725,6 @@ class OrderController extends Controller
                             $order->update([
                                 'evotor_error' => $receipt['error'] ?? 'Неизвестная ошибка',
                             ]);
-
-                            // TODO: Отправить алерт админу
                         }
                     }
                 }
@@ -748,11 +745,11 @@ class OrderController extends Controller
                         $this->emailService->send($order->user->email, new OrderPaymentCancelledMail($order));
                     }
 
-                    Log::info('Yandex Pay: платёж отменён', [
-                        'order_id' => $order->id,
-                        'order_number' => $order->order_number,
-                        'payment_status' => $paymentStatus,
-                    ]);
+//                    Log::info('Yandex Pay: платёж отменён', [
+//                        'order_id' => $order->id,
+//                        'order_number' => $order->order_number,
+//                        'payment_status' => $paymentStatus,
+//                    ]);
                 }
                 break;
 
@@ -782,11 +779,11 @@ class OrderController extends Controller
         $operationType = $operation['operationType'] ?? null;
         $operationStatus = $operation['status'] ?? null;
 
-        Log::info('Yandex Pay webhook: обновление статуса операции', [
-            'order_number' => $order->order_number,
-            'operation_type' => $operationType,
-            'operation_status' => $operationStatus,
-        ]);
+//        Log::info('Yandex Pay webhook: обновление статуса операции', [
+//            'order_number' => $order->order_number,
+//            'operation_type' => $operationType,
+//            'operation_status' => $operationStatus,
+//        ]);
 
         // Обработка подтверждения авторизации
         if ($operationType === 'AUTHORIZE' && $operationStatus === 'SUCCESS') {
@@ -848,11 +845,11 @@ class OrderController extends Controller
         }
 
         if (!empty($order->evotor_refund_receipt_uuid)) {
-            Log::info('Evotor: refund-чек уже был создан', [
-                'order_id' => $order->id,
-                'order_number' => $order->order_number,
-                'refund_receipt_uuid' => $order->evotor_refund_receipt_uuid,
-            ]);
+//            Log::info('Evotor: refund-чек уже был создан', [
+//                'order_id' => $order->id,
+//                'order_number' => $order->order_number,
+//                'refund_receipt_uuid' => $order->evotor_refund_receipt_uuid,
+//            ]);
             return;
         }
 
