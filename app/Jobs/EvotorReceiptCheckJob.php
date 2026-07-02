@@ -44,13 +44,6 @@ class EvotorReceiptCheckJob implements ShouldQueue
         $status = $evotorService->checkReceiptStatus($order->store, $this->receiptUuid);
 
         if (!$status) {
-            Log::warning('EvotorReceiptCheckJob: не удалось получить статус', [
-                'order_id' => $this->orderId,
-                'uuid' => $this->receiptUuid,
-                'attempt' => $this->attempts(),
-            ]);
-
-            // Если это не последняя попытка - повторяем
             if ($this->attempts() < self::MAX_ATTEMPTS) {
                 $this->release(self::CHECK_INTERVAL);
             } else {
@@ -66,13 +59,6 @@ class EvotorReceiptCheckJob implements ShouldQueue
         }
 
         $documentStatus = $status['documentStatus'] ?? null;
-
-        Log::info('EvotorReceiptCheckJob: проверка статуса', [
-            'order_id' => $this->orderId,
-            'uuid' => $this->receiptUuid,
-            'status' => $documentStatus,
-            'attempt' => $this->attempts(),
-        ]);
 
         // Обработка различных статусов
         match ($documentStatus) {

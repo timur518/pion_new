@@ -623,12 +623,6 @@ class OrderController extends Controller
             $rawBody = $request->getContent();
             $payload = $request->json()->all();
 
-            Log::info('Yandex Pay RAW webhook', [
-                'content_type' => $request->header('Content-Type'),
-                'raw' => $rawBody,
-                'json' => $payload,
-            ]);
-
             // Парсим уведомление через сервис
             $notification = $this->yandexPayService->parseWebhookNotification(
                 !empty($payload) ? $payload : $rawBody
@@ -638,12 +632,6 @@ class OrderController extends Controller
                 Log::error('Yandex Pay webhook: не удалось распарсить уведомление');
                 return response()->json(['error' => 'Invalid notification'], 400);
             }
-
-            Log::info('Yandex Pay webhook: получено уведомление', [
-                'event' => $notification['event'],
-                'order_id' => $notification['order_id'],
-                'payment_status' => $notification['payment_status'],
-            ]);
 
             $event = $notification['event'];
             $orderNumber = $notification['order_id']; // orderId в Yandex Pay = наш order_number
@@ -665,9 +653,7 @@ class OrderController extends Controller
             } elseif ($event === 'OPERATION_STATUS_UPDATED') {
                 $this->handleYandexPayOperationStatusUpdate($order, $notification);
             } else {
-                Log::info('Yandex Pay webhook: неизвестное событие', [
-                    'event' => $event,
-                ]);
+                return response()->json(['status' => 'success']);
             }
 
             return response()->json(['status' => 'success']);
@@ -917,12 +903,6 @@ class OrderController extends Controller
             $orderNumber = $request->query('order_number')
                 ?? $payload['external_id'] ?? null;
 
-            Log::info('Evotor webhook: получено уведомление', [
-                'uuid' => $payload['uuid'] ?? null,
-                'status' => $payload['documentStatus'] ?? null,
-                'order_number' => $orderNumber,
-            ]);
-
             $uuid = $payload['uuid'] ?? null;
 
             $order = null;
@@ -939,15 +919,20 @@ class OrderController extends Controller
             }
 
             if (!$order) {
-                Log::warning('Evotor webhook: заказ не найден', [
-                    'uuid' => $uuid,
-                    'order_number' => $orderNumber,
-                    'receipt_id' => $payload['id'] ?? null,
-                ]);
                 return response()->json(['status' => 'success']);
             }
 
-            $documentStatus = $payload['documentStatus'] ?? null;
+            $documentStatus = $payload['documentStatus'] ?? $payload['status'] ?? null;
+            $operationStatus = $payload['operation']['status'] ?? null;
+            $operationType = $payload['operation']['operationType'] ?? null;
+
+            if (!$documentStatus && !$operationType) {
+                return response()->json(['status' => 'success']);
+            }
+
+            if (!$documentStatus && $operationType && $operationStatus === 'SUCCESS') {
+                return response()->json(['status' => 'success']);
+            }
 
             switch ($documentStatus) {
                 case 'READY':
@@ -955,10 +940,6 @@ class OrderController extends Controller
                         'evotor_receipt_id' => $payload['id'] ?? null,
                         'evotor_fiscalized_at' => now(),
                         'evotor_error' => null,
-                    ]);
-                    Log::info('Evotor webhook: чек успешно пробит', [
-                        'order_id' => $order->id,
-                        'receipt_id' => $payload['id'] ?? null,
                     ]);
                     break;
 
@@ -968,16 +949,10 @@ class OrderController extends Controller
                         'evotor_receipt_id' => $payload['id'] ?? null,
                         'evotor_error' => $errorText,
                     ]);
-                    Log::error('Evotor webhook: ошибка при фискализации', [
-                        'order_id' => $order->id,
-                        'error' => $errorText,
-                    ]);
                     break;
 
                 default:
-                    Log::info('Evotor webhook: неизвестный статус', [
-                        'status' => $documentStatus,
-                    ]);
+                    return response()->json(['status' => 'success']);
             }
 
             return response()->json(['status' => 'success']);

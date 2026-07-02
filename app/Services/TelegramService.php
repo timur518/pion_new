@@ -97,14 +97,18 @@ class TelegramService
      */
     private function formatNewOrderMessage(Order $order): string
     {
-        // Определяем статус оплаты с эмодзи
-        $paymentStatus = match ($order->payment_type) {
-            PaymentType::ONLINE->value => match ($order->payment_status) {
-                PaymentStatus::SUCCEEDED->value => '✅ Оплачен онлайн',
-                PaymentStatus::CANCELLED->value => '❌ Оплата не проведена',
-                default => '⏳ Ожидает оплаты онлайн',
+        $paymentStatus = match ($order->payment_status) {
+            PaymentStatus::SUCCEEDED->value => match ($order->payment_type) {
+                PaymentType::YANDEX_PAY->value => '✅ Оплачен через Яндекс Пэй',
+                PaymentType::ONLINE->value => '✅ Оплачен через Юкассу',
+                default => '✅ Оплачен',
             },
-            default => '💵 Оплата при получении',
+            PaymentStatus::CANCELLED->value => '❌ Отменен',
+            default => match ($order->payment_type) {
+                PaymentType::YANDEX_PAY->value => '⏳ Ожидает оплаты через Яндекс Пэй',
+                PaymentType::ONLINE->value => '⏳ Ожидает оплаты через Юкассу',
+                default => '💵 Оплата при получении',
+            },
         };
 
         return sprintf(
@@ -368,4 +372,3 @@ class TelegramService
         return $this->sendMessage($chatId, $message, $keyboard);
     }
 }
-

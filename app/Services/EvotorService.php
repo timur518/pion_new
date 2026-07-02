@@ -57,7 +57,7 @@ class EvotorService
     private function requestNewToken(Store $store): ?string
     {
         if (empty($store->evotor_login) || empty($store->evotor_password)) {
-            Log::warning('Evotor: не настроены логин/пароль для получения токена', [
+            Log::error('Evotor: не настроены логин/пароль для получения токена', [
                 'store_id' => $store->id,
             ]);
             return null;
@@ -82,10 +82,6 @@ class EvotorService
                     // Кешируем токен
                     $cacheKey = "evotor_token_store_{$store->id}";
                     Cache::put($cacheKey, $token, self::TOKEN_CACHE_TTL);
-
-                    Log::info('Evotor: получен новый токен', [
-                        'store_id' => $store->id,
-                    ]);
 
                     return $token;
                 }
@@ -338,13 +334,6 @@ class EvotorService
                 $uuid = $data['uuid'] ?? null;
                 $id = $data['id'] ?? null;
 
-                Log::info('Evotor: чек отправлен на регистрацию', [
-                    'order_id' => $order->id,
-                    'order_number' => $order->order_number,
-                    'uuid' => $uuid,
-                    'id' => $id,
-                ]);
-
                 return [
                     'success' => true,
                     'receipt_uuid' => $uuid,
@@ -422,7 +411,7 @@ class EvotorService
                 return $this->checkReceiptStatus($store, $uuid);
             }
 
-            Log::warning('Evotor: ошибка при проверке статуса документа', [
+            Log::error('Evotor: ошибка при проверке статуса документа', [
                 'store_id' => $store->id,
                 'uuid' => $uuid,
                 'status' => $response->status(),
