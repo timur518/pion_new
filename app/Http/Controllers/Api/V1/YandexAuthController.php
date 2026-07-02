@@ -80,9 +80,10 @@ class YandexAuthController extends Controller
 
         $yandexUser = $userInfoResponse->json();
         $yandexId = $yandexUser['id'];
-        $email = $yandexUser['default_email'] ?? null;
+        $rawEmail = $yandexUser['default_email'] ?? null;
         $name = $yandexUser['display_name'] ?? $yandexUser['real_name'] ?? 'Пользователь';
-        $phone = $yandexUser['default_phone']['number'] ?? null;
+        $phone = $this->normalizePhone($yandexUser['default_phone']['number'] ?? null);
+        $email = $this->resolveEmail($rawEmail, $phone, $yandexId);
 
         // 3. Ищем пользователя по yandex_id
         $user = User::where('yandex_id', $yandexId)->first();
@@ -147,5 +148,52 @@ class YandexAuthController extends Controller
             'user' => new UserResource($user),
             'token' => $token,
         ], $isNewUser ? 201 : 200);
+    }
+
+    private function resolveEmail(?string $email, ?string $phone, string|int $yandexId): string
+    {
+        $email = is_string($email) ? strtolower(trim($email)) : '';
+
+        if ($email !== '') {
+            return $email;
+        }
+
+        if ($phone) {
+            $digits = preg_replace('/\D/', '', $phone);
+            if (!empty($digits)) {
+                return $digits . '@yandex.ru';
+            }
+        }
+
+        return 'yandex_' . $yandexId . '@yandex.ru';
+    }
+
+    private function normalizePhone(?string $phone): ?string
+    {
+        if (!$phone) {
+            return null;
+        }
+
+        $digits = preg_replace('/\D/', '', $phone);
+
+        if (strlen($digits) === 11 && str_starts_with($digits, '8')) {
+            $digits = '7' . substr($digits, 1);
+        }
+
+        if (strlen($digits) === 10) {
+            $digits = '7' . $digits;
+        }
+
+        if (strlen($digits) !== 11) {
+            return trim($phone);
+        }
+
+        return sprintf(
+            '+7(%s)%s-%s-%s',
+            substr($digits, 1, 3),
+            substr($digits, 4, 3),
+            substr($digits, 7, 2),
+            substr($digits, 9, 2)
+        );
     }
 }
