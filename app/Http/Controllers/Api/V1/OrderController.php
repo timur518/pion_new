@@ -620,26 +620,30 @@ class OrderController extends Controller
     public function yandexPayWebhook(Request $request): JsonResponse
     {
         try {
-            $payload = $request->all();
+            $rawBody = $request->getContent();
+            $payload = $request->json()->all();
 
             Log::info('Yandex Pay RAW webhook', [
                 'content_type' => $request->header('Content-Type'),
-                'raw' => $request->getContent(),
+                'raw' => $rawBody,
                 'json' => $payload,
             ]);
 
-            Log::info('Yandex Pay webhook: получено уведомление', [
-                'event' => $payload['event'] ?? 'unknown',
-                'order_id' => $payload['order']['orderId'] ?? null,
-            ]);
-
             // Парсим уведомление через сервис
-            $notification = $this->yandexPayService->parseWebhookNotification($payload);
+            $notification = $this->yandexPayService->parseWebhookNotification(
+                !empty($payload) ? $payload : $rawBody
+            );
 
             if (!$notification) {
                 Log::error('Yandex Pay webhook: не удалось распарсить уведомление');
                 return response()->json(['error' => 'Invalid notification'], 400);
             }
+
+            Log::info('Yandex Pay webhook: получено уведомление', [
+                'event' => $notification['event'],
+                'order_id' => $notification['order_id'],
+                'payment_status' => $notification['payment_status'],
+            ]);
 
             $event = $notification['event'];
             $orderNumber = $notification['order_id']; // orderId в Yandex Pay = наш order_number

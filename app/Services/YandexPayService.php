@@ -236,14 +236,27 @@ class YandexPayService
     }
 
     /**
-     * Парсинг webhook уведомления от Yandex Pay
+     * Парсинг webhook уведомления от Yandex Pay.
      *
-     * @param array $payload Данные вебхука
-     * @return array{event: string, order_id: string|null, payment_status: string|null, operation: array|null}|null
+     * Поддерживает:
+     * - JSON body
+     * - JWT/JWS compact serialization в raw body
+     *
+     * @param array|string $payload Данные вебхука
+     * @return array{event: string, order_id: string|null, payment_status: string|null, delivery_status: string|null, operation: array|null, merchant_id: string|null}|null
      */
-    public function parseWebhookNotification(array $payload): ?array
+    public function parseWebhookNotification(array|string $payload): ?array
     {
         try {
+            if (is_string($payload)) {
+                $payload = $this->decodeWebhookPayload($payload);
+
+                if (!$payload) {
+                    Log::error('Yandex Pay webhook: не удалось декодировать raw payload');
+                    return null;
+                }
+            }
+
             $event = $payload['event'] ?? null;
 
             if (!$event) {
@@ -265,6 +278,50 @@ class YandexPayService
             ]);
             return null;
         }
+    }
+
+    /**
+     * Декодирует raw payload webhook'а Yandex Pay.
+     *
+     * @param string $rawBody JSON или JWT/JWS compact serialization
+     * @return array<string, mixed>|null
+     */
+    private function decodeWebhookPayload(string $rawBody): ?array
+    {
+        $rawBody = trim($rawBody);
+
+        if ($rawBody === '') {
+            return null;
+        }
+
+        if (str_starts_with($rawBody, '{') || str_starts_with($rawBody, '[')) {
+            $decoded = json_decode($rawBody, true);
+
+            return is_array($decoded) ? $decoded : null;
+        }
+
+        $parts = explode('.', $rawBody);
+        if (count($parts) < 2) {
+            return null;
+        }
+
+        $payloadPart = $parts[1];
+        $decoded = json_decode($this->base64UrlDecode($payloadPart), true);
+
+        return is_array($decoded) ? $decoded : null;
+    }
+
+    /**
+     * Base64 URL decode helper.
+     */
+    private function base64UrlDecode(string $value): string
+    {
+        $remainder = strlen($value) % 4;
+        if ($remainder !== 0) {
+            $value .= str_repeat('=', 4 - $remainder);
+        }
+
+        return (string) base64_decode(strtr($value, '-_', '+/'), true);
     }
 
     /**
