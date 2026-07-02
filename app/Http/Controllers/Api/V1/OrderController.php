@@ -861,14 +861,6 @@ class OrderController extends Controller
             return;
         }
 
-        if (empty($order->evotor_receipt_uuid)) {
-            Log::warning('Evotor: невозможно создать refund-чек без исходного чека', [
-                'order_id' => $order->id,
-                'order_number' => $order->order_number,
-            ]);
-            return;
-        }
-
         if (!empty($order->evotor_refund_receipt_uuid)) {
             Log::info('Evotor: refund-чек уже был создан', [
                 'order_id' => $order->id,
