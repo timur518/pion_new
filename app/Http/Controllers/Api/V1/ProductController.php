@@ -125,8 +125,8 @@ class ProductController
         }
 
         // Сортировка
-        $sortBy = $request->input('sort_by', 'sort_order');
-        $sortOrder = $request->input('sort_order', 'asc');
+        $sortBy = $request->input('sort_by', 'created_at');
+        $sortOrder = $request->input('sort_order', 'desc');
 
         // Случайная сортировка
         if ($request->has('random') && $request->boolean('random')) {
@@ -249,4 +249,3 @@ class ProductController
         ]);
     }
 }
-
