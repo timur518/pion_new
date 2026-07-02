@@ -750,7 +750,6 @@ class OrderController extends Controller
             case 'AUTHORIZATION_FAILED':
             case 'DECLINED':
             case 'CANCELLED':
-            case 'REFUNDED':
                 // Платёж не прошел
                 if ($order->payment_status !== 'failed') {
                     $order->update([
@@ -769,6 +768,10 @@ class OrderController extends Controller
                         'payment_status' => $paymentStatus,
                     ]);
                 }
+                break;
+
+            case 'REFUNDED':
+                $this->handleYandexPayRefund($order, $notification);
                 break;
 
             default:
@@ -830,21 +833,85 @@ class OrderController extends Controller
 
         // Обработка отмены
         if (in_array($operationType, ['VOID', 'REFUND']) && $operationStatus === 'SUCCESS') {
-            if ($order->payment_status !== 'cancelled') {
-                $order->update([
-                    'payment_status' => 'cancelled',
-                    'status' => 'cancelled',
-                ]);
+            $this->handleYandexPayRefund($order, $notification);
+        }
+    }
 
-                $order->load(['items', 'user']);
+    /**
+     * Обработка возврата платежа и создание refund-чека в Evotor.
+     */
+    private function handleYandexPayRefund(Order $order, array $notification): void
+    {
+        if ($order->payment_status !== 'cancelled') {
+            $order->update([
+                'payment_status' => 'cancelled',
+                'status' => 'cancelled',
+            ]);
 
-                $this->telegramService->sendOrderCancelledNotification($order);
+            $order->load(['items', 'user', 'store']);
 
-                if ($order->user && $order->user->email) {
-                    $this->emailService->send($order->user->email, new OrderPaymentCancelledMail($order));
-                }
+            $this->telegramService->sendOrderCancelledNotification($order);
+
+            if ($order->user && $order->user->email) {
+                $this->emailService->send($order->user->email, new OrderPaymentCancelledMail($order));
             }
         }
+
+        if (!$order->store || !$order->store->evotor_enabled) {
+            return;
+        }
+
+        if (empty($order->evotor_receipt_uuid)) {
+            Log::warning('Evotor: невозможно создать refund-чек без исходного чека', [
+                'order_id' => $order->id,
+                'order_number' => $order->order_number,
+            ]);
+            return;
+        }
+
+        if (!empty($order->evotor_refund_receipt_uuid)) {
+            Log::info('Evotor: refund-чек уже был создан', [
+                'order_id' => $order->id,
+                'order_number' => $order->order_number,
+                'refund_receipt_uuid' => $order->evotor_refund_receipt_uuid,
+            ]);
+            return;
+        }
+
+        $refund = $this->evotorService->createRefundReceipt($order, $order->store);
+
+        if ($refund['success']) {
+            $order->update([
+                'evotor_refund_receipt_uuid' => $refund['receipt_uuid'] ?? null,
+                'evotor_refund_receipt_id' => $refund['receipt_id'] ?? null,
+                'evotor_refund_error' => null,
+            ]);
+
+            Log::info('Evotor: refund-чек отправлен на фискализацию', [
+                'order_id' => $order->id,
+                'order_number' => $order->order_number,
+                'refund_receipt_uuid' => $refund['receipt_uuid'] ?? null,
+                'yandex_event' => $notification['event'] ?? null,
+            ]);
+
+            EvotorReceiptCheckJob::dispatch(
+                $order->id,
+                $refund['receipt_uuid'],
+                true
+            );
+
+            return;
+        }
+
+        Log::error('Evotor: ошибка при отправке refund-чека', [
+            'order_id' => $order->id,
+            'order_number' => $order->order_number,
+            'error' => $refund['error'] ?? null,
+        ]);
+
+        $order->update([
+            'evotor_refund_error' => $refund['error'] ?? 'Неизвестная ошибка',
+        ]);
     }
 
     /**

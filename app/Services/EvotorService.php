@@ -281,6 +281,32 @@ class EvotorService
      */
     public function createReceipt(Order $order, Store $store): array
     {
+        return $this->createDocument($order, $store, 'sell', '');
+    }
+
+    /**
+     * Пробить чек возврата в Evotor
+     *
+     * @param Order $order
+     * @param Store $store
+     * @return array{success: bool, receipt_uuid?: string, receipt_id?: string, error?: string}
+     */
+    public function createRefundReceipt(Order $order, Store $store): array
+    {
+        return $this->createDocument($order, $store, 'sell_refund', '-refund');
+    }
+
+    /**
+     * Создать документ в Evotor
+     *
+     * @param Order $order
+     * @param Store $store
+     * @param string $operation sell|sell_refund
+     * @param string $externalIdSuffix
+     * @return array{success: bool, receipt_uuid?: string, receipt_id?: string, error?: string}
+     */
+    private function createDocument(Order $order, Store $store, string $operation, string $externalIdSuffix): array
+    {
         if (!$this->validateConfig($store)) {
             return [
                 'success' => false,
@@ -298,11 +324,12 @@ class EvotorService
             }
 
             $receiptData = $this->buildReceiptData($order);
+            $receiptData['external_id'] = (string) $order->order_number . $externalIdSuffix;
 
             $response = Http::withHeaders([
                 'Content-Type' => 'application/json; charset=utf-8',
             ])->post(
-                self::API_BASE_URL . '/' . $store->evotor_group_id . '/sell?token=' . urlencode($token),
+                self::API_BASE_URL . '/' . $store->evotor_group_id . '/' . $operation . '?token=' . urlencode($token),
                 $receiptData
             );
 

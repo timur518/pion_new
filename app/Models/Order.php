@@ -47,12 +47,17 @@ class Order extends Model
         'evotor_receipt_uuid',
         'evotor_fiscalized_at',
         'evotor_error',
+        'evotor_refund_receipt_id',
+        'evotor_refund_receipt_uuid',
+        'evotor_refund_fiscalized_at',
+        'evotor_refund_error',
     ];
 
     protected $casts = [
         'is_anonymous' => 'boolean',
         'delivery_date' => 'date',
         'evotor_fiscalized_at' => 'timestamp',
+        'evotor_refund_fiscalized_at' => 'timestamp',
         'subtotal' => 'decimal:2',
         'discount' => 'decimal:2',
         'delivery_cost' => 'decimal:2',
@@ -89,4 +94,3 @@ class Order extends Model
         return (string) mt_rand(10000, 99999);
     }
 }
-

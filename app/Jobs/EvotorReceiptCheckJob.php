@@ -24,6 +24,7 @@ class EvotorReceiptCheckJob implements ShouldQueue
     public function __construct(
         private int $orderId,
         private string $receiptUuid,
+        private bool $isRefund = false,
     ) {
         $this->queue = 'default';
     }
@@ -54,8 +55,8 @@ class EvotorReceiptCheckJob implements ShouldQueue
                 $this->release(self::CHECK_INTERVAL);
             } else {
                 // Исчерпаны все попытки
-                $order->update([
-                    'evotor_error' => 'Не удалось получить статус документа после 60 попыток',
+                $this->updateTargetFields($order, [
+                    'error' => 'Не удалось получить статус документа после 60 попыток',
                 ]);
                 Log::error('EvotorReceiptCheckJob: исчерпаны все попытки', [
                     'order_id' => $this->orderId,
@@ -87,11 +88,11 @@ class EvotorReceiptCheckJob implements ShouldQueue
      */
     private function handleSuccess(Order $order, array $status): void
     {
-        $order->update([
-            'evotor_receipt_id' => $status['id'] ?? null,
-            'evotor_receipt_uuid' => $status['uuid'] ?? null,
-            'evotor_fiscalized_at' => now(),
-            'evotor_error' => null,
+        $this->updateTargetFields($order, [
+            'receipt_id' => $status['id'] ?? null,
+            'receipt_uuid' => $status['uuid'] ?? null,
+            'fiscalized_at' => now(),
+            'error' => null,
         ]);
 
         Log::info('EvotorReceiptCheckJob: чек успешно пробит', [
@@ -108,10 +109,10 @@ class EvotorReceiptCheckJob implements ShouldQueue
     {
         $errorText = $status['error']['text'] ?? 'Ошибка при фискализации';
 
-        $order->update([
-            'evotor_receipt_id' => $status['id'] ?? null,
-            'evotor_receipt_uuid' => $status['uuid'] ?? null,
-            'evotor_error' => $errorText,
+        $this->updateTargetFields($order, [
+            'receipt_id' => $status['id'] ?? null,
+            'receipt_uuid' => $status['uuid'] ?? null,
+            'error' => $errorText,
         ]);
 
         Log::error('EvotorReceiptCheckJob: ошибка при фискализации', [
@@ -151,9 +152,26 @@ class EvotorReceiptCheckJob implements ShouldQueue
 
         $order = Order::find($this->orderId);
         if ($order) {
-            $order->update([
-                'evotor_error' => 'Критическая ошибка при проверке статуса: ' . $exception->getMessage(),
+            $this->updateTargetFields($order, [
+                'error' => 'Критическая ошибка при проверке статуса: ' . $exception->getMessage(),
             ]);
         }
+    }
+
+    /**
+     * Обновить поля основного чека или чека возврата.
+     *
+     * @param array{receipt_id?: string|null, receipt_uuid?: string|null, fiscalized_at?: mixed, error?: string|null} $data
+     */
+    private function updateTargetFields(Order $order, array $data): void
+    {
+        $prefix = $this->isRefund ? 'evotor_refund_' : 'evotor_';
+
+        $order->update(array_filter([
+            $prefix . 'receipt_id' => $data['receipt_id'] ?? null,
+            $prefix . 'receipt_uuid' => $data['receipt_uuid'] ?? null,
+            $prefix . 'fiscalized_at' => $data['fiscalized_at'] ?? null,
+            $prefix . 'error' => $data['error'] ?? null,
+        ], static fn ($value) => $value !== null));
     }
 }
