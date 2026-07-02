@@ -84,5 +84,9 @@ Route::prefix('v1')->group(function () {
     // Callback URL в консоли Яндекса: https://pionflo.ru/api/v1/yandex-pay
     Route::post('/yandex-pay/webhook', [OrderController::class, 'yandexPayWebhook']);
     Route::post('/yandex-pay/v1/webhook', [OrderController::class, 'yandexPayWebhook']);
+
+    // Webhook для Evotor (без аутентификации)
+    // Callback URL в Evotor: https://pionflo.ru/api/v1/evotor/webhook
+    Route::post('/evotor/webhook', [OrderController::class, 'evotorWebhook'])->name('api.v1.evotor.webhook');
 });
 

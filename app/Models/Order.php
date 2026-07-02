@@ -43,11 +43,16 @@ class Order extends Model
         'utm_content',
         'utm_term',
         'from',
+        'evotor_receipt_id',
+        'evotor_receipt_uuid',
+        'evotor_fiscalized_at',
+        'evotor_error',
     ];
 
     protected $casts = [
         'is_anonymous' => 'boolean',
         'delivery_date' => 'date',
+        'evotor_fiscalized_at' => 'timestamp',
         'subtotal' => 'decimal:2',
         'discount' => 'decimal:2',
         'delivery_cost' => 'decimal:2',

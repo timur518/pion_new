@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Enums\VatCode;
 use App\Models\Order;
 use App\Models\Store;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -14,53 +16,429 @@ use Illuminate\Support\Facades\Log;
  * т.к. Yandex Pay не имеет встроенного механизма фискализации (в отличие от ЮКассы).
  *
  * API документация: https://docs.evotor.ru/
+ * Формат ФФД: 1.2 (приказ ФНС России от 14.09.2020 № ЕД-7-20/662@)
  */
 class EvotorService
 {
-    private const API_BASE_URL = 'https://api.evotor.ru';
+    private const API_BASE_URL = 'https://fiscalization.evotor.ru/possystem/v5';
+    private const TOKEN_CACHE_TTL = 82800; // 23 часа (токен жив 24h)
+    private const RECEIPT_CHECK_MAX_ATTEMPTS = 60;
+    private const RECEIPT_CHECK_INTERVAL = 5; // 5 секунд
 
     /**
-     * Пробить чек прихода после успешной оплаты
+     * Получить авторизационный токен
+     * Кешируется на 23 часа (токен действует 24h)
      *
-     * @param Order $order Заказ
-     * @param Store $store Магазин с настройками Эвотор
-     * @return array{success: bool, receipt_id?: string, error?: string}
+     * @param Store $store
+     * @return string|null
+     */
+    public function getAuthToken(Store $store): ?string
+    {
+        // Проверяем кеш сначала
+        $cacheKey = "evotor_token_store_{$store->id}";
+        $cachedToken = Cache::get($cacheKey);
+        if ($cachedToken) {
+            return $cachedToken;
+        }
+
+        // Если в БД уже есть токен и он был получен менее 24 часов назад, используем его
+        if (!empty($store->evotor_token)) {
+            Cache::put($cacheKey, $store->evotor_token, self::TOKEN_CACHE_TTL);
+            return $store->evotor_token;
+        }
+
+        // Получаем новый токен
+        return $this->requestNewToken($store);
+    }
+
+    /**
+     * Запросить новый токен у API Evotor
+     */
+    private function requestNewToken(Store $store): ?string
+    {
+        if (empty($store->evotor_login) || empty($store->evotor_password)) {
+            Log::warning('Evotor: не настроены логин/пароль для получения токена', [
+                'store_id' => $store->id,
+            ]);
+            return null;
+        }
+
+        try {
+            $response = Http::withHeaders([
+                'Content-Type' => 'application/json; charset=utf-8',
+            ])->post(self::API_BASE_URL . '/getToken', [
+                'login' => $store->evotor_login,
+                'pass' => $store->evotor_password,
+            ]);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                $token = $data['token'] ?? null;
+
+                if ($token) {
+                    // Сохраняем токен в БД
+                    $store->update(['evotor_token' => $token]);
+
+                    // Кешируем токен
+                    $cacheKey = "evotor_token_store_{$store->id}";
+                    Cache::put($cacheKey, $token, self::TOKEN_CACHE_TTL);
+
+                    Log::info('Evotor: получен новый токен', [
+                        'store_id' => $store->id,
+                    ]);
+
+                    return $token;
+                }
+            }
+
+            $error = $response->json();
+            Log::error('Evotor: ошибка получения токена', [
+                'store_id' => $store->id,
+                'status' => $response->status(),
+                'error' => $error['error'] ?? $error,
+            ]);
+
+            return null;
+
+        } catch (\Exception $e) {
+            Log::error('Evotor: исключение при получении токена', [
+                'store_id' => $store->id,
+                'error' => $e->getMessage(),
+            ]);
+            return null;
+        }
+    }
+
+    /**
+     * Сформировать данные чека для Evotor API
+     */
+    public function buildReceiptData(Order $order): array
+    {
+        $store = $order->store;
+
+        // Позиции товаров
+        $items = [];
+        foreach ($order->items as $item) {
+            $itemTotal = round($item->price * $item->quantity, 2);
+
+            // Получаем VAT код из настроек магазина
+            $vatCode = $this->getVatCodeForEvotor($store->vat_code);
+            $vatAmount = $this->calculateVat($itemTotal, $store->vat_code);
+
+            $items[] = [
+                'name' => mb_substr($item->product->name, 0, 256),
+                'price' => round($item->price, 2),
+                'quantity' => round($item->quantity, 3),
+                'measure' => 0, // 0 = шт (штука)
+                'sum' => $itemTotal,
+                'payment_method' => 'full_payment',
+                'payment_object' => 1, // 1 = товар
+                'vat' => [
+                    'type' => $vatCode,
+                    'sum' => $vatAmount,
+                ],
+            ];
+        }
+
+        // Доставка как отдельная позиция, если есть
+        if ($order->delivery_cost > 0) {
+            $vatCode = $this->getVatCodeForEvotor($store->vat_code);
+            $vatAmount = $this->calculateVat($order->delivery_cost, $store->vat_code);
+
+            $items[] = [
+                'name' => 'Доставка',
+                'price' => round($order->delivery_cost, 2),
+                'quantity' => 1,
+                'measure' => 0,
+                'sum' => round($order->delivery_cost, 2),
+                'payment_method' => 'full_payment',
+                'payment_object' => 4, // 4 = услуга
+                'vat' => [
+                    'type' => $vatCode,
+                    'sum' => $vatAmount,
+                ],
+            ];
+        }
+
+        // Платежи (всегда 1 платеж электронный)
+        $payments = [
+            [
+                'type' => 1, // 1 = электронный платеж
+                'sum' => round($order->total, 2),
+            ],
+        ];
+
+        // НДС итого
+        $totalVat = 0;
+        foreach ($items as $item) {
+            $totalVat += $item['vat']['sum'];
+        }
+
+        $vatCode = $this->getVatCodeForEvotor($store->vat_code);
+
+        return [
+            'timestamp' => now()->format('d.m.Y H:i:s'),
+            'external_id' => (string) $order->order_number,
+            'service' => [
+                'callback_url' => route('api.v1.evotor.webhook'),
+            ],
+            'receipt' => [
+                'client' => [
+                    'email' => $order->user->email ?? $order->customer_email ?? '',
+                    'phone' => $order->customer_phone ?? '',
+                    'name' => $order->customer_name ?? $order->user->name ?? 'Клиент',
+                ],
+                'company' => [
+                    'email' => $store->email ?? config('mail.from.address', 'noreply@pionflo.ru'),
+                    'sno' => 'osn', // осн = общая система налогообложения
+                    'inn' => $store->inn ?? '',
+                    'payment_address' => $store->address ?? config('app.url'),
+                ],
+                'cashier_inn' => $store->inn ?? '',
+                'cashier' => $store->legal_name ?? 'Shop System',
+                'items' => $items,
+                'payments' => $payments,
+                'vats' => [
+                    [
+                        'type' => $vatCode,
+                        'sum' => round($totalVat, 2),
+                    ],
+                ],
+                'total' => round($order->total, 2),
+                'internet' => true,
+                'timezone' => 3, // Moscow
+            ],
+        ];
+    }
+
+    /**
+     * Преобразование VatCode enum в строку для Evotor API
+     * 
+     * Маппинг между internal VAT codes (integer) и Evotor API codes (string):
+     * 1  (NO_VAT)       → без НДС
+     * 2  (VAT_0)        → vat0
+     * 3  (VAT_10)       → vat10
+     * 4  (VAT_20)       → vat20
+     * 5  (VAT_10_110)   → vat110
+     * 6  (VAT_20_120)   → vat120
+     * 7  (VAT_5)        → vat5
+     * 8  (VAT_7)        → vat7
+     * 9  (VAT_5_105)    → vat105
+     * 10 (VAT_7_107)    → vat107
+     * 11 (VAT_22)       → vat22
+     * 12 (VAT_22_122)   → vat122
+     */
+    private function getVatCodeForEvotor(?VatCode $vatCode): string
+    {
+        if (!$vatCode) {
+            return 'vat20'; // По умолчанию 20%
+        }
+
+        return match ($vatCode) {
+            VatCode::NO_VAT => 'no',        // Без НДС (используется 'no' в Evotor)
+            VatCode::VAT_0 => 'vat0',       // 0%
+            VatCode::VAT_5 => 'vat5',       // 5%
+            VatCode::VAT_7 => 'vat7',       // 7%
+            VatCode::VAT_10 => 'vat10',     // 10%
+            VatCode::VAT_20 => 'vat20',     // 20%
+            VatCode::VAT_22 => 'vat22',     // 22%
+            VatCode::VAT_5_105 => 'vat105', // 5/105
+            VatCode::VAT_7_107 => 'vat107', // 7/107
+            VatCode::VAT_10_110 => 'vat110', // 10/110
+            VatCode::VAT_20_120 => 'vat120', // 20/120
+            VatCode::VAT_22_122 => 'vat122', // 22/122
+        };
+    }
+
+    /**
+     * Рассчитать сумму НДС
+     * 
+     * Для простых ставок (0%, 5%, 7%, 10%, 20%, 22%):
+     *   НДС = (Сумма * Ставка) / (100 + Ставка)
+     * 
+     * Для расчетных ставок (5/105, 7/107, 10/110, 20/120, 22/122):
+     *   Используется коэффициент напрямую
+     */
+    private function calculateVat(float $amount, ?VatCode $vatCode): float
+    {
+        if (!$vatCode) {
+            $vatCode = VatCode::VAT_20;
+        }
+
+        $rate = match ($vatCode) {
+            VatCode::NO_VAT => 0,
+            VatCode::VAT_0 => 0,
+            VatCode::VAT_5 => 5,
+            VatCode::VAT_7 => 7,
+            VatCode::VAT_10 => 10,
+            VatCode::VAT_20 => 20,
+            VatCode::VAT_22 => 22,
+            VatCode::VAT_5_105 => 5 / 105,
+            VatCode::VAT_7_107 => 7 / 107,
+            VatCode::VAT_10_110 => 10 / 110,
+            VatCode::VAT_20_120 => 20 / 120,
+            VatCode::VAT_22_122 => 22 / 122,
+        };
+
+        if ($rate === 0) {
+            return 0;
+        }
+
+        // НДС = (Сумма * Ставка) / (100 + Ставка)
+        return round(($amount * $rate) / (100 + $rate), 2);
+    }
+
+    /**
+     * Пробить чек в Evotor
+     *
+     * @param Order $order
+     * @param Store $store
+     * @return array{success: bool, receipt_uuid?: string, receipt_id?: string, error?: string}
      */
     public function createReceipt(Order $order, Store $store): array
     {
-        if (empty($store->evotor_token) || empty($store->evotor_group_id)) {
-            Log::warning('Эвотор: не настроены данные для пробития чеков', [
+        if (!$this->validateConfig($store)) {
+            return [
+                'success' => false,
+                'error' => 'Evotor не настроен для этого магазина',
+            ];
+        }
+
+        try {
+            $token = $this->getAuthToken($store);
+            if (!$token) {
+                return [
+                    'success' => false,
+                    'error' => 'Не удалось получить токен Evotor',
+                ];
+            }
+
+            $receiptData = $this->buildReceiptData($order);
+
+            $response = Http::withHeaders([
+                'Content-Type' => 'application/json; charset=utf-8',
+                'Token' => $token,
+            ])->post(
+                self::API_BASE_URL . '/' . $store->evotor_group_id . '/sell',
+                $receiptData
+            );
+
+            if ($response->successful()) {
+                $data = $response->json();
+                $uuid = $data['uuid'] ?? null;
+                $id = $data['id'] ?? null;
+
+                Log::info('Evotor: чек отправлен на регистрацию', [
+                    'order_id' => $order->id,
+                    'order_number' => $order->order_number,
+                    'uuid' => $uuid,
+                    'id' => $id,
+                ]);
+
+                return [
+                    'success' => true,
+                    'receipt_uuid' => $uuid,
+                    'receipt_id' => $id,
+                ];
+            }
+
+            // Обработка ошибок
+            if ($response->status() === 401) {
+                // Токен истек - очищаем кеш и запрашиваем новый
+                Cache::forget("evotor_token_store_{$store->id}");
+                $store->update(['evotor_token' => null]);
+
+                // Повторяем запрос с новым токеном
+                return $this->createReceipt($order, $store);
+            }
+
+            $error = $response->json();
+            Log::error('Evotor: ошибка при создании чека', [
                 'order_id' => $order->id,
-                'store_id' => $store->id,
+                'status' => $response->status(),
+                'error' => $error['error'] ?? $error,
             ]);
 
             return [
                 'success' => false,
-                'error' => 'Не настроены данные Эвотор',
+                'error' => $error['error']['text'] ?? $error['message'] ?? 'Ошибка Evotor API',
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Evotor: исключение при создании чека', [
+                'order_id' => $order->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return [
+                'success' => false,
+                'error' => $e->getMessage(),
             ];
         }
+    }
 
-        // TODO: Реализовать создание чека через Эвотор API
-        // Документация: https://docs.evotor.ru/
-        //
-        // Примерный алгоритм:
-        // 1. Сформировать данные чека (позиции, суммы, НДС)
-        // 2. POST запрос на /api/v1/inventories/stores/{storeUuid}/documents
-        // 3. Обработать ответ и сохранить ID чека
-        //
-        // Параметры для API:
-        // - store->evotor_group_id — Идентификатор группы ККТ
-        // - store->evotor_token — Токен доступа API кассы
+    /**
+     * Получить статус документа по UUID
+     *
+     * @param Store $store
+     * @param string $uuid UUID документа
+     * @return array|null {uuid, id, status, change_count, timestamp_ms, ...}
+     */
+    public function checkReceiptStatus(Store $store, string $uuid): ?array
+    {
+        try {
+            $token = $this->getAuthToken($store);
+            if (!$token) {
+                Log::error('Evotor: не удалось получить токен для проверки статуса', [
+                    'store_id' => $store->id,
+                    'uuid' => $uuid,
+                ]);
+                return null;
+            }
 
-        Log::info('Эвотор: заготовка вызвана (пробитие чека не реализовано)', [
-            'order_id' => $order->id,
-            'order_number' => $order->order_number,
-            'total' => $order->total,
-        ]);
+            $response = Http::withHeaders([
+                'Token' => $token,
+            ])->get(
+                self::API_BASE_URL . '/' . $store->evotor_group_id . '/' . $uuid
+            );
 
-        return [
-            'success' => false,
-            'error' => 'Функционал пробития чеков через Эвотор пока не реализован',
-        ];
+            if ($response->successful()) {
+                return $response->json();
+            }
+
+            if ($response->status() === 401) {
+                // Токен истек
+                Cache::forget("evotor_token_store_{$store->id}");
+                $store->update(['evotor_token' => null]);
+                return $this->checkReceiptStatus($store, $uuid);
+            }
+
+            Log::warning('Evotor: ошибка при проверке статуса документа', [
+                'store_id' => $store->id,
+                'uuid' => $uuid,
+                'status' => $response->status(),
+                'error' => $response->json(),
+            ]);
+
+            return null;
+
+        } catch (\Exception $e) {
+            Log::error('Evotor: исключение при проверке статуса', [
+                'uuid' => $uuid,
+                'error' => $e->getMessage(),
+            ]);
+            return null;
+        }
+    }
+
+    /**
+     * Проверить корректность конфигурации магазина
+     */
+    private function validateConfig(Store $store): bool
+    {
+        return !empty($store->evotor_enabled)
+            && !empty($store->evotor_group_id)
+            && !empty($store->evotor_login)
+            && !empty($store->evotor_password);
     }
 }

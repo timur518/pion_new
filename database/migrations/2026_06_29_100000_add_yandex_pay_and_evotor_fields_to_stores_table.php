@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('yandex_pay_api_key')->nullable()->after('yandex_pay_merchant_id');
             $table->decimal('yandex_pay_min_amount', 10, 2)->nullable()->after('yandex_pay_api_key');
 
-            // Эвотор настройки (для пробития чеков)
+            // Эвотор базовые настройки (group_id был здесь изначально)
             $table->string('evotor_group_id')->nullable()->after('yandex_pay_min_amount');
             $table->string('evotor_token')->nullable()->after('evotor_group_id');
         });

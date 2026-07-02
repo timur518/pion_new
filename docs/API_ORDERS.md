@@ -11,6 +11,7 @@
   - [3. Рассчитать стоимость доставки](#3-рассчитать-стоимость-доставки)
   - [4. Создать заказ](#4-создать-заказ)
   - [5. Webhook для YooKassa](#5-webhook-для-yookassa)
+  - [6. Webhook для Yandex Pay](#6-webhook-для-yandex-pay)
 - [Endpoints для промокодов](#endpoints-для-промокодов)
   - [7. Валидация промокода](#7-валидация-промокода)
 - [Справочная информация](#справочная-информация)
@@ -20,7 +21,10 @@
   - [Типы доставки](#типы-доставки)
   - [Типы промокодов](#типы-промокодов)
   - [UTM-метки и источник](#utm-метки-и-источник)
-- [Интеграция с YooKassa](#интеграция-с-yookassa)
+- [Платежные интеграции](#платежные-интеграции)
+  - [YooKassa](#yookassa)
+  - [Yandex Pay SPLIT](#yandex-pay-split)
+  - [Evotor Фискализация](#evotor-фискализация)
 - [Примеры использования](#примеры-использования)
 
 ---
@@ -558,9 +562,46 @@ Authorization: Bearer {token}
 ```
 
 **Примечание:**
-- Этот endpoint является заготовкой для будущей интеграции с YooKassa
-- Требуется настройка webhook URL в личном кабинете YooKassa
-- Рекомендуется добавить проверку IP-адресов YooKassa для безопасности
+- Endpoint защищен проверкой IP-адресов YooKassa
+- Обновляет статус платежа в заказе
+- При успешной оплате отправляются уведомления пользователю
+
+---
+
+### 6. Webhook для Yandex Pay
+
+**POST** `/yandex-pay/webhook`
+
+Обработка уведомлений от Yandex Pay о статусе платежа. При успешной оплате (статус `CAPTURED`) автоматически инициирует фискализацию чека через Evotor.
+
+**Без аутентификации** (публичный endpoint)
+
+**Тело запроса:**
+Формат определяется Yandex Pay API.
+
+**Ответ (200):**
+```json
+{
+  "status": "ok"
+}
+```
+
+**Процесс обработки:**
+1. Получение вебхука с информацией о статусе платежа
+2. Обновление статуса платежа в заказе
+3. При статусе `CAPTURED` (успешная оплата):
+   - ✅ Отправка Telegram уведомления
+   - ✅ Отправка Email уведомления
+   - ✅ Инициация фискализации через Evotor (если включено)
+4. При успешной фискализации:
+   - Запуск асинхронной задачи опроса статуса чека (до 60 попыток, каждые 5 секунд)
+   - Сохранение ID чека и временной метки фискализации
+
+**Особенности:**
+- Поддерживает режим платежа SPLIT (расчеты между магазинами и платформой)
+- Автоматическая фискализация при включении Evotor для магазина
+- Асинхронный опрос статуса чека с retry логикой
+- Все операции логируются для отладки
 
 ---
 
@@ -682,8 +723,9 @@ Authorization: Bearer {token}
 
 ## Типы оплаты
 
-- `on_delivery` - При получении
-- `online` - Онлайн оплата
+- `on_delivery` - При получении (наложенный платеж)
+- `online` - Онлайн оплата (YooKassa)
+- `yandex_pay` - Yandex Pay SPLIT
 
 ## Типы доставки
 
@@ -782,6 +824,81 @@ API поддерживает передачу UTM-меток и источник
 4. **Органический трафик:**
    - `utm_source`: `google` / `yandex`
    - `utm_medium`: `organic`
+
+---
+
+## Платежные интеграции
+
+### YooKassa
+
+Используется для онлайн-оплаты заказов по стандартной схеме. В заказе это соответствует `payment_type = online`.
+
+**Поток:**
+1. Создается заказ.
+2. Бэкенд формирует платеж в YooKassa.
+3. Пользователь переходит по `payment_url`.
+4. YooKassa присылает webhook о статусе платежа.
+5. Заказ переводится в `payment_status = succeeded` или `cancelled`.
+
+**Что хранится в заказе:**
+- `payment_id`
+- `payment_url`
+- `payment_status`
+- `payment_type`
+
+**Важно:** webhook должен обрабатываться только на бэкенде, фронтенд не должен менять статус оплаты вручную.
+
+### Yandex Pay SPLIT
+
+Yandex Pay используется для онлайн-оплаты с вебхуком об успешной оплате. После получения статуса `CAPTURED` система автоматически запускает фискализацию через Evotor.
+
+**Поток:**
+1. Создается заказ с `payment_type = yandex_pay`.
+2. Бэкенд формирует ссылку на оплату.
+3. Пользователь оплачивает через Yandex Pay.
+4. Yandex Pay отправляет webhook на `/api/v1/yandex-pay/webhook`.
+5. При статусе `CAPTURED` заказ переводится в `succeeded`.
+6. Если у магазина включен Evotor, запускается создание чека.
+
+**Особенности SPLIT:**
+- платеж может быть разделен между участниками схемы;
+- логика заказа и фискализации остается на стороне нашего бэкенда;
+- у каждого магазина свои настройки Yandex Pay и Evotor.
+
+**Поля магазина для Yandex Pay:**
+- `yandex_pay_enabled`
+- `yandex_pay_merchant_id`
+- `yandex_pay_api_key`
+- `yandex_pay_min_amount`
+
+### Evotor Фискализация
+
+Evotor используется для пробития чека после успешной оплаты. Интеграция работает асинхронно: сначала создается чек, затем фоновая задача опрашивает статус до успешной регистрации.
+
+**Поток:**
+1. После успешной оплаты вызывается `EvotorService::createReceipt()`.
+2. Сервис получает токен по `evotor_login` и `evotor_password`.
+3. Формируется чек на основе данных магазина.
+4. Чек отправляется в Evotor API.
+5. В заказ сохраняются `evotor_receipt_uuid` и служебные данные.
+6. `EvotorReceiptCheckJob` проверяет статус документа.
+7. При успехе сохраняются `evotor_receipt_id` и `evotor_fiscalized_at`.
+
+**Поля магазина для Evotor:**
+- `evotor_enabled`
+- `evotor_group_id`
+- `evotor_login`
+- `evotor_password`
+- `evotor_token`
+- `vat_code`
+- `inn`
+- `legal_name`
+- `email`
+- `address`
+
+**VAT:** значения `vat_code` совпадают с enum `App\Enums\VatCode` и маппятся в коды Evotor.
+
+**Результат:** после успешной оплаты чек уходит в Evotor автоматически, без ручного участия администратора.
 
 ---
 
@@ -970,3 +1087,164 @@ curl -X POST http://your-domain.com/api/v1/promo-codes/validate \
 
 **Обратите внимание:** Скидка автоматически ограничена до 4999 руб, чтобы итоговая сумма была минимум 1 рубль.
 
+
+### Создание заказа с оплатой через Yandex Pay
+
+```bash
+curl -X POST http://your-domain.com/api/v1/orders \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer {your-token}" \
+  -d '{
+    "payment_type": "yandex_pay",
+    "recipient_name": "Петр Петров",
+    "recipient_phone": "+79991111111",
+    "city_id": 1,
+    "delivery_type": "delivery",
+    "delivery_address": "ул. Ленина, д. 10, кв. 25",
+    "delivery_latitude": 50.5951,
+    "delivery_longitude": 36.5872,
+    "delivery_date": "2025-12-25",
+    "delivery_time": "14:00-16:00",
+    "items": [
+      {
+        "product_id": 1,
+        "quantity": 2
+      }
+    ]
+  }'
+```
+
+**Ответ:**
+```json
+{
+  "order": {
+    "id": 123,
+    "order_number": "ORD-2026-000123",
+    "payment_type": "yandex_pay",
+    "payment_type_label": "Yandex Pay",
+    "payment_status": "pending",
+    "payment_status_label": "Ожидает оплаты",
+    "payment_url": "https://yandex.ru/checkout/...payment_session_token...",
+    "status": "new",
+    "total": 5000.00,
+    "recipient_name": "Петр Петров",
+    "recipient_phone": "+79991111111",
+    "delivery_address": "ул. Ленина, д. 10, кв. 25",
+    "items": [
+      {
+        "id": 1,
+        "product_id": 1,
+        "product_name": "Букет роз",
+        "quantity": 2,
+        "price": 2500.00,
+        "subtotal": 5000.00
+      }
+    ]
+  }
+}
+```
+
+**Frontend:**
+1. Откройте `payment_url` в браузере или используйте Yandex Pay SDK
+2. Пользователь выполняет оплату
+3. После успешной оплаты пользователь перенаправляется на `yandex_pay_return_url`
+4. API получает вебхук от Yandex Pay
+5. Статус платежа обновляется на `succeeded`
+6. Инициируется фискализация через Evotor (если включено для магазина)
+
+---
+
+### Процесс фискализации чека через Evotor
+
+После успешной оплаты через Yandex Pay заказ автоматически отправляется на фискализацию.
+
+**Что происходит в фоне:**
+
+1. **Получение токена:**
+   ```
+   POST /api/evotor/getToken
+   {
+     "login": "user@example.com",
+     "password": "secret"
+   }
+   ```
+
+2. **Создание и отправка чека:**
+   ```
+   POST /possystem/v5/{group_id}/sell
+   {
+     "external_id": "ORD-2026-000123",
+     "company": {
+       "inn": "7708789453",
+       "sno": "OSN",
+       "paymentAddress": "ул. Ленина, д. 10, офис 1"
+     },
+     "receipt": {
+       "lines": [
+         {
+           "name": "Букет роз",
+           "quantity": 2,
+           "price": 2500.00,
+           "sum": 5000.00,
+           "vat": "vat20",
+           "discountSum": 0.00
+         }
+       ],
+       "discountSum": 0.00,
+       "total": 5000.00
+     }
+   }
+   ```
+
+3. **Опрос статуса документа:**
+   - Задача `EvotorReceiptCheckJob` проверяет статус каждые 5 секунд
+   - Максимум 60 попыток (около 5 минут)
+   - При статусе `READY` → чек успешно зарегистрирован
+   - При статусе `FAILED` → сохраняется ошибка
+
+4. **Результат в заказе:**
+   ```json
+   {
+     "order": {
+       "id": 123,
+       "evotor_receipt_id": "doc_id_12345",
+       "evotor_receipt_uuid": "uuid-uuid-uuid",
+       "evotor_fiscalized_at": "2025-07-02T13:50:00+03:00",
+       "evotor_error": null
+     }
+   }
+   ```
+
+**Отладка:**
+- Проверяйте логи в `storage/logs/laravel.log` (строки содержат `EvotorService` или `EvotorReceiptCheckJob`)
+- В случае ошибок см. поле `order.evotor_error`
+- Все операции с Evotor логируются полностью (запросы, ответы, ошибки)
+
+---
+
+### Настройка Multi-Store с разными платежами
+
+Пример конфигурации двух магазинов с разными платежами:
+
+**Магазин 1 (Yandex Pay + Evotor):**
+- `yandex_pay_enabled`: true
+- `yandex_pay_merchant_id`: `merchant_123`
+- `yandex_pay_api_key`: `key_123`
+- `evotor_enabled`: true
+- `evotor_group_id`: `group_456`
+- `evotor_login`: `shop1@example.com`
+- `evotor_password`: `secret1`
+- `vat_code`: `VAT_20`
+- `inn`: `7708789453`
+
+**Магазин 2 (YooKassa + без Evotor):**
+- `yookassa_enabled`: true
+- `yookassa_shop_id`: `shop_789`
+- `yookassa_secret_key`: `key_789`
+- `evotor_enabled`: false
+
+**Результат:**
+- Заказы Магазина 1 с Yandex Pay автоматически фискализируются
+- Заказы Магазина 2 с YooKassa не требуют фискализации (опционально)
+- Каждый магазин имеет независимую конфигурацию
+- Каждый магазин имеет собственный токен Evotor (если используется)

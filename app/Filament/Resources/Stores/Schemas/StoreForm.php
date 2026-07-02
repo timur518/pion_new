@@ -349,15 +349,36 @@ class StoreForm
                                     ->collapsible(),
 
                                 // Эвотор
-                                Section::make('Эвотор (онлайн-касса)')
+                                Section::make('Эвотор (онлайн-касса, фискализация ФЗ-54)')
+                                    ->icon('heroicon-o-receipt-percent')
                                     ->schema([
+                                        Toggle::make('evotor_enabled')
+                                            ->label('Включить пробитие чеков в Evotor')
+                                            ->default(false)
+                                            ->columnSpanFull(),
+                                        
                                         TextInput::make('evotor_group_id')
-                                            ->label('Идентификатор группы ККТ')
-                                            ->placeholder('UUID группы ККТ'),
-                                        TextInput::make('evotor_token')
-                                            ->label('Токен доступа API кассы')
+                                            ->label('ID Группы ККТ')
+                                            ->placeholder('Из личного кабинета Evotor')
+                                            ->visible(fn($record) => $record?->evotor_enabled),
+                                        
+                                        TextInput::make('evotor_login')
+                                            ->label('Логин для API Evotor')
+                                            ->placeholder('Из настроек интеграции')
+                                            ->visible(fn($record) => $record?->evotor_enabled),
+                                        
+                                        TextInput::make('evotor_password')
+                                            ->label('Пароль для API Evotor')
                                             ->password()
-                                            ->revealable(),
+                                            ->revealable()
+                                            ->visible(fn($record) => $record?->evotor_enabled),
+                                        
+                                        TextInput::make('evotor_token')
+                                            ->label('Токен доступа API кассы (автоматический)')
+                                            ->disabled()
+                                            ->dehydrated(false)
+                                            ->helperText('Получается автоматически из логина и пароля. Действителен 24 часа.')
+                                            ->visible(fn($record) => $record?->evotor_enabled),
                                     ])
                                     ->columns(2)
                                     ->collapsible()

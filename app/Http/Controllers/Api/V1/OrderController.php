@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Order\StoreOrderRequest;
 use App\Http\Resources\OrderResource;
+use App\Jobs\EvotorReceiptCheckJob;
 use App\Mail\NewOrderMail;
 use App\Mail\OrderPaymentCancelledMail;
 use App\Models\DeliveryZone;
@@ -35,7 +36,8 @@ class OrderController extends Controller
         private YooKassaService $yooKassaService,
         private YandexPayService $yandexPayService,
         private GuestRegistrationService $guestRegistrationService,
-        private EmailService $emailService
+        private EmailService $emailService,
+        private EvotorService $evotorService,
     ) {}
 
     /**
@@ -631,8 +633,6 @@ class OrderController extends Controller
                 'order_id' => $payload['order']['orderId'] ?? null,
             ]);
 
-
-
             // Парсим уведомление через сервис
             $notification = $this->yandexPayService->parseWebhookNotification($payload);
 
@@ -703,53 +703,67 @@ class OrderController extends Controller
                         $this->emailService->send($order->user->email, new NewOrderMail($order));
                     }
 
-                    // Пробитие чека через Эвотор (если настроен)
-                    if ($order->store && !empty($order->store->evotor_token)) {
-                        try {
-                            app(EvotorService::class)->createReceipt($order, $order->store);
-                        } catch (\Exception $e) {
-                            Log::warning('Evotor: ошибка пробития чека', [
+                    // ✨ ФИСКАЛИЗАЦИЯ: Пробить чек в Evotor
+                    if ($order->store->evotor_enabled) {
+                        $receipt = $this->evotorService->createReceipt($order, $order->store);
+
+                        if ($receipt['success']) {
+                            Log::info('Evotor: чек отправлен на фискализацию', [
                                 'order_id' => $order->id,
-                                'error' => $e->getMessage(),
+                                'order_number' => $order->order_number,
+                                'receipt_uuid' => $receipt['receipt_uuid'] ?? null,
                             ]);
+
+                            // Запустить фоновую задачу для проверки статуса
+                            EvotorReceiptCheckJob::dispatch(
+                                $order->id,
+                                $receipt['receipt_uuid']
+                            );
+                        } else {
+                            Log::error('Evotor: ошибка при отправке чека на фискализацию', [
+                                'order_id' => $order->id,
+                                'order_number' => $order->order_number,
+                                'error' => $receipt['error'] ?? null,
+                            ]);
+
+                            // Сохраняем ошибку в заказ
+                            $order->update([
+                                'evotor_error' => $receipt['error'] ?? 'Неизвестная ошибка',
+                            ]);
+
+                            // TODO: Отправить алерт админу
                         }
                     }
-
-                    Log::info('Yandex Pay webhook: платёж успешен', [
-                        'order_id' => $order->id,
-                        'order_number' => $order->order_number,
-                    ]);
                 }
                 break;
 
-            case 'FAILED':
-            case 'VOIDED':
-                // Платёж отменён/неуспешен
-                if ($order->payment_status !== 'cancelled') {
+            case 'AUTHORIZATION_FAILED':
+            case 'DECLINED':
+            case 'CANCELLED':
+                // Платёж не прошел
+                if ($order->payment_status !== 'failed') {
                     $order->update([
-                        'payment_status' => 'cancelled',
+                        'payment_status' => 'failed',
                         'status' => 'cancelled',
                     ]);
 
-                    $order->load(['items', 'user']);
-
-                    $this->telegramService->sendOrderCancelledNotification($order);
-
+                    // Email уведомление об отмене
                     if ($order->user && $order->user->email) {
                         $this->emailService->send($order->user->email, new OrderPaymentCancelledMail($order));
                     }
 
-                    Log::info('Yandex Pay webhook: платёж отменён', [
+                    Log::info('Yandex Pay: платёж отклонен', [
                         'order_id' => $order->id,
                         'order_number' => $order->order_number,
+                        'payment_status' => $paymentStatus,
                     ]);
                 }
                 break;
 
             default:
-                Log::info('Yandex Pay webhook: статус платежа не обработан', [
+                Log::info('Yandex Pay: неизвестный статус платежа', [
+                    'order_id' => $order->id,
                     'payment_status' => $paymentStatus,
-                    'order_number' => $order->order_number,
                 ]);
         }
     }
@@ -819,6 +833,78 @@ class OrderController extends Controller
                     $this->emailService->send($order->user->email, new OrderPaymentCancelledMail($order));
                 }
             }
+        }
+    }
+
+    /**
+     * Обработчик вебхука от Evotor для получения результата фискализации
+     * (опционально, если указан callback_url в запросе на создание чека)
+     */
+    public function evotorWebhook(Request $request): JsonResponse
+    {
+        try {
+            $payload = $request->all();
+
+            Log::info('Evotor webhook: получено уведомление', [
+                'uuid' => $payload['uuid'] ?? null,
+                'status' => $payload['documentStatus'] ?? null,
+            ]);
+
+            $uuid = $payload['uuid'] ?? null;
+            if (!$uuid) {
+                return response()->json(['error' => 'Missing uuid'], 400);
+            }
+
+            // Находим заказ по evotor_receipt_uuid
+            $order = Order::where('evotor_receipt_uuid', $uuid)->first();
+            if (!$order) {
+                Log::warning('Evotor webhook: заказ не найден', [
+                    'uuid' => $uuid,
+                ]);
+                return response()->json(['error' => 'Order not found'], 404);
+            }
+
+            $documentStatus = $payload['documentStatus'] ?? null;
+
+            switch ($documentStatus) {
+                case 'READY':
+                    $order->update([
+                        'evotor_receipt_id' => $payload['id'] ?? null,
+                        'evotor_fiscalized_at' => now(),
+                        'evotor_error' => null,
+                    ]);
+                    Log::info('Evotor webhook: чек успешно пробит', [
+                        'order_id' => $order->id,
+                        'receipt_id' => $payload['id'] ?? null,
+                    ]);
+                    break;
+
+                case 'FAILED':
+                    $errorText = $payload['error']['text'] ?? 'Ошибка при фискализации';
+                    $order->update([
+                        'evotor_receipt_id' => $payload['id'] ?? null,
+                        'evotor_error' => $errorText,
+                    ]);
+                    Log::error('Evotor webhook: ошибка при фискализации', [
+                        'order_id' => $order->id,
+                        'error' => $errorText,
+                    ]);
+                    break;
+
+                default:
+                    Log::info('Evotor webhook: неизвестный статус', [
+                        'status' => $documentStatus,
+                    ]);
+            }
+
+            return response()->json(['status' => 'success']);
+
+        } catch (\Exception $e) {
+            Log::error('Evotor webhook: ошибка обработки', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
