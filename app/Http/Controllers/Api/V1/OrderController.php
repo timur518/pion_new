@@ -744,10 +744,11 @@ class OrderController extends Controller
             case 'AUTHORIZATION_FAILED':
             case 'DECLINED':
             case 'CANCELLED':
+            case 'REFUNDED':
                 // Платёж не прошел
                 if ($order->payment_status !== 'failed') {
                     $order->update([
-                        'payment_status' => 'failed',
+                        'payment_status' => 'cancelled',
                         'status' => 'cancelled',
                     ]);
 
@@ -756,7 +757,7 @@ class OrderController extends Controller
                         $this->emailService->send($order->user->email, new OrderPaymentCancelledMail($order));
                     }
 
-                    Log::info('Yandex Pay: платёж отклонен', [
+                    Log::info('Yandex Pay: платёж отменён', [
                         'order_id' => $order->id,
                         'order_number' => $order->order_number,
                         'payment_status' => $paymentStatus,

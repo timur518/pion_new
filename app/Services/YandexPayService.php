@@ -266,7 +266,7 @@ class YandexPayService
 
             return [
                 'event' => $event,
-                'order_id' => $payload['order']['orderId'] ?? null,
+                'order_id' => $payload['order']['orderId'] ?? $payload['operation']['orderId'] ?? null,
                 'payment_status' => $payload['order']['paymentStatus'] ?? null,
                 'delivery_status' => $payload['order']['deliveryStatus'] ?? null,
                 'operation' => $payload['operation'] ?? null,
