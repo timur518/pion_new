@@ -123,7 +123,6 @@ class EvotorService
 
             // Получаем VAT код из настроек магазина
             $vatCode = $this->getVatCodeForEvotor($store->vat_code);
-            $vatAmount = $this->calculateVat($itemTotal, $store->vat_code);
 
             $items[] = [
                 'name' => mb_substr($item->product->name, 0, 256),
@@ -135,7 +134,6 @@ class EvotorService
                 'payment_object' => 1, // 1 = товар
                 'vat' => [
                     'type' => $vatCode,
-                    'sum' => $vatAmount,
                 ],
             ];
         }
@@ -143,7 +141,6 @@ class EvotorService
         // Доставка как отдельная позиция, если есть
         if ($order->delivery_cost > 0) {
             $vatCode = $this->getVatCodeForEvotor($store->vat_code);
-            $vatAmount = $this->calculateVat($order->delivery_cost, $store->vat_code);
 
             $items[] = [
                 'name' => 'Доставка',
@@ -155,7 +152,6 @@ class EvotorService
                 'payment_object' => 4, // 4 = услуга
                 'vat' => [
                     'type' => $vatCode,
-                    'sum' => $vatAmount,
                 ],
             ];
         }
@@ -167,14 +163,6 @@ class EvotorService
                 'sum' => round($order->total, 2),
             ],
         ];
-
-        // НДС итого
-        $totalVat = 0;
-        foreach ($items as $item) {
-            $totalVat += $item['vat']['sum'];
-        }
-
-        $vatCode = $this->getVatCodeForEvotor($store->vat_code);
 
         return [
             'timestamp' => now()->format('d.m.Y H:i:s'),
@@ -198,12 +186,6 @@ class EvotorService
                 'cashier' => $store->legal_name ?? 'Shop System',
                 'items' => $items,
                 'payments' => $payments,
-                'vats' => [
-                    [
-                        'type' => $vatCode,
-                        'sum' => round($totalVat, 2),
-                    ],
-                ],
                 'total' => round($order->total, 2),
                 'internet' => true,
                 'timezone' => 3, // Moscow
@@ -235,7 +217,7 @@ class EvotorService
         }
 
         return match ($vatCode) {
-            VatCode::NO_VAT => 'no',        // Без НДС (используется 'no' в Evotor)
+            VatCode::NO_VAT => 'none',      // Без НДС
             VatCode::VAT_0 => 'vat0',       // 0%
             VatCode::VAT_5 => 'vat5',       // 5%
             VatCode::VAT_7 => 'vat7',       // 7%
@@ -317,9 +299,8 @@ class EvotorService
 
             $response = Http::withHeaders([
                 'Content-Type' => 'application/json; charset=utf-8',
-                'Token' => $token,
             ])->post(
-                self::API_BASE_URL . '/' . $store->evotor_group_id . '/sell',
+                self::API_BASE_URL . '/' . $store->evotor_group_id . '/sell?token=' . urlencode($token),
                 $receiptData
             );
 
@@ -397,9 +378,8 @@ class EvotorService
             }
 
             $response = Http::withHeaders([
-                'Token' => $token,
             ])->get(
-                self::API_BASE_URL . '/' . $store->evotor_group_id . '/' . $uuid
+                self::API_BASE_URL . '/' . $store->evotor_group_id . '/' . $uuid . '?token=' . urlencode($token)
             );
 
             if ($response->successful()) {
