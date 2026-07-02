@@ -349,7 +349,7 @@ class StoreForm
                                     ->collapsible(),
 
                                 // Эвотор
-                                Section::make('Эвотор (онлайн-касса, фискализация ФЗ-54)')
+                                Section::make('Эвотор (онлайн-касса)')
                                     ->icon('heroicon-o-receipt-percent')
                                     ->schema([
                                         Toggle::make('evotor_enabled')
