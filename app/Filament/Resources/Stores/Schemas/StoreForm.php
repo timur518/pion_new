@@ -357,10 +357,6 @@ class StoreForm
                                             ->default(false)
                                             ->columnSpanFull(),
 
-                                        TextInput::make('evotor_group_id')
-                                            ->label('ID Группы ККТ')
-                                            ->placeholder('Из личного кабинета Evotor'),
-
                                         TextInput::make('evotor_login')
                                             ->label('Логин для API Evotor')
                                             ->placeholder('Из настроек интеграции'),
@@ -369,6 +365,10 @@ class StoreForm
                                             ->label('Пароль для API Evotor')
                                             ->password()
                                             ->revealable(),
+
+                                        TextInput::make('evotor_group_id')
+                                            ->label('ID Группы ККТ')
+                                            ->placeholder('Из личного кабинета Evotor'),
 
                                         TextInput::make('evotor_token')
                                             ->label('Токен доступа API кассы (автоматический)')
