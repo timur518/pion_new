@@ -378,8 +378,7 @@ class StoreForm
                                     ])
                                     ->columns(2)
                                     ->collapsible()
-                                    ->columnSpanFull()
-                                    ->collapsed(),
+                                    ->columnSpanFull(),
                             ])
                             ->columns(2),
 
