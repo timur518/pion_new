@@ -712,6 +712,12 @@ class OrderController extends Controller
                         $receipt = $this->evotorService->createReceipt($order, $order->store);
 
                         if ($receipt['success']) {
+                            $order->update([
+                                'evotor_receipt_uuid' => $receipt['receipt_uuid'] ?? null,
+                                'evotor_receipt_id' => $receipt['receipt_id'] ?? null,
+                                'evotor_error' => null,
+                            ]);
+
                             Log::info('Evotor: чек отправлен на фискализацию', [
                                 'order_id' => $order->id,
                                 'order_number' => $order->order_number,
@@ -849,24 +855,37 @@ class OrderController extends Controller
     {
         try {
             $payload = $request->all();
+            $orderNumber = $request->query('order_number')
+                ?? $payload['external_id'] ?? null;
 
             Log::info('Evotor webhook: получено уведомление', [
                 'uuid' => $payload['uuid'] ?? null,
                 'status' => $payload['documentStatus'] ?? null,
+                'order_number' => $orderNumber,
             ]);
 
             $uuid = $payload['uuid'] ?? null;
-            if (!$uuid) {
-                return response()->json(['error' => 'Missing uuid'], 400);
+
+            $order = null;
+            if ($orderNumber) {
+                $order = Order::where('order_number', $orderNumber)->first();
             }
 
-            // Находим заказ по evotor_receipt_uuid
-            $order = Order::where('evotor_receipt_uuid', $uuid)->first();
+            if (!$order && $uuid) {
+                $order = Order::where('evotor_receipt_uuid', $uuid)->first();
+            }
+
+            if (!$order && !empty($payload['id'])) {
+                $order = Order::where('evotor_receipt_id', $payload['id'])->first();
+            }
+
             if (!$order) {
                 Log::warning('Evotor webhook: заказ не найден', [
                     'uuid' => $uuid,
+                    'order_number' => $orderNumber,
+                    'receipt_id' => $payload['id'] ?? null,
                 ]);
-                return response()->json(['error' => 'Order not found'], 404);
+                return response()->json(['status' => 'success']);
             }
 
             $documentStatus = $payload['documentStatus'] ?? null;

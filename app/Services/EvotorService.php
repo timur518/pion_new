@@ -168,7 +168,9 @@ class EvotorService
             'timestamp' => now()->format('d.m.Y H:i:s'),
             'external_id' => (string) $order->order_number,
             'service' => [
-                'callback_url' => route('api.v1.evotor.webhook'),
+                'callback_url' => route('api.v1.evotor.webhook', [
+                    'order_number' => $order->order_number,
+                ]),
             ],
             'receipt' => [
                 'client' => [
