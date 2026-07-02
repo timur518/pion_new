@@ -356,29 +356,25 @@ class StoreForm
                                             ->label('Включить пробитие чеков в Evotor')
                                             ->default(false)
                                             ->columnSpanFull(),
-                                        
+
                                         TextInput::make('evotor_group_id')
                                             ->label('ID Группы ККТ')
-                                            ->placeholder('Из личного кабинета Evotor')
-                                            ->visible(fn($record) => $record?->evotor_enabled),
-                                        
+                                            ->placeholder('Из личного кабинета Evotor'),
+
                                         TextInput::make('evotor_login')
                                             ->label('Логин для API Evotor')
-                                            ->placeholder('Из настроек интеграции')
-                                            ->visible(fn($record) => $record?->evotor_enabled),
-                                        
+                                            ->placeholder('Из настроек интеграции'),
+
                                         TextInput::make('evotor_password')
                                             ->label('Пароль для API Evotor')
                                             ->password()
-                                            ->revealable()
-                                            ->visible(fn($record) => $record?->evotor_enabled),
-                                        
+                                            ->revealable(),
+
                                         TextInput::make('evotor_token')
                                             ->label('Токен доступа API кассы (автоматический)')
                                             ->disabled()
                                             ->dehydrated(false)
-                                            ->helperText('Получается автоматически из логина и пароля. Действителен 24 часа.')
-                                            ->visible(fn($record) => $record?->evotor_enabled),
+                                            ->helperText('Получается автоматически из логина и пароля. Действителен 24 часа.'),
                                     ])
                                     ->columns(2)
                                     ->collapsible()
