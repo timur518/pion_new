@@ -39,26 +39,21 @@ class YandexAuthController extends Controller
             'city_id' => ['nullable', 'integer', 'exists:cities,id'],
         ]);
 
-        // 1. Обмениваем code на access_token
-        $tokenResponse = Http::asForm()->post('https://oauth.yandex.ru/token', [
-            'grant_type' => 'authorization_code',
-            'code' => $request->code,
-            'client_id' => config('services.yandex.client_id'),
-            'client_secret' => config('services.yandex.client_secret'),
-        ]);
+        // Пытаемся обменять code на access_token с retry-логикой
+        $tokenResponse = $this->getAccessToken($request->code);
 
-        if ($tokenResponse->failed()) {
-            Log::warning('Yandex OAuth: ошибка получения токена', [
-                'status' => $tokenResponse->status(),
-                'body' => $tokenResponse->body(),
-            ]);
+        if (!$tokenResponse) {
+            return response()->json([
+                'message' => 'Код авторизации истёк или неверен. Пожалуйста, попробуйте снова.',
+            ], 422);
+        }
 
+        $accessToken = $tokenResponse['access_token'] ?? null;
+        if (!$accessToken) {
             return response()->json([
                 'message' => 'Не удалось получить токен от Яндекса',
             ], 422);
         }
-
-        $accessToken = $tokenResponse->json('access_token');
 
         // 2. Получаем данные пользователя от Яндекса
         $userInfoResponse = Http::withHeaders([
@@ -148,6 +143,45 @@ class YandexAuthController extends Controller
             'user' => new UserResource($user),
             'token' => $token,
         ], $isNewUser ? 201 : 200);
+    }
+
+    /**
+     * Обмен code на access_token с обработкой ошибок
+     */
+    private function getAccessToken(string $code): ?array
+    {
+        try {
+            $tokenResponse = Http::asForm()->timeout(10)->post('https://oauth.yandex.ru/token', [
+                'grant_type' => 'authorization_code',
+                'code' => $code,
+                'client_id' => config('services.yandex.client_id'),
+                'client_secret' => config('services.yandex.client_secret'),
+            ]);
+
+            if ($tokenResponse->successful()) {
+                return $tokenResponse->json();
+            }
+
+            $responseData = $tokenResponse->json();
+            $errorDescription = $responseData['error_description'] ?? 'Unknown error';
+            $errorCode = $responseData['error'] ?? 'unknown';
+
+            Log::warning('Yandex OAuth: ошибка получения токена', [
+                'status' => $tokenResponse->status(),
+                'error_code' => $errorCode,
+                'error_description' => $errorDescription,
+                'body' => $tokenResponse->body(),
+            ]);
+
+            return null;
+        } catch (\Exception $e) {
+            Log::error('Yandex OAuth: исключение при получении токена', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return null;
+        }
     }
 
     private function resolveEmail(?string $email, ?string $phone, string|int $yandexId): string

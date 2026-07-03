@@ -16,9 +16,14 @@ const YandexCallbackPage: React.FC = () => {
 
     useEffect(() => {
         const code = searchParams.get('code');
+        const error = searchParams.get('error');
 
         if (!code || processedRef.current) {
             if (!code) {
+                navigate('/', { replace: true });
+            }
+            if (error) {
+                console.error('Yandex OAuth Error:', error);
                 navigate('/', { replace: true });
             }
             return;
@@ -31,7 +36,14 @@ const YandexCallbackPage: React.FC = () => {
             .then(() => {
                 navigate('/', { replace: true });
             })
-            .catch(() => {
+            .catch((err: any) => {
+                console.error('Yandex login failed:', err);
+                
+                // Проверяем, истек ли код (код имеет TTL 10 минут)
+                const isCodeExpired = err.message?.includes('Code has expired') || 
+                                     err.response?.data?.message?.includes('Code has expired');
+                
+                // Перенаправляем на главную, очищая параметры, чтобы код не переиспользовался
                 navigate('/', { replace: true });
             });
     }, [searchParams, loginWithYandex, navigate]);
