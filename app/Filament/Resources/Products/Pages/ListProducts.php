@@ -108,7 +108,7 @@ class ListProducts extends ListRecords
                                     ->required(fn (Get $get): bool => blank($get('source_city_id')) && blank($get('target_city_id')) && blank($get('category_ids')))
                                     ->searchable()
                                     ->preload()
-                                    ->helperText('Будут обработаны товары с source_product_id. Удалённые товары будут удалены вместе с файлами изображений.'),
+                                    ->helperText('ОПАСНАЯ ФУНКЦИЯ: Удаление скопированных товаров из города. Удалённые товары будут удалены вместе с файлами изображений.'),
                             ]),
                     ]),
             ])
