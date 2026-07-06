@@ -111,6 +111,71 @@ class ProductDuplicationService
         return compact('total', 'copied', 'skipped');
     }
 
+    /**
+     * Удалить скопированные товары в выбранном городе.
+     *
+     * Если товар привязан к нескольким городам, из выбранного города он только отвязывается.
+     * Полное удаление товара и файлов изображений выполняется только когда товар остаётся без других городов.
+     *
+     * @return array{total: int, removed_from_city: int, deleted_products: int, deleted_images: int}
+     */
+    public function deleteCopiedProductsInCity(int $cityId): array
+    {
+        $products = Product::query()
+            ->whereNotNull('source_product_id')
+            ->whereHas('cities', fn ($q) => $q->where('cities.id', $cityId))
+            ->with(['images:id,product_id,image'])
+            ->withCount('cities')
+            ->get();
+
+        $total = $products->count();
+        $removedFromCity = 0;
+        $deletedProducts = 0;
+        $deletedImages = 0;
+        $disk = Storage::disk('public');
+
+        foreach ($products as $product) {
+            DB::transaction(function () use (
+                $product,
+                $cityId,
+                $disk,
+                &$removedFromCity,
+                &$deletedProducts,
+                &$deletedImages
+            ) {
+                if ($product->cities_count > 1) {
+                    $product->cities()->detach($cityId);
+                    $removedFromCity++;
+                    return;
+                }
+
+                $imagePaths = $product->images
+                    ->pluck('image')
+                    ->filter()
+                    ->unique()
+                    ->values();
+
+                foreach ($imagePaths as $path) {
+                    if ($disk->exists($path) && $disk->delete($path)) {
+                        $deletedImages++;
+                    }
+                }
+
+                $product->forceDelete();
+
+                $removedFromCity++;
+                $deletedProducts++;
+            });
+        }
+
+        return [
+            'total' => $total,
+            'removed_from_city' => $removedFromCity,
+            'deleted_products' => $deletedProducts,
+            'deleted_images' => $deletedImages,
+        ];
+    }
+
     private function duplicateImages(Product $source, Product $target): void
     {
         $disk = Storage::disk('public');

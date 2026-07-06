@@ -42,6 +42,7 @@ class ListProducts extends ListRecords
                 ->label('Добавить товар'),
 
             $this->getDuplicateAction(),
+            $this->getDeleteCopiedAction(),
         ];
     }
 
@@ -153,6 +154,51 @@ class ListProducts extends ListRecords
 
                 Notification::make()
                     ->title("Дублирование запущено: {$count} товаров")
+                    ->success()
+                    ->send();
+            });
+    }
+
+    private function getDeleteCopiedAction(): Action
+    {
+        return Action::make('deleteCopied')
+            ->label('Удалить копии')
+            ->icon('heroicon-o-trash')
+            ->color('danger')
+            ->visible(fn () => Auth::user()->hasRole('super_admin'))
+            ->modalHeading('Удаление скопированных товаров')
+            ->modalDescription('Будут удалены все скопированные товары (с source_product_id) в выбранном городе. Изображения удалённых товаров тоже будут удалены с диска.')
+            ->modalWidth('lg')
+            ->modalSubmitActionLabel('Удалить копии')
+            ->requiresConfirmation()
+            ->schema([
+                Select::make('city_id')
+                    ->label('В каком городе удалить копии')
+                    ->options(City::query()->pluck('name', 'id'))
+                    ->required()
+                    ->searchable()
+                    ->preload(),
+            ])
+            ->action(function (array $data): void {
+                $cityId = (int) $data['city_id'];
+
+                $count = Product::query()
+                    ->whereNotNull('source_product_id')
+                    ->whereHas('cities', fn ($q) => $q->where('cities.id', $cityId))
+                    ->count();
+
+                if ($count === 0) {
+                    Notification::make()
+                        ->title('В выбранном городе нет скопированных товаров')
+                        ->warning()
+                        ->send();
+                    return;
+                }
+
+                $result = app(ProductDuplicationService::class)->deleteCopiedProductsInCity($cityId);
+
+                Notification::make()
+                    ->title("Удалено из города: {$result['removed_from_city']}, полностью удалено товаров: {$result['deleted_products']}, файлов изображений: {$result['deleted_images']}")
                     ->success()
                     ->send();
             });
