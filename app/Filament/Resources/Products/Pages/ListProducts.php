@@ -14,6 +14,7 @@ use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\EmbeddedTable;
+use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
@@ -42,7 +43,6 @@ class ListProducts extends ListRecords
                 ->label('Добавить товар'),
 
             $this->getDuplicateAction(),
-            $this->getDeleteCopiedAction(),
         ];
     }
 
@@ -53,50 +53,95 @@ class ListProducts extends ListRecords
             ->icon('heroicon-o-document-duplicate')
             ->color('warning')
             ->visible(fn () => Auth::user()->hasRole('super_admin'))
-            ->modalHeading('Дублирование товаров между городами')
+            ->modalHeading('Дублирование / удаление дублей')
             ->modalWidth('lg')
-            ->modalSubmitActionLabel('Выполнить копирование')
+            ->modalSubmitActionLabel('Выполнить')
             ->schema([
-                Select::make('source_city_id')
-                    ->label('Из какого города скопировать')
-                    ->options(City::query()->pluck('name', 'id'))
-                    ->required()
-                    ->live()
-                    ->afterStateUpdated(fn (\Filament\Forms\Components\Select $component) => $component
-                        ->getContainer()
-                        ->getComponent('categoryFields')
-                        ->getChildSchema()
-                        ->fill()),
+                Tabs::make('duplicate_or_delete')
+                    ->tabs([
+                        Tabs\Tab::make('Дублирование')
+                            ->schema([
+                                Select::make('source_city_id')
+                                    ->label('Из какого города скопировать')
+                                    ->options(City::query()->pluck('name', 'id'))
+                                    ->required(fn (Get $get): bool => blank($get('delete_city_id')))
+                                    ->live()
+                                    ->afterStateUpdated(fn (\Filament\Forms\Components\Select $component) => $component
+                                        ->getContainer()
+                                        ->getComponent('categoryFields')
+                                        ->getChildSchema()
+                                        ->fill()),
 
-                \Filament\Schemas\Components\Grid::make(1)
-                    ->schema(fn (Get $get): array => $get('source_city_id') ? [
-                        Select::make('category_ids')
-                            ->label('Категории')
-                            ->options(function () use ($get) {
-                                $sourceCityId = $get('source_city_id');
-                                return Category::query()
-                                    ->whereHas('products', function ($q) use ($sourceCityId) {
-                                        $q->whereHas('cities', fn ($cq) => $cq->where('cities.id', $sourceCityId));
-                                    })
-                                    ->pluck('name', 'id');
-                            })
-                            ->multiple()
-                            ->required()
-                            ->searchable()
-                            ->preload(),
-                    ] : [])
-                    ->key('categoryFields'),
+                                \Filament\Schemas\Components\Grid::make(1)
+                                    ->schema(fn (Get $get): array => $get('source_city_id') && blank($get('delete_city_id')) ? [
+                                        Select::make('category_ids')
+                                            ->label('Категории')
+                                            ->options(function () use ($get) {
+                                                $sourceCityId = $get('source_city_id');
+                                                return Category::query()
+                                                    ->whereHas('products', function ($q) use ($sourceCityId) {
+                                                        $q->whereHas('cities', fn ($cq) => $cq->where('cities.id', $sourceCityId));
+                                                    })
+                                                    ->pluck('name', 'id');
+                                            })
+                                            ->multiple()
+                                            ->required(fn (Get $get): bool => blank($get('delete_city_id')))
+                                            ->searchable()
+                                            ->preload(),
+                                    ] : [])
+                                    ->key('categoryFields'),
 
-                Select::make('target_city_id')
-                    ->label('В какой город скопировать')
-                    ->options(fn (Get $get) => City::query()
-                        ->when($get('source_city_id'), fn ($q, $v) => $q->where('id', '!=', $v))
-                        ->pluck('name', 'id'))
-                    ->required()
-                    ->searchable()
-                    ->preload(),
+                                Select::make('target_city_id')
+                                    ->label('В какой город скопировать')
+                                    ->options(fn (Get $get) => City::query()
+                                        ->when($get('source_city_id'), fn ($q, $v) => $q->where('id', '!=', $v))
+                                        ->pluck('name', 'id'))
+                                    ->required(fn (Get $get): bool => blank($get('delete_city_id')))
+                                    ->searchable()
+                                    ->preload(),
+                            ]),
+                        Tabs\Tab::make('Удаление дублей')
+                            ->schema([
+                                Select::make('delete_city_id')
+                                    ->label('В каком городе удалить копии')
+                                    ->options(City::query()->pluck('name', 'id'))
+                                    ->required(fn (Get $get): bool => blank($get('source_city_id')) && blank($get('target_city_id')) && blank($get('category_ids')))
+                                    ->searchable()
+                                    ->preload()
+                                    ->helperText('Будут обработаны товары с source_product_id. Удалённые товары будут удалены вместе с файлами изображений.'),
+                            ]),
+                    ]),
             ])
             ->action(function (array $data): void {
+                $isDuplicateMode = !empty($data['source_city_id'])
+                    && !empty($data['target_city_id'])
+                    && !empty($data['category_ids']);
+
+                if (!$isDuplicateMode && !empty($data['delete_city_id'])) {
+                    $cityId = (int) $data['delete_city_id'];
+
+                    $count = Product::query()
+                        ->whereNotNull('source_product_id')
+                        ->whereHas('cities', fn ($q) => $q->where('cities.id', $cityId))
+                        ->count();
+
+                    if ($count === 0) {
+                        Notification::make()
+                            ->title('В выбранном городе нет скопированных товаров')
+                            ->warning()
+                            ->send();
+                        return;
+                    }
+
+                    $result = app(ProductDuplicationService::class)->deleteCopiedProductsInCity($cityId);
+
+                    Notification::make()
+                        ->title("Удалено из города: {$result['removed_from_city']}, полностью удалено товаров: {$result['deleted_products']}, файлов изображений: {$result['deleted_images']}")
+                        ->success()
+                        ->send();
+                    return;
+                }
+
                 $user = Auth::user();
 
                 // Проверяем, нет ли уже активного процесса
@@ -154,51 +199,6 @@ class ListProducts extends ListRecords
 
                 Notification::make()
                     ->title("Дублирование запущено: {$count} товаров")
-                    ->success()
-                    ->send();
-            });
-    }
-
-    private function getDeleteCopiedAction(): Action
-    {
-        return Action::make('deleteCopied')
-            ->label('Удалить копии')
-            ->icon('heroicon-o-trash')
-            ->color('danger')
-            ->visible(fn () => Auth::user()->hasRole('super_admin'))
-            ->modalHeading('Удаление скопированных товаров')
-            ->modalDescription('Будут удалены все скопированные товары (с source_product_id) в выбранном городе. Изображения удалённых товаров тоже будут удалены с диска.')
-            ->modalWidth('lg')
-            ->modalSubmitActionLabel('Удалить копии')
-            ->requiresConfirmation()
-            ->schema([
-                Select::make('city_id')
-                    ->label('В каком городе удалить копии')
-                    ->options(City::query()->pluck('name', 'id'))
-                    ->required()
-                    ->searchable()
-                    ->preload(),
-            ])
-            ->action(function (array $data): void {
-                $cityId = (int) $data['city_id'];
-
-                $count = Product::query()
-                    ->whereNotNull('source_product_id')
-                    ->whereHas('cities', fn ($q) => $q->where('cities.id', $cityId))
-                    ->count();
-
-                if ($count === 0) {
-                    Notification::make()
-                        ->title('В выбранном городе нет скопированных товаров')
-                        ->warning()
-                        ->send();
-                    return;
-                }
-
-                $result = app(ProductDuplicationService::class)->deleteCopiedProductsInCity($cityId);
-
-                Notification::make()
-                    ->title("Удалено из города: {$result['removed_from_city']}, полностью удалено товаров: {$result['deleted_products']}, файлов изображений: {$result['deleted_images']}")
                     ->success()
                     ->send();
             });
