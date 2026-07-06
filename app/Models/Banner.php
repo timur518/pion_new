@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\BelongsToCity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class Banner extends Model
 {
@@ -26,6 +27,20 @@ class Banner extends Model
         'end_date' => 'date',
         'is_active' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        static::deleting(function (Banner $banner) {
+            if (blank($banner->image)) {
+                return;
+            }
+
+            $disk = Storage::disk('public');
+            if ($disk->exists($banner->image)) {
+                $disk->delete($banner->image);
+            }
+        });
+    }
 
     public function city(): BelongsTo
     {

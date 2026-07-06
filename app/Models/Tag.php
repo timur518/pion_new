@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Tag extends Model
 {
@@ -19,4 +20,18 @@ class Tag extends Model
         'is_active' => 'boolean',
         'is_occasion' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        static::deleting(function (Tag $tag) {
+            if (blank($tag->image)) {
+                return;
+            }
+
+            $disk = Storage::disk('public');
+            if ($disk->exists($tag->image)) {
+                $disk->delete($tag->image);
+            }
+        });
+    }
 }

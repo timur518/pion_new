@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class Product extends Model
 {
@@ -28,6 +29,27 @@ class Product extends Model
         'sale_price' => 'decimal:2',
         'is_active' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        static::forceDeleting(function (Product $product) {
+            $imagePaths = $product->images()
+                ->pluck('image')
+                ->filter()
+                ->unique()
+                ->values();
+
+            $disk = Storage::disk('public');
+
+            foreach ($imagePaths as $path) {
+                if ($disk->exists($path)) {
+                    $disk->delete($path);
+                }
+            }
+
+            $product->images()->delete();
+        });
+    }
 
     public function categories(): BelongsToMany
     {
