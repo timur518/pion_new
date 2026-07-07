@@ -91,7 +91,16 @@
         </div>
     </x-filament::section>
 
-    {{-- График 1: Продажи --}}
+    {{-- График 1: Выручка --}}
+    <x-filament::section>
+        <x-slot name="heading">Выручка по дням</x-slot>
+        <x-slot name="description">Сумма заказов (без новых и отменённых) по всем магазинам</x-slot>
+        <div class="sr-chart-container">
+            <canvas id="revenueChart" height="100"></canvas>
+        </div>
+    </x-filament::section>
+
+    {{-- График 2: Продажи --}}
     <x-filament::section>
         <x-slot name="heading">Продажи по дням</x-slot>
         <x-slot name="description">Сумма заказов (без новых и отменённых) по каждому магазину</x-slot>
@@ -186,7 +195,7 @@
 
     @script
     <script>
-        let salesChart, weekdayChart, hourlyChart;
+        let revenueChart, salesChart, weekdayChart, hourlyChart;
 
         function isDark() {
             return document.documentElement.classList.contains('dark');
@@ -200,6 +209,23 @@
 
         function renderChartsFromData(charts) {
             const { gridColor, textColor } = chartColors();
+
+            if (revenueChart) revenueChart.destroy();
+            const rc = document.getElementById('revenueChart');
+            if (rc) {
+                revenueChart = new Chart(rc, {
+                    type: 'line', data: charts.revenue,
+                    options: {
+                        responsive: true, maintainAspectRatio: true,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: { legend: { labels: { color: textColor, font: { size: 12 } } } },
+                        scales: {
+                            x: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 } } },
+                            y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 } }, beginAtZero: true }
+                        }
+                    }
+                });
+            }
 
             if (salesChart) salesChart.destroy();
             const sc = document.getElementById('salesChart');
@@ -251,7 +277,7 @@
             }
         }
 
-        // Initial render — один $wire вызов для всех трёх графиков
+        // Initial render — один $wire вызов для всех графиков
         $wire.getChartsData().then(charts => renderChartsFromData(charts));
 
         // При нажатии «Применить» — данные приходят в событии, без дополнительного запроса

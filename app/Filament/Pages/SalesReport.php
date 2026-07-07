@@ -83,6 +83,7 @@ class SalesReport extends Page
         $stores = $this->getStoreMap($raw);
 
         $this->dispatch('charts-updated', charts: [
+            'revenue' => $this->buildRevenueChartData($raw),
             'sales' => $this->buildSalesChartData($raw, $stores),
             'weekday' => $this->buildWeekdayChartData($raw),
             'hourly' => $this->buildHourlyChartData($raw),
@@ -99,6 +100,7 @@ class SalesReport extends Page
         $stores = $this->getStoreMap($raw);
 
         return [
+            'revenue' => $this->buildRevenueChartData($raw),
             'sales' => $this->buildSalesChartData($raw, $stores),
             'weekday' => $this->buildWeekdayChartData($raw),
             'hourly' => $this->buildHourlyChartData($raw),
@@ -128,6 +130,7 @@ class SalesReport extends Page
         $hourExpr = $driver === 'sqlite'
             ? "CAST(strftime('%H', created_at) AS INTEGER)"
             : 'HOUR(created_at)';
+        $effectiveCityId = $this->getEffectiveCityId();
 
         $this->cachedRawData = Order::query()
             ->withoutGlobalScopes()
@@ -137,7 +140,7 @@ class SalesReport extends Page
             ])
             ->when($this->dateFrom, fn($q) => $q->whereDate('created_at', '>=', $this->dateFrom))
             ->when($this->dateTo, fn($q) => $q->whereDate('created_at', '<=', $this->dateTo))
-            ->when($this->selectedCityId, fn($q) => $q->where('city_id', $this->selectedCityId))
+            ->when($effectiveCityId, fn($q) => $q->where('city_id', $effectiveCityId))
             ->when($this->onlyYandexDirect, fn($q) => $q->where('utm_source', 'yandex'))
             ->select(
                 'store_id',
@@ -150,6 +153,17 @@ class SalesReport extends Page
             ->get();
 
         return $this->cachedRawData;
+    }
+
+    protected function getEffectiveCityId(): ?int
+    {
+        $user = Auth::user();
+
+        if ($user?->hasRole('city_admin') && $user->city_id) {
+            return (int) $user->city_id;
+        }
+
+        return $this->selectedCityId;
     }
 
     protected function getStoreMap(Collection $raw): Collection
@@ -196,6 +210,30 @@ class SalesReport extends Page
     }
 
     // ─── Построение данных для графиков ─────────────────────────────
+
+    protected function buildRevenueChartData(Collection $raw): array
+    {
+        [$dates, $labels] = $this->getDateRange();
+
+        $byDate = $raw->groupBy('date')->map(fn($rows) => (float) $rows->sum('total_sum'));
+        $data = [];
+
+        foreach ($dates as $date) {
+            $data[] = $byDate[$date] ?? 0;
+        }
+
+        return [
+            'labels' => $labels,
+            'datasets' => [[
+                'label' => 'Выручка',
+                'data' => $data,
+                'borderColor' => '#d97706',
+                'backgroundColor' => 'rgba(217, 119, 6, 0.15)',
+                'tension' => 0.3,
+                'fill' => true,
+            ]],
+        ];
+    }
 
     protected function buildSalesChartData(Collection $raw, Collection $stores): array
     {
