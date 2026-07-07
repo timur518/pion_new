@@ -94,7 +94,7 @@
     {{-- График 1: Выручка --}}
     <x-filament::section>
         <x-slot name="heading">Выручка по дням</x-slot>
-        <x-slot name="description">Сумма заказов (без новых и отменённых) по всем магазинам</x-slot>
+        <x-slot name="description">Сумма оплаченных заказов всего</x-slot>
         <div class="sr-chart-container">
             <canvas id="revenueChart" height="100"></canvas>
         </div>
@@ -103,7 +103,7 @@
     {{-- График 2: Продажи --}}
     <x-filament::section>
         <x-slot name="heading">Продажи по дням</x-slot>
-        <x-slot name="description">Сумма заказов (без новых и отменённых) по каждому магазину</x-slot>
+        <x-slot name="description">Сумма заказов по каждому магазину</x-slot>
         <div class="sr-chart-container">
             <canvas id="salesChart" height="100"></canvas>
         </div>
