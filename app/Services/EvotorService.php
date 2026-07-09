@@ -179,7 +179,7 @@ class EvotorService
                     'email' => $store->email ?? config('mail.from.address', 'noreply@pionflo.ru'),
                     'inn' => $store->inn ?? '',
                     'sno' => 'usn_income_outcome',
-                    'payment_address' => '', //config('app.url'),
+                    'payment_address' => config('app.url'),
                 ],
                 'cashier_inn' => $store->inn ?? '',
                 'items' => $items,
