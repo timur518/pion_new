@@ -186,7 +186,7 @@ class EvotorService
                 'payments' => $payments,
                 'total' => round($order->total, 2),
                 'internet' => true,
-                'timezone' => 3, // Moscow
+                //'timezone' => 3, // Moscow
             ],
         ];
     }
