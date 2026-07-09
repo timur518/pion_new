@@ -21,6 +21,7 @@ class ListOrders extends ListRecords
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->whereNotIn('status', [
                     OrderStatus::NEW->value,
                     OrderStatus::CANCELLED->value,
+                    OrderStatus::COMPLETED->value,
                 ])),
             'cancelled' => Tabs\Tab::make('Отмененные')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', OrderStatus::CANCELLED->value)),
