@@ -107,7 +107,9 @@ class OrdersTable
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
-            ]);
+            ])
+            ->emptyStateHeading('Заказов пока нет')
+            ->emptyStateDescription('Когда появятся новые заказы, они отобразятся здесь.')
+            ->emptyStateIcon('heroicon-o-shopping-bag');
     }
 }
-
