@@ -177,12 +177,10 @@ class EvotorService
                 ],
                 'company' => [
                     'email' => $store->email ?? config('mail.from.address', 'noreply@pionflo.ru'),
-                    //'sno' => '',
                     'inn' => $store->inn ?? '',
                     'payment_address' => config('app.url'),
                 ],
                 'cashier_inn' => $store->inn ?? '',
-                //'cashier' => $store->legal_name ?? 'Shop System',
                 'items' => $items,
                 'payments' => $payments,
                 'total' => round($order->total, 2),
