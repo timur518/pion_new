@@ -128,11 +128,6 @@ return [
                 'events' => ['Deleted', \MrAdder\FilamentLogger\Support\ActivityEvents::FORCE_DELETED],
             ],
 
-            'high_risk' => [
-                'label' => 'Риски',
-                'icon' => 'heroicon-o-shield-exclamation',
-                'risk' => ['high'],
-            ],
 //            'auth_issues' => [
 //                'label' => 'Авторизации',
 //                'icon' => 'heroicon-o-lock-closed',
