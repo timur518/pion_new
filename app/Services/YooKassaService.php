@@ -4,11 +4,11 @@ namespace App\Services;
 
 use App\Models\Order;
 use App\Models\Store;
+use App\Support\Logger\SiteLogger;
 use YooKassa\Client;
 use YooKassa\Model\Payment\PaymentInterface;
 use YooKassa\Model\Notification\NotificationFactory;
 use YooKassa\Model\Notification\NotificationEventType;
-use Illuminate\Support\Facades\Log;
 
 class YooKassaService
 {
@@ -134,7 +134,7 @@ class YooKassaService
             ];
 
         } catch (\Exception $e) {
-            Log::error('YooKassa createPayment error', [
+            SiteLogger::error('YooKassa createPayment error', [
                 'order_id' => $order->id,
                 'error' => $e->getMessage(),
             ]);
@@ -155,7 +155,7 @@ class YooKassaService
             $client = $this->getClient($store);
             return $client->getPaymentInfo($paymentId);
         } catch (\Exception $e) {
-            Log::error('YooKassa getPayment error', [
+            SiteLogger::error('YooKassa getPayment error', [
                 'payment_id' => $paymentId,
                 'error' => $e->getMessage(),
             ]);
@@ -182,11 +182,11 @@ class YooKassaService
         } catch (\Exception $e) {
             // Платёж не найден или уже отменён — штатная ситуация, не ошибка
             if (str_contains($e->getMessage(), "Payment doesn't exist") || str_contains($e->getMessage(), 'invalid_request')) {
-                Log::warning('YooKassa cancelPayment: платёж не найден или уже отменён', [
+                SiteLogger::warning('YooKassa cancelPayment: платёж не найден или уже отменён', [
                     'payment_id' => $paymentId,
                 ]);
             } else {
-                Log::error('YooKassa cancelPayment error', [
+                SiteLogger::error('YooKassa cancelPayment error', [
                     'payment_id' => $paymentId,
                     'error' => $e->getMessage(),
                 ]);
@@ -217,7 +217,7 @@ class YooKassaService
                 'status' => $payment->getStatus(),
             ];
         } catch (\Exception $e) {
-            Log::error('YooKassa webhook parse error', [
+            SiteLogger::error('YooKassa webhook parse error', [
                 'error' => $e->getMessage(),
             ]);
             return null;
@@ -264,4 +264,3 @@ class YooKassaService
         return $phone;
     }
 }
-

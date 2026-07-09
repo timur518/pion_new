@@ -102,6 +102,11 @@ return [
                 'label' => 'Вся лента',
                 'icon' => 'heroicon-o-bars-3-bottom-left',
             ],
+            'site' => [
+                'label' => 'Логи сайта',
+                'icon' => 'heroicon-o-globe-alt',
+                'log_names' => ['Site'],
+            ],
             'orders' => [
                 'label' => 'Заказы',
                 'icon' => 'heroicon-o-shopping-cart',

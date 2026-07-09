@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Models\SiteSetting;
 use App\Services\YandexYmlService;
+use App\Support\Logger\SiteLogger;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
@@ -286,7 +287,7 @@ class SiteSettings extends Page implements HasForms
             $this->ymlFilesRefreshKey++;
 
         } catch (\Exception $e) {
-            \Log::error('YML generation error: ' . $e->getMessage());
+            SiteLogger::error('YML generation error: ' . $e->getMessage());
 
             Notification::make()
                 ->danger()

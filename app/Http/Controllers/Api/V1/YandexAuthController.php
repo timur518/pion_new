@@ -6,10 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\TelegramService;
+use App\Support\Logger\SiteLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 
 class YandexAuthController extends Controller
 {
@@ -63,7 +63,7 @@ class YandexAuthController extends Controller
         ]);
 
         if ($userInfoResponse->failed()) {
-            Log::error('Yandex OAuth: ошибка получения профиля', [
+            SiteLogger::error('Yandex OAuth: ошибка получения профиля', [
                 'status' => $userInfoResponse->status(),
                 'body' => $userInfoResponse->body(),
             ]);
@@ -123,7 +123,7 @@ class YandexAuthController extends Controller
             try {
                 $telegramService->sendNewUserRegistrationNotification($user);
             } catch (\Exception $e) {
-                Log::error('Yandex OAuth: ошибка отправки Telegram уведомления', [
+                SiteLogger::error('Yandex OAuth: ошибка отправки Telegram уведомления', [
                     'error' => $e->getMessage(),
                 ]);
             }
@@ -166,7 +166,7 @@ class YandexAuthController extends Controller
             $errorDescription = $responseData['error_description'] ?? 'Unknown error';
             $errorCode = $responseData['error'] ?? 'unknown';
 
-            Log::warning('Yandex OAuth: ошибка получения токена', [
+            SiteLogger::warning('Yandex OAuth: ошибка получения токена', [
                 'status' => $tokenResponse->status(),
                 'error_code' => $errorCode,
                 'error_description' => $errorDescription,
@@ -175,7 +175,7 @@ class YandexAuthController extends Controller
 
             return null;
         } catch (\Exception $e) {
-            Log::error('Yandex OAuth: исключение при получении токена', [
+            SiteLogger::error('Yandex OAuth: исключение при получении токена', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);

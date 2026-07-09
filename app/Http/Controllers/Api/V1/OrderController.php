@@ -21,10 +21,10 @@ use App\Services\PromoCodeService;
 use App\Services\TelegramService;
 use App\Services\YandexPayService;
 use App\Services\YooKassaService;
+use App\Support\Logger\SiteLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class OrderController extends Controller
 {
@@ -333,7 +333,7 @@ class OrderController extends Controller
                 try {
                     app(TelegramService::class)->sendOrderCreatedNotification($order);
                 } catch (\Exception $e) {
-                    Log::warning('Не удалось отправить уведомление о создании заказа', [
+                    SiteLogger::warning('Не удалось отправить уведомление о создании заказа', [
                         'order_id' => $order->id,
                         'error' => $e->getMessage(),
                     ]);
@@ -344,7 +344,7 @@ class OrderController extends Controller
             if ($request->payment_type === 'online') {
                 // Проверяем наличие данных YooKassa у магазина
                 if (empty($store->yookassa_shop_id) || empty($store->yookassa_secret_key)) {
-                    Log::warning('Онлайн-оплата невозможна: у магазина не настроены данные YooKassa', [
+                    SiteLogger::warning('Онлайн-оплата невозможна: у магазина не настроены данные YooKassa', [
                         'order_id' => $order->id,
                         'store_id' => $store->address,
                     ]);
@@ -373,7 +373,7 @@ class OrderController extends Controller
                     $response['message'] = 'Заказ создан. Перейдите по ссылке для оплаты.';
 
                 } catch (\Exception $e) {
-                    Log::error('Ошибка создания платежа в YooKassa', [
+                    SiteLogger::error('Ошибка создания платежа в YooKassa', [
                         'order_id' => $order->id,
                         'error' => $e->getMessage(),
                     ]);
@@ -388,7 +388,7 @@ class OrderController extends Controller
             } elseif ($request->payment_type === 'yandex_pay') {
                 // Оплата через Yandex Pay (Сплит)
                 if (!$store->yandex_pay_enabled || empty($store->yandex_pay_merchant_id) || empty($store->yandex_pay_api_key)) {
-                    Log::warning('Yandex Pay недоступен: у магазина не настроены данные', [
+                    SiteLogger::warning('Yandex Pay недоступен: у магазина не настроены данные', [
                         'order_id' => $order->id,
                         'store_id' => $store->id,
                     ]);
@@ -409,7 +409,7 @@ class OrderController extends Controller
                     );
 
                     if (!$paymentResult['success']) {
-                        Log::error('Yandex Pay: ошибка создания платежа', [
+                        SiteLogger::error('Yandex Pay: ошибка создания платежа', [
                             'order_id' => $order->id,
                             'error' => $paymentResult['error'] ?? 'unknown',
                         ]);
@@ -429,7 +429,7 @@ class OrderController extends Controller
                     $response['message'] = 'Заказ создан. Перейдите по ссылке для оплаты.';
 
                 } catch (\Exception $e) {
-                    Log::error('Ошибка создания платежа в Yandex Pay', [
+                    SiteLogger::error('Ошибка создания платежа в Yandex Pay', [
                         'order_id' => $order->id,
                         'error' => $e->getMessage(),
                     ]);
@@ -445,7 +445,7 @@ class OrderController extends Controller
                 try {
                     $this->telegramService->sendNewOrderNotification($order);
                 } catch (\Exception $e) {
-                    Log::warning('Не удалось отправить Telegram уведомление о заказе (оплата при получении)', [
+                    SiteLogger::warning('Не удалось отправить Telegram уведомление о заказе (оплата при получении)', [
                         'order_id' => $order->id,
                         'error' => $e->getMessage(),
                     ]);
@@ -457,7 +457,7 @@ class OrderController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
 
-            Log::error('Ошибка при создании заказа', [
+            SiteLogger::error('Ошибка при создании заказа', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
@@ -500,7 +500,7 @@ class OrderController extends Controller
         }
 
         if (!$isAllowedIp) {
-            Log::warning('YooKassa webhook: запрос с неразрешённого IP', [
+            SiteLogger::warning('YooKassa webhook: запрос с неразрешённого IP', [
                 'ip' => $clientIp,
             ]);
             return response()->json(['error' => 'Forbidden'], 403);
@@ -513,7 +513,7 @@ class OrderController extends Controller
             $notification = $this->yooKassaService->parseWebhookNotification($requestBody);
 
             if (!$notification) {
-                Log::error('YooKassa webhook: не удалось распарсить уведомление');
+                SiteLogger::error('YooKassa webhook: не удалось распарсить уведомление');
                 return response()->json(['error' => 'Invalid notification'], 400);
             }
 
@@ -586,14 +586,14 @@ class OrderController extends Controller
                         $this->emailService->send($order->user->email, new OrderPaymentCancelledMail($order));
                     }
 
-                    Log::info('YooKassa webhook: платёж отменён', [
+                    SiteLogger::info('YooKassa webhook: платёж отменён', [
                         'order_id' => $order->id,
                         'order_number' => $order->order_number,
                     ]);
                     break;
 
                 default:
-                    Log::info('YooKassa webhook: неизвестное событие', [
+                    SiteLogger::info('YooKassa webhook: неизвестное событие', [
                         'event' => $event,
                     ]);
             }
@@ -601,7 +601,7 @@ class OrderController extends Controller
             return response()->json(['status' => 'success']);
 
         } catch (\Exception $e) {
-            Log::error('YooKassa webhook: ошибка обработки', [
+            SiteLogger::error('YooKassa webhook: ошибка обработки', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
@@ -628,7 +628,7 @@ class OrderController extends Controller
             );
 
             if (!$notification) {
-                Log::error('Yandex Pay webhook: не удалось распарсить уведомление');
+                SiteLogger::error('Yandex Pay webhook: не удалось распарсить уведомление');
                 return response()->json(['error' => 'Invalid notification'], 400);
             }
 
@@ -640,7 +640,7 @@ class OrderController extends Controller
             $order = Order::where('order_number', $orderNumber)->first();
 
             if (!$order) {
-                Log::error('Yandex Pay webhook: заказ не найден', [
+                SiteLogger::error('Yandex Pay webhook: заказ не найден', [
                     'order_number' => $orderNumber,
                 ]);
                 return response()->json(['error' => 'Order not found'], 404);
@@ -658,7 +658,7 @@ class OrderController extends Controller
             return response()->json(['status' => 'success']);
 
         } catch (\Exception $e) {
-            Log::error('Yandex Pay webhook: ошибка обработки', [
+            SiteLogger::error('Yandex Pay webhook: ошибка обработки', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
@@ -703,7 +703,7 @@ class OrderController extends Controller
                                 'evotor_error' => null,
                             ]);
 
-                            Log::info('Evotor: чек отправлен на фискализацию', [
+                            SiteLogger::info('Evotor: чек отправлен на фискализацию', [
                                 'order_id' => $order->id,
                                 'order_number' => $order->order_number,
                                 'receipt_uuid' => $receipt['receipt_uuid'] ?? null,
@@ -715,7 +715,7 @@ class OrderController extends Controller
                                 $receipt['receipt_uuid']
                             );
                         } else {
-                            Log::error('Evotor: ошибка при отправке чека на фискализацию', [
+                            SiteLogger::error('Evotor: ошибка при отправке чека на фискализацию', [
                                 'order_id' => $order->id,
                                 'order_number' => $order->order_number,
                                 'error' => $receipt['error'] ?? null,
@@ -758,7 +758,7 @@ class OrderController extends Controller
                 break;
 
             default:
-                Log::info('Yandex Pay: неизвестный статус платежа', [
+                SiteLogger::info('Yandex Pay: неизвестный статус платежа', [
                     'order_id' => $order->id,
                     'payment_status' => $paymentStatus,
                 ]);
@@ -805,7 +805,7 @@ class OrderController extends Controller
                     try {
                         app(EvotorService::class)->createReceipt($order, $order->store);
                     } catch (\Exception $e) {
-                        Log::warning('Evotor: ошибка пробития чека', [
+                        SiteLogger::warning('Evotor: ошибка пробития чека', [
                             'order_id' => $order->id,
                             'error' => $e->getMessage(),
                         ]);
@@ -862,7 +862,7 @@ class OrderController extends Controller
                 'evotor_refund_error' => null,
             ]);
 
-            Log::info('Evotor: refund-чек отправлен на фискализацию', [
+            SiteLogger::info('Evotor: refund-чек отправлен на фискализацию', [
                 'order_id' => $order->id,
                 'order_number' => $order->order_number,
                 'refund_receipt_uuid' => $refund['receipt_uuid'] ?? null,
@@ -878,7 +878,7 @@ class OrderController extends Controller
             return;
         }
 
-        Log::error('Evotor: ошибка при отправке refund-чека', [
+        SiteLogger::error('Evotor: ошибка при отправке refund-чека', [
             'order_id' => $order->id,
             'order_number' => $order->order_number,
             'error' => $refund['error'] ?? null,
@@ -955,7 +955,7 @@ class OrderController extends Controller
             return response()->json(['status' => 'success']);
 
         } catch (\Exception $e) {
-            Log::error('Evotor webhook: ошибка обработки', [
+            SiteLogger::error('Evotor webhook: ошибка обработки', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);

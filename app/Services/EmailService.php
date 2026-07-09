@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\SiteSetting;
+use App\Support\Logger\SiteLogger;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Mail;
@@ -77,7 +78,7 @@ class EmailService
     public function send(string|array $to, Mailable $mailable): bool
     {
         if (!$this->isConfigured()) {
-            \Log::warning('EmailService: SMTP не настроен, письмо не отправлено', [
+            SiteLogger::warning('EmailService: SMTP не настроен, письмо не отправлено', [
                 'to' => $to,
                 'mailable' => get_class($mailable),
             ]);
@@ -97,7 +98,7 @@ class EmailService
 
             return true;
         } catch (\Exception $e) {
-            \Log::error('EmailService: Ошибка отправки письма', [
+            SiteLogger::error('EmailService: Ошибка отправки письма', [
                 'to' => $to,
                 'mailable' => get_class($mailable),
                 'error' => $e->getMessage(),
@@ -135,4 +136,3 @@ class EmailService
         return $settings->smtp_from_name ?: $settings->site_brand ?: config('app.name');
     }
 }
-

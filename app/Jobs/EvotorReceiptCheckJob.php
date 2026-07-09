@@ -4,12 +4,12 @@ namespace App\Jobs;
 
 use App\Models\Order;
 use App\Services\EvotorService;
+use App\Support\Logger\SiteLogger;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Log;
 
 class EvotorReceiptCheckJob implements ShouldQueue
 {
@@ -34,7 +34,7 @@ class EvotorReceiptCheckJob implements ShouldQueue
         $order = Order::find($this->orderId);
 
         if (!$order) {
-            Log::error('EvotorReceiptCheckJob: заказ не найден', [
+            SiteLogger::error('EvotorReceiptCheckJob: заказ не найден', [
                 'order_id' => $this->orderId,
             ]);
             return;
@@ -51,7 +51,7 @@ class EvotorReceiptCheckJob implements ShouldQueue
                 $this->updateTargetFields($order, [
                     'error' => 'Не удалось получить статус документа после 60 попыток',
                 ]);
-                Log::error('EvotorReceiptCheckJob: исчерпаны все попытки', [
+                SiteLogger::error('EvotorReceiptCheckJob: исчерпаны все попытки', [
                     'order_id' => $this->orderId,
                 ]);
             }
@@ -81,7 +81,7 @@ class EvotorReceiptCheckJob implements ShouldQueue
             'error' => null,
         ]);
 
-        Log::info('EvotorReceiptCheckJob: чек успешно пробит', [
+        SiteLogger::info('EvotorReceiptCheckJob: чек успешно пробит', [
             'order_id' => $order->id,
             'order_number' => $order->order_number,
             'receipt_id' => $status['id'] ?? null,
@@ -101,7 +101,7 @@ class EvotorReceiptCheckJob implements ShouldQueue
             'error' => $errorText,
         ]);
 
-        Log::error('EvotorReceiptCheckJob: ошибка при фискализации', [
+        SiteLogger::error('EvotorReceiptCheckJob: ошибка при фискализации', [
             'order_id' => $order->id,
             'order_number' => $order->order_number,
             'error' => $status['error'] ?? null,
@@ -118,7 +118,7 @@ class EvotorReceiptCheckJob implements ShouldQueue
         if ($this->attempts() < self::MAX_ATTEMPTS) {
             $this->release(self::CHECK_INTERVAL);
         } else {
-            Log::error('EvotorReceiptCheckJob: документ не обработан за 5 минут', [
+            SiteLogger::error('EvotorReceiptCheckJob: документ не обработан за 5 минут', [
                 'order_id' => $this->orderId,
                 'uuid' => $this->receiptUuid,
             ]);
@@ -130,7 +130,7 @@ class EvotorReceiptCheckJob implements ShouldQueue
      */
     public function failed(\Throwable $exception): void
     {
-        Log::error('EvotorReceiptCheckJob: критическая ошибка', [
+        SiteLogger::error('EvotorReceiptCheckJob: критическая ошибка', [
             'order_id' => $this->orderId,
             'uuid' => $this->receiptUuid,
             'error' => $exception->getMessage(),

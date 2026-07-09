@@ -5,9 +5,9 @@ namespace App\Services;
 use App\Enums\VatCode;
 use App\Models\Order;
 use App\Models\Store;
+use App\Support\Logger\SiteLogger;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 
 /**
  * Сервис для интеграции с Эвотор (пробитие чеков)
@@ -57,7 +57,7 @@ class EvotorService
     private function requestNewToken(Store $store): ?string
     {
         if (empty($store->evotor_login) || empty($store->evotor_password)) {
-            Log::error('Evotor: не настроены логин/пароль для получения токена', [
+            SiteLogger::error('Evotor: не настроены логин/пароль для получения токена', [
                 'store_id' => $store->id,
             ]);
             return null;
@@ -88,7 +88,7 @@ class EvotorService
             }
 
             $error = $response->json();
-            Log::error('Evotor: ошибка получения токена', [
+            SiteLogger::error('Evotor: ошибка получения токена', [
                 'store_id' => $store->id,
                 'status' => $response->status(),
                 'error' => $error['error'] ?? $error,
@@ -97,7 +97,7 @@ class EvotorService
             return null;
 
         } catch (\Exception $e) {
-            Log::error('Evotor: исключение при получении токена', [
+            SiteLogger::error('Evotor: исключение при получении токена', [
                 'store_id' => $store->id,
                 'error' => $e->getMessage(),
             ]);
@@ -352,7 +352,7 @@ class EvotorService
             }
 
             $error = $response->json();
-            Log::error('Evotor: ошибка при создании чека', [
+            SiteLogger::error('Evotor: ошибка при создании чека', [
                 'order_id' => $order->id,
                 'status' => $response->status(),
                 'error' => $error['error'] ?? $error,
@@ -364,7 +364,7 @@ class EvotorService
             ];
 
         } catch (\Exception $e) {
-            Log::error('Evotor: исключение при создании чека', [
+            SiteLogger::error('Evotor: исключение при создании чека', [
                 'order_id' => $order->id,
                 'error' => $e->getMessage(),
             ]);
@@ -388,7 +388,7 @@ class EvotorService
         try {
             $token = $this->getAuthToken($store);
             if (!$token) {
-                Log::error('Evotor: не удалось получить токен для проверки статуса', [
+                SiteLogger::error('Evotor: не удалось получить токен для проверки статуса', [
                     'store_id' => $store->id,
                     'uuid' => $uuid,
                 ]);
@@ -411,7 +411,7 @@ class EvotorService
                 return $this->checkReceiptStatus($store, $uuid);
             }
 
-            Log::error('Evotor: ошибка при проверке статуса документа', [
+            SiteLogger::error('Evotor: ошибка при проверке статуса документа', [
                 'store_id' => $store->id,
                 'uuid' => $uuid,
                 'status' => $response->status(),
@@ -421,7 +421,7 @@ class EvotorService
             return null;
 
         } catch (\Exception $e) {
-            Log::error('Evotor: исключение при проверке статуса', [
+            SiteLogger::error('Evotor: исключение при проверке статуса', [
                 'uuid' => $uuid,
                 'error' => $e->getMessage(),
             ]);

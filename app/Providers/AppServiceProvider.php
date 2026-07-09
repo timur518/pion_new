@@ -7,8 +7,8 @@ use App\Support\Logger\Widgets\ActivityTrendChartWidget;
 use App\Support\Logger\Widgets\HighRiskActionsChartWidget;
 use App\Support\Logger\Widgets\TopEventsChartWidget;
 use App\Support\Logger\Widgets\TopUsersChartWidget;
+use App\Support\Logger\SiteLogger;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\Log;
 use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
@@ -40,12 +40,12 @@ class AppServiceProvider extends ServiceProvider
         $tempDir = storage_path('framework/php-tmp');
 
         if (!is_dir($tempDir) && !mkdir($tempDir, 0755, true) && !is_dir($tempDir)) {
-            Log::error('Не удалось создать временную директорию PHP', ['path' => $tempDir]);
+            SiteLogger::error('Не удалось создать временную директорию PHP', ['path' => $tempDir]);
             return;
         }
 
         if (!is_writable($tempDir)) {
-            Log::error('Временная директория PHP недоступна для записи', ['path' => $tempDir]);
+            SiteLogger::error('Временная директория PHP недоступна для записи', ['path' => $tempDir]);
             return;
         }
 

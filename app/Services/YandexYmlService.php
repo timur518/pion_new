@@ -6,6 +6,7 @@ use App\Models\City;
 use App\Models\Product;
 use App\Models\SiteSetting;
 use App\Models\Store;
+use App\Support\Logger\SiteLogger;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -47,7 +48,7 @@ class YandexYmlService
                 ->first();
 
             if (!$store) {
-                \Log::warning("YML: Не найдено активного магазина для {$city->name}");
+                SiteLogger::warning("YML: Не найдено активного магазина для {$city->name}");
                 return false;
             }
 
@@ -65,11 +66,11 @@ class YandexYmlService
 
             Storage::disk('public')->put($filepath, $xml);
 
-            \Log::info("YML файл сгенерирован для города: {$city->name}");
+            SiteLogger::info("YML файл сгенерирован для города: {$city->name}");
             return true;
 
         } catch (\Exception $e) {
-            \Log::error("YML: Ошибка при генерации файла для города {$city->name}: " . $e->getMessage());
+            SiteLogger::error("YML: Ошибка при генерации файла для города {$city->name}: " . $e->getMessage());
             return false;
         }
     }
@@ -270,4 +271,3 @@ class YandexYmlService
         }
     }
 }
-

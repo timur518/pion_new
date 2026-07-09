@@ -234,6 +234,14 @@ class ActivityDiffTranslator
         'Lockout' => 'Блокировка',
         'Password Reset' => 'Сброс пароля',
         'Two Factor Recovery' => 'Двухфакторное восстановление',
+        'Debug' => 'Отладка',
+        'Info' => 'Информация',
+        'Notice' => 'Уведомление',
+        'Warning' => 'Предупреждение',
+        'Error' => 'Ошибка',
+        'Critical' => 'Критическая ошибка',
+        'Alert' => 'Тревога',
+        'Emergency' => 'Авария',
     ];
 
     /**

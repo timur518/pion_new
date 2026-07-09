@@ -8,8 +8,8 @@ use App\Models\Order;
 use App\Models\Store;
 use App\Models\OrderSetting;
 use App\Models\User;
+use App\Support\Logger\SiteLogger;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 
 class TelegramService
 {
@@ -48,7 +48,7 @@ class TelegramService
         $token = $this->getBotToken();
 
         if (!$token) {
-            Log::warning('Telegram bot token не настроен');
+            SiteLogger::warning('Telegram bot token не настроен');
             return false;
         }
 
@@ -72,7 +72,7 @@ class TelegramService
                 return true;
             }
 
-            Log::error('Ошибка отправки Telegram сообщения', [
+            SiteLogger::error('Ошибка отправки Telegram сообщения', [
                 'chat_id' => $chatId,
                 'error_code' => $response->json('error_code'),
                 'description' => $response->json('description'),
@@ -80,7 +80,7 @@ class TelegramService
 
             return false;
         } catch (\Exception $e) {
-            Log::error('Исключение при отправке Telegram сообщения', [
+            SiteLogger::error('Исключение при отправке Telegram сообщения', [
                 'chat_id' => $chatId,
                 'error' => $e->getMessage(),
             ]);
@@ -191,7 +191,7 @@ class TelegramService
         $chatId = Store::find($storeId)->telegram_chat_id;
 
         if (!$chatId) {
-            Log::warning('Telegram chat_id не найден для заказа', ['order_id' => $order->id]);
+            SiteLogger::warning('Telegram chat_id не найден для заказа', ['order_id' => $order->id]);
             return false;
         }
 
@@ -240,7 +240,7 @@ class TelegramService
         $chatIds = $settings?->telegram_chat_ids;
 
         if (!$chatIds) {
-            Log::warning('Telegram chat_ids не настроены для уведомлений о регистрации');
+            SiteLogger::warning('Telegram chat_ids не настроены для уведомлений о регистрации');
             return false;
         }
 
@@ -276,7 +276,7 @@ class TelegramService
         $chatId = $order->store?->telegram_chat_id;
 
         if (!$chatId) {
-            Log::warning('Telegram chat_id не найден для уведомления о создании заказа', ['order_id' => $order->id]);
+            SiteLogger::warning('Telegram chat_id не найден для уведомления о создании заказа', ['order_id' => $order->id]);
             return false;
         }
 
@@ -352,7 +352,7 @@ class TelegramService
         $chatId = Store::find($storeId)->telegram_chat_id;
 
         if (!$chatId) {
-            Log::warning('Telegram chat_id не найден для отменённого заказа', ['order_id' => $order->id]);
+            SiteLogger::warning('Telegram chat_id не найден для отменённого заказа', ['order_id' => $order->id]);
             return false;
         }
 

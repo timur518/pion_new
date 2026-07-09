@@ -4,8 +4,8 @@ namespace App\Console\Commands;
 
 use App\Models\Order;
 use App\Services\TelegramService;
+use App\Support\Logger\SiteLogger;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Log;
 
 class NotifyOverdueOrders extends Command
 {
@@ -112,7 +112,7 @@ class NotifyOverdueOrders extends Command
             } catch (\Exception $e) {
                 $errorCount++;
                 $this->error("  ✗ Магазин #{$storeId}: {$e->getMessage()}");
-                Log::error('NotifyOverdueOrders error', [
+                SiteLogger::error('NotifyOverdueOrders error', [
                     'store_id' => $storeId,
                     'error' => $e->getMessage(),
                 ]);
@@ -124,4 +124,3 @@ class NotifyOverdueOrders extends Command
         return Command::SUCCESS;
     }
 }
-

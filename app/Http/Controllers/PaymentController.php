@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Services\YooKassaService;
+use App\Support\Logger\SiteLogger;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 
 class PaymentController extends Controller
 {
@@ -24,14 +24,14 @@ class PaymentController extends Controller
         $orderId = $request->query('orderId');
         
         if (!$orderId) {
-            Log::warning('Payment return: orderId not provided');
+            SiteLogger::warning('Payment return: orderId not provided');
             return $this->redirectToSite();
         }
 
         $order = Order::find($orderId);
         
         if (!$order) {
-            Log::warning('Payment return: order not found', ['orderId' => $orderId]);
+            SiteLogger::warning('Payment return: order not found', ['orderId' => $orderId]);
             return $this->redirectToSite();
         }
 
@@ -61,7 +61,7 @@ class PaymentController extends Controller
                     }
                 }
             } catch (\Exception $e) {
-                Log::error('Payment return: failed to get payment status', [
+                SiteLogger::error('Payment return: failed to get payment status', [
                     'orderId' => $orderId,
                     'paymentId' => $order->payment_id,
                     'error' => $e->getMessage()
@@ -88,4 +88,3 @@ class PaymentController extends Controller
         return redirect($url);
     }
 }
-

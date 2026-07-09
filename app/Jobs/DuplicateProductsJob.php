@@ -3,13 +3,13 @@
 namespace App\Jobs;
 
 use App\Services\ProductDuplicationService;
+use App\Support\Logger\SiteLogger;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
 
 class DuplicateProductsJob implements ShouldQueue
 {
@@ -37,7 +37,7 @@ class DuplicateProductsJob implements ShouldQueue
                 $this->userId,
             );
 
-            Log::info('Дублирование продуктов завершено', [
+            SiteLogger::info('Дублирование продуктов завершено', [
                 'source_city_id' => $this->sourceCityId,
                 'target_city_id' => $this->targetCityId,
                 'result' => $result,
@@ -51,7 +51,7 @@ class DuplicateProductsJob implements ShouldQueue
                 'error' => $e->getMessage(),
             ]), now()->addMinutes(10));
 
-            Log::error('Дублирование продуктов ОШИБКА', [
+            SiteLogger::error('Дублирование продуктов ОШИБКА', [
                 'source_city_id' => $this->sourceCityId,
                 'target_city_id' => $this->targetCityId,
                 'error' => $e->getMessage(),

@@ -4,8 +4,8 @@ namespace App\Services;
 
 use App\Models\Order;
 use App\Models\Store;
+use App\Support\Logger\SiteLogger;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 
 class YandexPayService
 {
@@ -133,7 +133,7 @@ class YandexPayService
             }
 
             $errorBody = $response->json();
-            Log::error('Yandex Pay createPayment: ошибка API', [
+            SiteLogger::error('Yandex Pay createPayment: ошибка API', [
                 'order_id' => $order->id,
                 'status' => $response->status(),
                 'response' => $errorBody,
@@ -145,7 +145,7 @@ class YandexPayService
             ];
 
         } catch (\Exception $e) {
-            Log::error('Yandex Pay createPayment error', [
+            SiteLogger::error('Yandex Pay createPayment error', [
                 'order_id' => $order->id,
                 'error' => $e->getMessage(),
             ]);
@@ -175,7 +175,7 @@ class YandexPayService
 
             return null;
         } catch (\Exception $e) {
-            Log::error('Yandex Pay getOrder error', [
+            SiteLogger::error('Yandex Pay getOrder error', [
                 'order_id' => $orderId,
                 'error' => $e->getMessage(),
             ]);
@@ -200,7 +200,7 @@ class YandexPayService
 
             return $response->successful();
         } catch (\Exception $e) {
-            Log::error('Yandex Pay cancelOrder error', [
+            SiteLogger::error('Yandex Pay cancelOrder error', [
                 'order_id' => $orderId,
                 'error' => $e->getMessage(),
             ]);
@@ -227,7 +227,7 @@ class YandexPayService
 
             return $response->successful();
         } catch (\Exception $e) {
-            Log::error('Yandex Pay refundOrder error', [
+            SiteLogger::error('Yandex Pay refundOrder error', [
                 'order_id' => $orderId,
                 'error' => $e->getMessage(),
             ]);
@@ -252,7 +252,7 @@ class YandexPayService
                 $payload = $this->decodeWebhookPayload($payload);
 
                 if (!$payload) {
-                    Log::error('Yandex Pay webhook: не удалось декодировать raw payload');
+                    SiteLogger::error('Yandex Pay webhook: не удалось декодировать raw payload');
                     return null;
                 }
             }
@@ -260,7 +260,7 @@ class YandexPayService
             $event = $payload['event'] ?? null;
 
             if (!$event) {
-                Log::error('Yandex Pay webhook: отсутствует поле event');
+                SiteLogger::error('Yandex Pay webhook: отсутствует поле event');
                 return null;
             }
 
@@ -273,7 +273,7 @@ class YandexPayService
                 'merchant_id' => $payload['merchantId'] ?? null,
             ];
         } catch (\Exception $e) {
-            Log::error('Yandex Pay webhook parse error', [
+            SiteLogger::error('Yandex Pay webhook parse error', [
                 'error' => $e->getMessage(),
             ]);
             return null;

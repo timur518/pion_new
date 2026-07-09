@@ -4,8 +4,8 @@ namespace App\Services;
 
 use App\Mail\GuestRegistrationMail;
 use App\Models\User;
+use App\Support\Logger\SiteLogger;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class GuestRegistrationService
@@ -64,7 +64,7 @@ class GuestRegistrationService
         // Отправляем Telegram уведомление о новой регистрации
         $this->sendTelegramNotification($user);
 
-        Log::info('Зарегистрирован пользователь при оформлении заказа', [
+        SiteLogger::info('Зарегистрирован пользователь при оформлении заказа', [
             'user_id' => $user->id,
             'email' => $email,
             'phone' => $phone,
@@ -100,7 +100,7 @@ class GuestRegistrationService
 //                'email' => $user->email,
 //            ]);
         } catch (\Exception $e) {
-            Log::error('Ошибка отправки email о регистрации', [
+            SiteLogger::error('Ошибка отправки email о регистрации', [
                 'user_id' => $user->id,
                 'email' => $user->email,
                 'error' => $e->getMessage(),
@@ -117,11 +117,10 @@ class GuestRegistrationService
             $telegramService = app(TelegramService::class);
             $telegramService->sendNewUserRegistrationNotification($user);
         } catch (\Exception $e) {
-            Log::error('Ошибка отправки телеграм уведомления о регистрации', [
+            SiteLogger::error('Ошибка отправки телеграм уведомления о регистрации', [
                 'user_id' => $user->id,
                 'error' => $e->getMessage(),
             ]);
         }
     }
 }
-

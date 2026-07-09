@@ -6,7 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
+use App\Support\Logger\SiteLogger;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -153,7 +153,7 @@ class PrerenderMiddleware
                     ->header('X-Prerender', 'true');
             }
         } catch (\Exception $e) {
-            Log::warning('Prerender: сервер не ответил, отдаём SPA', [
+            SiteLogger::warning('Prerender: сервер не ответил, отдаём SPA', [
                 'url' => $renderUrl,
                 'error' => class_basename($e) . ': ' . $e->getMessage(),
             ]);
