@@ -156,6 +156,7 @@ class YandexAuthController extends Controller
                 'code' => $code,
                 'client_id' => config('services.yandex.client_id'),
                 'client_secret' => config('services.yandex.client_secret'),
+                'redirect_uri' => config('services.yandex.redirect'),
             ]);
 
             if ($tokenResponse->successful()) {
@@ -165,6 +166,10 @@ class YandexAuthController extends Controller
             $responseData = $tokenResponse->json();
             $errorDescription = $responseData['error_description'] ?? 'Unknown error';
             $errorCode = $responseData['error'] ?? 'unknown';
+
+            if ($this->isExpectedInvalidGrant($errorCode, $errorDescription)) {
+                return null;
+            }
 
             SiteLogger::warning('Yandex OAuth: ошибка получения токена', [
                 'status' => $tokenResponse->status(),
@@ -182,6 +187,19 @@ class YandexAuthController extends Controller
 
             return null;
         }
+    }
+
+    private function isExpectedInvalidGrant(string $errorCode, string $errorDescription): bool
+    {
+        if ($errorCode !== 'invalid_grant') {
+            return false;
+        }
+
+        $description = mb_strtolower($errorDescription);
+
+        return str_contains($description, 'code has expired')
+            || str_contains($description, 'code expired')
+            || str_contains($description, 'already used');
     }
 
     private function resolveEmail(?string $email, ?string $phone, string|int $yandexId): string

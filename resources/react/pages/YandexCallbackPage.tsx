@@ -30,6 +30,7 @@ const YandexCallbackPage: React.FC = () => {
         }
 
         processedRef.current = true;
+        window.history.replaceState(null, '', window.location.pathname);
 
         const cityId = CookieManager.getCityId();
         loginWithYandex(code, cityId)
