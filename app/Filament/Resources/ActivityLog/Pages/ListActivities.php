@@ -4,8 +4,6 @@ namespace App\Filament\Resources\ActivityLog\Pages;
 
 use App\Support\Logger\Widgets\ActivityOverviewWidget;
 use App\Support\Logger\Widgets\ActivityTrendChartWidget;
-use App\Support\Logger\Widgets\HighRiskActionsChartWidget;
-use App\Support\Logger\Widgets\TopEventsChartWidget;
 use App\Support\Logger\Widgets\TopUsersChartWidget;
 use App\Filament\Resources\ActivityLog\ActivityLogResource;
 use Filament\Actions\ActionGroup;
@@ -41,8 +39,6 @@ class ListActivities extends BaseListActivities
             ActivityOverviewWidget::make(['days' => $days]),
             ActivityTrendChartWidget::make(['days' => $days]),
             TopUsersChartWidget::make(['days' => $days, 'limit' => $limit]),
-            TopEventsChartWidget::make(['days' => $days, 'limit' => $limit]),
-            HighRiskActionsChartWidget::make(['days' => $days, 'limit' => $limit]),
         ];
     }
 
