@@ -6,6 +6,7 @@ use App\Enums\VatCode;
 use App\Models\Order;
 use App\Models\Store;
 use App\Support\Logger\SiteLogger;
+use Illuminate\Http\Client\Response as HttpResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
@@ -351,16 +352,24 @@ class EvotorService
                 return $this->createReceipt($order, $store);
             }
 
-            $error = $response->json();
-            SiteLogger::error('Evotor: ошибка при создании чека', [
-                'order_id' => $order->id,
-                'status' => $response->status(),
-                'error' => $error['error'] ?? $error,
-            ]);
+            $errorText = $this->logApiFailure(
+                message: 'Evotor: ошибка при создании чека',
+                order: $order,
+                store: $store,
+                response: $response,
+                operation: $operation,
+                externalId: $receiptData['external_id'] ?? null,
+                requestPayload: [
+                    'payment_address' => $receiptData['receipt']['company']['payment_address'] ?? null,
+                    'client_phone' => $receiptData['receipt']['client']['phone'] ?? null,
+                    'items_count' => count($receiptData['receipt']['items'] ?? []),
+                    'total' => $receiptData['receipt']['total'] ?? null,
+                ],
+            );
 
             return [
                 'success' => false,
-                'error' => $error['error']['text'] ?? $error['message'] ?? 'Ошибка Evotor API',
+                'error' => $errorText,
             ];
 
         } catch (\Exception $e) {
@@ -415,7 +424,8 @@ class EvotorService
                 'store_id' => $store->id,
                 'uuid' => $uuid,
                 'status' => $response->status(),
-                'error' => $response->json(),
+                'response_body' => $response->body(),
+                'response_json' => $response->json(),
             ]);
 
             return null;
@@ -438,5 +448,38 @@ class EvotorService
             && !empty($store->evotor_group_id)
             && !empty($store->evotor_login)
             && !empty($store->evotor_password);
+    }
+
+    private function logApiFailure(
+        string $message,
+        Order $order,
+        Store $store,
+        HttpResponse $response,
+        string $operation,
+        ?string $externalId = null,
+        array $requestPayload = [],
+    ): string {
+        $responseBody = $response->body();
+        $responseJson = $response->json();
+        $errorText = data_get($responseJson, 'error.text')
+            ?? data_get($responseJson, 'error.description')
+            ?? data_get($responseJson, 'message')
+            ?? data_get($responseJson, 'error')
+            ?? 'Ошибка Evotor API';
+
+        SiteLogger::error($message, [
+            'order_id' => $order->id,
+            'order_number' => $order->order_number,
+            'store_id' => $store->id,
+            'operation' => $operation,
+            'external_id' => $externalId,
+            'status' => $response->status(),
+            'error_text' => $errorText,
+            'response_body' => $responseBody,
+            'response_json' => $responseJson,
+            'request' => $requestPayload,
+        ]);
+
+        return $errorText;
     }
 }
