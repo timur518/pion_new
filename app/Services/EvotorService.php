@@ -113,18 +113,17 @@ class EvotorService
     {
         $store = $order->store;
 
-        // Позиции товаров
-        $items = [];
+        $vatCode = $this->getVatCodeForEvotor($store->vat_code);
+        $productItems = [];
+
         foreach ($order->items as $item) {
-            $itemTotal = round($item->price * $item->quantity, 2);
+            $quantity = (int) $item->quantity;
+            $itemTotal = round((float) $item->total, 2);
 
-            // Получаем VAT код из настроек магазина
-            $vatCode = $this->getVatCodeForEvotor($store->vat_code);
-
-            $items[] = [
-                'name' => mb_substr($item->product->name, 0, 256),
+            $productItems[] = [
+                'name' => mb_substr($item->product->name ?? $item->product_name, 0, 256),
                 'price' => round($item->price, 2),
-                'quantity' => round($item->quantity, 3),
+                'quantity' => $quantity,
                 'measure' => 0, // 0 = шт (штука)
                 'sum' => $itemTotal,
                 'payment_method' => 'full_payment',
@@ -135,16 +134,20 @@ class EvotorService
             ];
         }
 
-        // Доставка как отдельная позиция, если есть
-        if ($order->delivery_cost > 0) {
-            $vatCode = $this->getVatCodeForEvotor($store->vat_code);
+        $deliveryCost = round((float) $order->delivery_cost, 2);
+        $targetProductTotal = max(0.0, round((float) $order->total - max($deliveryCost, 0.0), 2));
+        $productItems = $this->alignProductItemsToTargetTotal($productItems, $targetProductTotal);
 
+        $items = $productItems;
+
+        // Доставка как отдельная позиция, если есть
+        if ($deliveryCost > 0) {
             $items[] = [
                 'name' => 'Доставка',
-                'price' => round($order->delivery_cost, 2),
+                'price' => $deliveryCost,
                 'quantity' => 1,
                 'measure' => 0,
-                'sum' => round($order->delivery_cost, 2),
+                'sum' => $deliveryCost,
                 'payment_method' => 'full_payment',
                 'payment_object' => 4, // 4 = услуга
                 'vat' => [
@@ -153,11 +156,16 @@ class EvotorService
             ];
         }
 
+        $receiptTotal = round(array_sum(array_map(
+            static fn (array $line): float => (float) ($line['sum'] ?? 0),
+            $items
+        )), 2);
+
         // Платежи (всегда 1 платеж электронный)
         $payments = [
             [
                 'type' => 1, // 1 = электронный платеж
-                'sum' => round($order->total, 2),
+                'sum' => $receiptTotal,
             ],
         ];
 
@@ -184,11 +192,49 @@ class EvotorService
                 'cashier_inn' => $store->inn ?? '',
                 'items' => $items,
                 'payments' => $payments,
-                'total' => round($order->total, 2),
+                'total' => $receiptTotal,
                 'internet' => true,
                 //'timezone' => 3, // Moscow
             ],
         ];
+    }
+
+    /**
+     * @param array<int, array{name:string,price:float,quantity:int,measure:int,sum:float,payment_method:string,payment_object:int,vat:array{type:string}}> $items
+     * @return array<int, array{name:string,price:float,quantity:int,measure:int,sum:float,payment_method:string,payment_object:int,vat:array{type:string}}>
+     */
+    private function alignProductItemsToTargetTotal(array $items, float $targetTotal): array
+    {
+        if ($items === []) {
+            return $items;
+        }
+
+        $baseTotal = round(array_sum(array_map(
+            static fn (array $line): float => (float) ($line['sum'] ?? 0),
+            $items
+        )), 2);
+
+        if ($baseTotal <= 0 || abs($baseTotal - $targetTotal) < 0.01) {
+            return $items;
+        }
+
+        $remaining = $targetTotal;
+        $lastIndex = array_key_last($items);
+
+        foreach ($items as $index => &$line) {
+            $quantity = max(1, (int) ($line['quantity'] ?? 1));
+            $lineSum = $index === $lastIndex
+                ? round($remaining, 2)
+                : round($targetTotal * ((float) $line['sum'] / $baseTotal), 2);
+
+            $remaining = round($remaining - $lineSum, 2);
+            $line['quantity'] = $quantity;
+            $line['sum'] = $lineSum;
+            $line['price'] = round($lineSum / $quantity, 2);
+        }
+        unset($line);
+
+        return $items;
     }
 
     /**
