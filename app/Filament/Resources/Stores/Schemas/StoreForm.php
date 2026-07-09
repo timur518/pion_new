@@ -304,7 +304,8 @@ class StoreForm
                                         'patent' => 'Патент',
                                     ])
                                     ->default('usn_income_outcome')
-                                    ->placeholder('Выберите систему налогообложения'),
+                                    ->placeholder('Выберите систему налогообложения')
+                                    ->helperText('Поле обязательно, если подключаете ЭВОТОР!'),
 
                                 // ЮКасса
                                 Section::make('ЮКасса')
