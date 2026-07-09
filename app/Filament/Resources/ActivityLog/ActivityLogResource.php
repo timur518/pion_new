@@ -8,7 +8,6 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Tables\Columns\TextColumn;
 use Illuminate\Database\Eloquent\Model;
 use MrAdder\FilamentLogger\Resources\ActivityResource\Pages\ViewActivity;
-use MrAdder\FilamentLogger\Resources\ActivityResource\Support\ActivityResourceTableOptions;
 use MrAdder\FilamentLogger\Resources\ActivityResourceV4;
 
 class ActivityLogResource extends ActivityResourceV4
@@ -58,29 +57,34 @@ class ActivityLogResource extends ActivityResourceV4
     protected static function getTableColumns(): array
     {
         return [
-            TextColumn::make('causer.name')
-                ->label(static::resourceLabel('user')),
-
-            TextColumn::make('log_name')
-                ->badge()
-                ->colors(ActivityResourceTableOptions::logNameColors())
-                ->label(static::resourceLabel('type'))
-                ->formatStateUsing(fn (?string $state): string => static::formatTitleCaseState($state))
-                ->sortable(),
-
             TextColumn::make('properties.source')
                 ->label(static::resourceLabel('source'))
                 ->badge()
                 ->formatStateUsing(fn (?string $state): string => $state ? ActivityDiffTranslator::translateField($state) : '-'),
 
-            TextColumn::make('subject_type')
-                ->label(static::resourceLabel('subject'))
-                ->formatStateUsing(fn ($state, Model $record): string => static::formatSubjectState($state, $record)),
+            TextColumn::make('causer.name')
+                ->label(static::resourceLabel('user') . ' / ' . static::resourceLabel('type'))
+                ->formatStateUsing(function (?string $state, Model $record): string {
+                    $user = $state ?: '-';
+                    $type = static::formatTitleCaseState($record->log_name);
 
-            TextColumn::make('event')
-                ->label(static::resourceLabel('event'))
-                ->formatStateUsing(fn (?string $state): string => ActivityDiffTranslator::translateEvent($state))
+                    return $user . ' · ' . $type;
+                })
                 ->sortable(),
+
+            TextColumn::make('subject_type')
+                ->label(static::resourceLabel('subject') . ' / ' . static::resourceLabel('event'))
+                ->formatStateUsing(function ($state, Model $record): string {
+                    $subject = static::formatSubjectState($state, $record);
+                    $event = ActivityDiffTranslator::translateEvent($record->event);
+
+                    return $subject . ' · ' . $event;
+                })
+                ->sortable(),
+
+            TextColumn::make('description')
+                ->label(static::resourceLabel('description'))
+                ->wrap(),
 
             TextColumn::make('created_at')
                 ->label(static::resourceLabel('logged_at'))
