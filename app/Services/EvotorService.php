@@ -176,12 +176,12 @@ class EvotorService
                 ],
                 'company' => [
                     'email' => $store->email ?? config('mail.from.address', 'noreply@pionflo.ru'),
-                    'sno' => 'osn', // осн = общая система налогообложения
+                    //'sno' => '',
                     'inn' => $store->inn ?? '',
-                    'payment_address' => $store->address ?? config('app.url'),
+                    'payment_address' => config('app.url'),
                 ],
                 'cashier_inn' => $store->inn ?? '',
-                'cashier' => $store->legal_name ?? 'Shop System',
+                //'cashier' => $store->legal_name ?? 'Shop System',
                 'items' => $items,
                 'payments' => $payments,
                 'total' => round($order->total, 2),
@@ -193,7 +193,7 @@ class EvotorService
 
     /**
      * Преобразование VatCode enum в строку для Evotor API
-     * 
+     *
      * Маппинг между internal VAT codes (integer) и Evotor API codes (string):
      * 1  (NO_VAT)       → без НДС
      * 2  (VAT_0)        → vat0
@@ -232,10 +232,10 @@ class EvotorService
 
     /**
      * Рассчитать сумму НДС
-     * 
+     *
      * Для простых ставок (0%, 5%, 7%, 10%, 20%, 22%):
      *   НДС = (Сумма * Ставка) / (100 + Ставка)
-     * 
+     *
      * Для расчетных ставок (5/105, 7/107, 10/110, 20/120, 22/122):
      *   Используется коэффициент напрямую
      */
