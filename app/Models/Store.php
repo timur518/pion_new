@@ -50,6 +50,7 @@ class Store extends Model
         'evotor_login',
         'evotor_password',
         'evotor_token',
+        'sno',
         'vat_code',
         'is_active',
         'sort_order',

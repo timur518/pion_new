@@ -293,8 +293,18 @@ class StoreForm
                                 Select::make('vat_code')
                                     ->label('Ставка НДС')
                                     ->options(VatCode::options())
-                                    ->placeholder('Выберите ставку НДС')
-                                    ->columnSpanFull(),
+                                    ->placeholder('Выберите ставку НДС'),
+                                Select::make('sno')
+                                    ->label('Система налогообложения')
+                                    ->options([
+                                        'osn' => 'ОСН',
+                                        'usn_income' => 'УСН (доход)',
+                                        'usn_income_outcome' => 'УСН (доход-расход)',
+                                        'esn' => 'ЕСХН',
+                                        'patent' => 'Патент',
+                                    ])
+                                    ->default('usn_income_outcome')
+                                    ->placeholder('Выберите систему налогообложения'),
 
                                 // ЮКасса
                                 Section::make('ЮКасса')
