@@ -178,6 +178,7 @@ class EvotorService
                 'company' => [
                     'email' => $store->email ?? config('mail.from.address', 'noreply@pionflo.ru'),
                     'inn' => $store->inn ?? '',
+                    'sno' => '',
                     'payment_address' => config('app.url'),
                 ],
                 'cashier_inn' => $store->inn ?? '',
