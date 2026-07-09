@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Models\Order;
 use App\Services\EvotorService;
 use App\Support\Logger\SiteLogger;
+use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -58,14 +59,14 @@ class EvotorReceiptCheckJob implements ShouldQueue
             return;
         }
 
-        $documentStatus = $status['documentStatus'] ?? null;
+        $documentStatus = $this->normalizeStatus($status);
 
         // Обработка различных статусов
         match ($documentStatus) {
             'READY' => $this->handleSuccess($order, $status),
             'FAILED' => $this->handleFailure($order, $status),
             'PROCESSING' => $this->handleProcessing(),
-            default => $this->handleProcessing(), // PENDING, SEND_WAIT, и т.д.
+            default => $this->handleProcessing(), // PENDING, SEND_WAIT, WAIT и т.д.
         };
     }
 
@@ -74,10 +75,13 @@ class EvotorReceiptCheckJob implements ShouldQueue
      */
     private function handleSuccess(Order $order, array $status): void
     {
+        $fiscalizedAt = $this->extractFiscalizedAt($status);
+        $receiptId = $this->extractReceiptId($status);
+
         $this->updateTargetFields($order, [
-            'receipt_id' => $status['id'] ?? null,
+            'receipt_id' => $receiptId,
             'receipt_uuid' => $status['uuid'] ?? null,
-            'fiscalized_at' => now(),
+            'fiscalized_at' => $fiscalizedAt ?? now(),
             'error' => null,
         ]);
 
@@ -96,7 +100,7 @@ class EvotorReceiptCheckJob implements ShouldQueue
         $errorText = $status['error']['text'] ?? 'Ошибка при фискализации';
 
         $this->updateTargetFields($order, [
-            'receipt_id' => $status['id'] ?? null,
+            'receipt_id' => $this->extractReceiptId($status),
             'receipt_uuid' => $status['uuid'] ?? null,
             'error' => $errorText,
         ]);
@@ -122,6 +126,39 @@ class EvotorReceiptCheckJob implements ShouldQueue
                 'order_id' => $this->orderId,
                 'uuid' => $this->receiptUuid,
             ]);
+        }
+    }
+
+    private function normalizeStatus(array $status): ?string
+    {
+        $rawStatus = strtoupper((string) ($status['documentStatus'] ?? $status['status'] ?? ''));
+
+        return match ($rawStatus) {
+            'DONE' => 'READY',
+            'FAIL' => 'FAILED',
+            'WAIT' => 'PROCESSING',
+            default => $rawStatus !== '' ? $rawStatus : null,
+        };
+    }
+
+    private function extractReceiptId(array $status): ?string
+    {
+        $value = $status['id'] ?? data_get($status, 'payload.fiscal_document_number');
+
+        return $value !== null ? (string) $value : null;
+    }
+
+    private function extractFiscalizedAt(array $status): ?Carbon
+    {
+        $receiptDateTime = data_get($status, 'payload.receipt_datetime');
+        if (!is_string($receiptDateTime) || $receiptDateTime === '') {
+            return null;
+        }
+
+        try {
+            return Carbon::createFromFormat('d.m.Y H:i:s', $receiptDateTime);
+        } catch (\Throwable) {
+            return null;
         }
     }
 

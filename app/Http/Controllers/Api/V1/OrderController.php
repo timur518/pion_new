@@ -919,7 +919,13 @@ class OrderController extends Controller
                 return response()->json(['status' => 'success']);
             }
 
-            $documentStatus = $payload['documentStatus'] ?? $payload['status'] ?? null;
+            $documentStatus = strtoupper((string) ($payload['documentStatus'] ?? $payload['status'] ?? ''));
+            $documentStatus = match ($documentStatus) {
+                'DONE' => 'READY',
+                'FAIL' => 'FAILED',
+                'WAIT' => 'PROCESSING',
+                default => $documentStatus,
+            };
             $operationStatus = $payload['operation']['status'] ?? null;
             $operationType = $payload['operation']['operationType'] ?? null;
 
@@ -934,7 +940,7 @@ class OrderController extends Controller
             switch ($documentStatus) {
                 case 'READY':
                     $order->update([
-                        'evotor_receipt_id' => $payload['id'] ?? null,
+                        'evotor_receipt_id' => $payload['id'] ?? data_get($payload, 'payload.fiscal_document_number'),
                         'evotor_fiscalized_at' => now(),
                         'evotor_error' => null,
                     ]);
@@ -943,7 +949,7 @@ class OrderController extends Controller
                 case 'FAILED':
                     $errorText = $payload['error']['text'] ?? 'Ошибка при фискализации';
                     $order->update([
-                        'evotor_receipt_id' => $payload['id'] ?? null,
+                        'evotor_receipt_id' => $payload['id'] ?? data_get($payload, 'payload.fiscal_document_number'),
                         'evotor_error' => $errorText,
                     ]);
                     break;
