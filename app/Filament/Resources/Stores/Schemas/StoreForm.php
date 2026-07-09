@@ -304,8 +304,7 @@ class StoreForm
                                         'patent' => 'Патент',
                                     ])
                                     ->default('usn_income_outcome')
-                                    ->placeholder('Выберите систему налогообложения')
-                                    ->required(),
+                                    ->placeholder('Выберите систему налогообложения'),
 
                                 // ЮКасса
                                 Section::make('ЮКасса')
