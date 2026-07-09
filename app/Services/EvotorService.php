@@ -404,8 +404,10 @@ class EvotorService
             }
 
             $response = Http::withHeaders([
+                'Token' => $token,
+                'Content-Type' => 'application/json; charset=utf-8',
             ])->get(
-                self::API_BASE_URL . '/' . $store->evotor_group_id . '/' . $uuid . '?token=' . urlencode($token)
+                self::API_BASE_URL . '/' . $store->evotor_group_id . '/report/' . $uuid
             );
 
             if ($response->successful()) {

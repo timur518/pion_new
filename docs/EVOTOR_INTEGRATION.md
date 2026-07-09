@@ -47,7 +47,7 @@
   - Обработка 401: переполучение токена
   
 - `checkReceiptStatus(Store $store, string $uuid): ?array`
-  - Опрос статуса документа по UUID
+  - Опрос результата обработки документа по UUID
   - Вернет полную информацию о статусе
   
 - `getVatCodeForEvotor(VatCode $vatCode): string`
@@ -76,7 +76,7 @@
 **Создана** - фоновая задача для опроса статуса:
 
 **Логика:**
-- Опрашивает статус чека каждые 5 секунд
+- Опрашивает результат обработки чека каждые 5 секунд
 - Максимум 60 попыток (~5 минут)
 - При статусе `READY` → сохраняет receipt_id и время
 - При статусе `FAILED` → сохраняет ошибку
@@ -164,7 +164,7 @@ Route::post('/evotor/webhook', [OrderController::class, 'evotorWebhook'])
    ↓
 6. EvotorReceiptCheckJob::dispatch() - запускается фоновая задача
    ├─ Опрашивает статус каждые 5 сек
-   ├─ Проверяет documentStatus
+   ├─ Проверяет status/documentStatus
    ├─ При READY → сохраняет receipt_id и evotor_fiscalized_at
    ├─ При FAILED → сохраняет evotor_error
    └─ Max 60 попыток (~5 минут)
