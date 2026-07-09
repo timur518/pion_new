@@ -314,7 +314,7 @@
                                 class="fi-in-activity-diff-cell fi-in-activity-diff-field"
                                 data-label="Поле"
                             >
-                                {{ ActivityDiffTranslator::translateField($row['field']) }}
+                                {{ ActivityDiffTranslator::translatePropertyPath($row['field']) }}
                             </div>
 
                             @foreach (['old', 'new'] as $column)
@@ -360,12 +360,12 @@
                     @foreach ($metadata as $item)
                         <div class="fi-in-activity-diff-metadata-row">
                             <div class="fi-in-activity-diff-metadata-key">
-                                {{ ActivityDiffTranslator::translateField($item['field']) }}
+                                {{ ActivityDiffTranslator::translatePropertyPath($item['field']) }}
                             </div>
 
                             <div
                                 class="fi-in-activity-diff-metadata-value {{ $item['value']['empty'] ? 'fi-in-activity-diff-empty' : '' }}"
-                                data-label="{{ $item['field'] }}"
+                                data-label="{{ ActivityDiffTranslator::translatePropertyPath($item['field']) }}"
                             >
                                 @if ($item['value']['expandable'])
                                     <details>

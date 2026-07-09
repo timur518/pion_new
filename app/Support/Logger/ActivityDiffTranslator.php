@@ -129,6 +129,12 @@ class ActivityDiffTranslator
         'deleted_at' => 'Дата удаления',
         'email_verified_at' => 'Email подтверждён',
         'remember_token' => 'Токен',
+        'level' => 'Уровень',
+        'channel' => 'Канал',
+        'context' => 'Контекст',
+        'body' => 'Тело ответа',
+        'error_code' => 'Код ошибки',
+        'error_description' => 'Описание ошибки',
     ];
 
     /**
@@ -155,14 +161,40 @@ class ActivityDiffTranslator
      */
     public static function translateField(string $field): string
     {
-        $leaf = str_contains($field, '.') ? \Illuminate\Support\Str::afterLast($field, '.') : $field;
-        $label = static::$fieldLabels[$leaf] ?? null;
+        $label = static::labelForPath($field);
 
         if ($label) {
-            return "{$label}"; // ({$field})
+            return "{$label}";
         }
 
         return $field;
+    }
+
+    public static function translatePropertyPath(string $field): string
+    {
+        if (! str_contains($field, '.')) {
+            return static::translateField($field);
+        }
+
+        $parts = explode('.', $field);
+        $root = array_shift($parts);
+        $leaf = array_pop($parts);
+
+        if ($root === 'context' && $leaf) {
+            $rootLabel = static::$fieldLabels[$root] ?? $root;
+            $leafLabel = static::$fieldLabels[$leaf] ?? $leaf;
+
+            return $rootLabel . ' / ' . $leafLabel;
+        }
+
+        return static::translateField($field);
+    }
+
+    protected static function labelForPath(string $field): ?string
+    {
+        $leaf = str_contains($field, '.') ? \Illuminate\Support\Str::afterLast($field, '.') : $field;
+
+        return static::$fieldLabels[$leaf] ?? null;
     }
 
     /**
