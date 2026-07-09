@@ -68,6 +68,11 @@ class ActivityLogResource extends ActivityResourceV4
                 ->formatStateUsing(fn (?string $state): string => static::formatTitleCaseState($state))
                 ->sortable(),
 
+            TextColumn::make('properties.source')
+                ->label(static::resourceLabel('source'))
+                ->badge()
+                ->formatStateUsing(fn (?string $state): string => $state ? ActivityDiffTranslator::translateField($state) : '-'),
+
             TextColumn::make('subject_type')
                 ->label(static::resourceLabel('subject'))
                 ->formatStateUsing(fn ($state, Model $record): string => static::formatSubjectState($state, $record)),
@@ -103,6 +108,11 @@ class ActivityLogResource extends ActivityResourceV4
                 ->formatStateUsing(fn (?string $state): string => $state ? ActivityDiffTranslator::translateDescription($state) : '-'),
 
             static::makeBadgeTextEntry('log_name', 'type'),
+
+            TextEntry::make('properties.source')
+                ->label(static::resourceLabel('source'))
+                ->badge()
+                ->formatStateUsing(fn (?string $state): string => $state ? ActivityDiffTranslator::translateField($state) : '-'),
 
             static::makeBadgeTextEntry('event', 'event'),
 

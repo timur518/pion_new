@@ -4,6 +4,7 @@ namespace App\Support\Logger;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Stringable;
 use Throwable;
 
@@ -84,8 +85,43 @@ final class SiteLogger
         return [
             'channel' => 'site',
             'level' => $level,
+            'source' => self::resolveSource(),
             'context' => self::normalizeValue($context),
         ];
+    }
+
+    private static function resolveSource(): string
+    {
+        $frame = collect(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 20))
+            ->first(function (array $trace): bool {
+                return ($trace['class'] ?? null) !== self::class;
+            });
+
+        $class = $frame['class'] ?? null;
+        $function = $frame['function'] ?? null;
+
+        if (! is_string($class) || $class === '') {
+            return 'Site';
+        }
+
+        $classBase = class_basename($class);
+        $method = is_string($function) ? Str::camel($function) : null;
+
+        return match (true) {
+            $classBase === 'YandexAuthController' => 'Yandex ID',
+            $classBase === 'TelegramService' => 'Telegram notify',
+            $classBase === 'OrderController' && $method === 'yookassaWebhook' => 'Yookassa Webhook',
+            $classBase === 'OrderController' && $method === 'yandexPayWebhook' => 'Yandex Pay Webhook',
+            $classBase === 'OrderController' && $method === 'evotorWebhook' => 'Evotor Webhook',
+            $classBase === 'OrderController' => 'Order Controller',
+            $classBase === 'PaymentController' => 'Payment Controller',
+            $classBase === 'GuestRegistrationService' => 'Guest registration',
+            $classBase === 'YooKassaService' => 'Yookassa Service',
+            $classBase === 'YandexPayService' => 'Yandex Pay Service',
+            $classBase === 'EvotorService' => 'Evotor Service',
+            $classBase === 'PrerenderMiddleware' => 'Prerender Middleware',
+            default => Str::headline($classBase),
+        };
     }
 
     private static function stringifyMessage(mixed $message): string

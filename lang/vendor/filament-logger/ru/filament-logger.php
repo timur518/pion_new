@@ -18,6 +18,7 @@ return [
     'resource.label.subject_type' => 'Тип объекта',
     'resource.label.description' => 'Описание',
     'resource.label.type' => 'Тип',
+    'resource.label.source' => 'Источник',
     'resource.label.event' => 'Событие',
     'resource.label.logged_at' => 'Дата и время',
     'resource.label.search' => 'Поиск',

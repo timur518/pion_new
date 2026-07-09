@@ -131,6 +131,7 @@ class ActivityDiffTranslator
         'remember_token' => 'Токен',
         'level' => 'Уровень',
         'channel' => 'Канал',
+        'source' => 'Источник',
         'context' => 'Контекст',
         'body' => 'Тело ответа',
         'error_code' => 'Код ошибки',
