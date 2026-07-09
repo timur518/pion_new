@@ -153,10 +153,10 @@ class PrerenderMiddleware
                     ->header('X-Prerender', 'true');
             }
         } catch (\Exception $e) {
-            SiteLogger::warning('Prerender: сервер не ответил, отдаём SPA', [
-                'url' => $renderUrl,
-                'error' => class_basename($e) . ': ' . $e->getMessage(),
-            ]);
+//            SiteLogger::warning('Prerender: сервер не ответил, отдаём SPA', [
+//                'url' => $renderUrl,
+//                'error' => class_basename($e) . ': ' . $e->getMessage(),
+//            ]);
         }
 
         return null;
