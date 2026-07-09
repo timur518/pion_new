@@ -57,11 +57,6 @@ class ActivityLogResource extends ActivityResourceV4
     protected static function getTableColumns(): array
     {
         return [
-            TextColumn::make('properties.source')
-                ->label(static::resourceLabel('source'))
-                ->badge()
-                ->formatStateUsing(fn (?string $state): string => $state ? ActivityDiffTranslator::translateField($state) : '-'),
-
             TextColumn::make('causer.name')
                 ->label(static::resourceLabel('user') . ' / ' . static::resourceLabel('type'))
                 ->formatStateUsing(function (?string $state, Model $record): string {
@@ -112,11 +107,6 @@ class ActivityLogResource extends ActivityResourceV4
                 ->formatStateUsing(fn (?string $state): string => $state ? ActivityDiffTranslator::translateDescription($state) : '-'),
 
             static::makeBadgeTextEntry('log_name', 'type'),
-
-            TextEntry::make('properties.source')
-                ->label(static::resourceLabel('source'))
-                ->badge()
-                ->formatStateUsing(fn (?string $state): string => $state ? ActivityDiffTranslator::translateField($state) : '-'),
 
             static::makeBadgeTextEntry('event', 'event'),
 
