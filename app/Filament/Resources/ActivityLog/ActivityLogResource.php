@@ -79,6 +79,7 @@ class ActivityLogResource extends ActivityResourceV4
 
             TextColumn::make('description')
                 ->label(static::resourceLabel('description'))
+                ->formatStateUsing(fn (?string $state): string => $state ? ActivityDiffTranslator::translateDescription($state) : '-')
                 ->wrap(),
 
             TextColumn::make('created_at')
