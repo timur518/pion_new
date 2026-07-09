@@ -310,6 +310,17 @@ class ActivityDiffTranslator
      */
     public static function translateDescription(string $description): string
     {
+        if (preg_match('/^(.+?)\s+(logged in|logged out)$/i', trim($description), $matches)) {
+            $name = $matches[1];
+            $action = strtolower($matches[2]);
+
+            return match ($action) {
+                'logged in' => "{$name} — Вход",
+                'logged out' => "{$name} — Выход",
+                default => $description,
+            };
+        }
+
         // Разбираем паттерн: "{Model} {Event} by {User}" или "{Model} {Event}"
         $byUser = null;
         $mainPart = $description;
