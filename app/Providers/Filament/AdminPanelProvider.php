@@ -21,6 +21,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -94,9 +95,11 @@ class AdminPanelProvider extends PanelProvider
                             ->icon('heroicon-o-shopping-cart')
                             ->url('/admin/orders')
                             ->badge(
-                                Order::query()
-                                    ->whereNotIn('status', [OrderStatus::COMPLETED->value, OrderStatus::CANCELLED->value])
-                                    ->count() ?: null,
+                                Schema::hasTable('orders')
+                                    ? (Order::query()
+                                        ->whereNotIn('status', [OrderStatus::COMPLETED->value, OrderStatus::CANCELLED->value])
+                                        ->count() ?: null)
+                                    : null,
                                 'danger'
                             ),
                         MobileBottomNavItem::make('Товары')
