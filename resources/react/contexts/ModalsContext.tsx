@@ -55,7 +55,7 @@ interface ModalsProviderProps {
 }
 
 export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
-    const { user, logout, getProfile } = useAuth();
+    const { user, getProfile } = useAuth();
     const { items: cartItems, total: cartTotal, clearCart, validateCart } = useCart();
     const { selectedCityId, selectedStoreId, isInitialized: cityInitialized, needsCitySelection } = useCity();
     const { stores } = useStores({ city_id: selectedCityId || undefined });
@@ -156,10 +156,12 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
 
     // Предзагрузка доп товаров (открытки и игрушки) для текущего города
     const { products: extrasCards, loading: extrasCardsLoading } = useProducts(
-        { category_id: 21, city_id: selectedCityId || undefined, sort_by: 'price', sort_order: 'asc', limit: 12 }
+        { category_id: 21, city_id: selectedCityId || undefined, sort_by: 'price', sort_order: 'asc', limit: 12 },
+        { enabled: cityInitialized }
     );
     const { products: extrasToys, loading: extrasToysLoading } = useProducts(
-        { category_id: 24, city_id: selectedCityId || undefined, sort_by: 'price', sort_order: 'asc', limit: 12 }
+        { category_id: 24, city_id: selectedCityId || undefined, sort_by: 'price', sort_order: 'asc', limit: 12 },
+        { enabled: cityInitialized }
     );
 
     // Открытие попапа доп товаров после добавления в корзину
@@ -466,4 +468,3 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
 };
 
 export default ModalsContext;
-

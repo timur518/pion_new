@@ -17,16 +17,16 @@ import { useCategories, useProducts, useCity, useCart, useTags, useModals } from
 import { useStores, useStore } from '@/hooks/useStores';
 import { Product, ProductTag } from '@/api/types';
 import { Header, Footer, MobileHeader } from '@/components';
-import { CategoriesSidebar, CartSidebar, BouquetBuilder, ProductCard } from '@/components/blocks';
+import { CategoriesSidebar, CartSidebar, ProductCard } from '@/components/blocks';
 import { SEOHead } from '@/components/common';
-import { SortLines, Close, ChevronRight } from '@/components/icons';
+import { SortLines, Close } from '@/components/icons';
 
 type SortOption = 'price_asc' | 'price_desc' | null;
 
 const CategoryPage: React.FC = () => {
     const { slug } = useParams<{ slug: string }>();
     const { categories, loading: categoriesLoading } = useCategories();
-    const { selectedCityId, selectedStoreId } = useCity();
+    const { selectedCityId, selectedStoreId, isInitialized: cityInitialized } = useCity();
     const { stores } = useStores({ city_id: selectedCityId || undefined });
     const effectiveStoreId = selectedStoreId || (stores.length > 0 ? stores[0].id : null);
     const { store: storeDetail } = useStore(effectiveStoreId);
@@ -64,7 +64,7 @@ const CategoryPage: React.FC = () => {
             city_id: selectedCityId || undefined,
             category_id: category?.id,
         },
-        { enabled: !!category?.id }
+        { enabled: !!category?.id && cityInitialized }
     );
 
     // Получаем уникальные теги из товаров категории
@@ -176,8 +176,7 @@ const CategoryPage: React.FC = () => {
     const handleCarouselScroll = (direction: 'left' | 'right') => {
         if (!carouselRef.current) return;
 
-        const containerWidth = carouselRef.current.offsetWidth;
-        const scrollAmount = containerWidth;
+        const scrollAmount = carouselRef.current.offsetWidth;
 
         const newOffset = direction === 'left'
             ? Math.max(0, carouselOffset - scrollAmount)
@@ -353,14 +352,15 @@ const CategoryPage: React.FC = () => {
                                 ) : (
                                     <div className="products-grid">
                                         {products.map((product) => (
-                                            <ProductCard
-                                                key={product.id}
-                                                product={product}
-                                                onClick={handleProductClick}
-                                                onAddToCart={handleAddToCart}
-                                                splitEnabled={splitEnabled}
-                                                splitMinAmount={splitMinAmount}
-                                            />
+                                            <React.Fragment key={product.id}>
+                                                <ProductCard
+                                                    product={product}
+                                                    onClick={handleProductClick}
+                                                    onAddToCart={handleAddToCart}
+                                                    splitEnabled={splitEnabled}
+                                                    splitMinAmount={splitMinAmount}
+                                                />
+                                            </React.Fragment>
                                         ))}
                                     </div>
                                 )}
@@ -435,4 +435,3 @@ const CategoryPage: React.FC = () => {
 };
 
 export default CategoryPage;
-

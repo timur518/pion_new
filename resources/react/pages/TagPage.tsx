@@ -15,7 +15,7 @@ import { useProducts, useCity, useCart, useTags, useModals } from '@/hooks';
 import { useStores, useStore } from '@/hooks/useStores';
 import { Product } from '@/api/types';
 import { Header, Footer, MobileHeader } from '@/components';
-import { CategoriesSidebar, CartSidebar, BouquetBuilder, ProductCard } from '@/components/blocks';
+import { CategoriesSidebar, CartSidebar, ProductCard } from '@/components/blocks';
 import { SEOHead } from '@/components/common';
 import { SortLines, Close } from '@/components/icons';
 
@@ -25,7 +25,7 @@ const TagPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const tagId = id ? parseInt(id, 10) : null;
     const { tags, loading: tagsLoading } = useTags();
-    const { selectedCityId, selectedStoreId } = useCity();
+    const { selectedCityId, selectedStoreId, isInitialized: cityInitialized } = useCity();
     const { stores } = useStores({ city_id: selectedCityId || undefined });
     const effectiveStoreId = selectedStoreId || (stores.length > 0 ? stores[0].id : null);
     const { store: storeDetail } = useStore(effectiveStoreId);
@@ -51,7 +51,7 @@ const TagPage: React.FC = () => {
             city_id: selectedCityId || undefined,
             tag_id: tagId || undefined,
         },
-        { enabled: !!tagId }
+        { enabled: !!tagId && cityInitialized }
     );
 
     // Сортируем товары
@@ -221,14 +221,15 @@ const TagPage: React.FC = () => {
                                 ) : (
                                     <div className="products-grid">
                                         {products.map((product) => (
-                                            <ProductCard
-                                                key={product.id}
-                                                product={product}
-                                                onClick={handleProductClick}
-                                                onAddToCart={handleAddToCart}
-                                                splitEnabled={splitEnabled}
-                                                splitMinAmount={splitMinAmount}
-                                            />
+                                            <React.Fragment key={product.id}>
+                                                <ProductCard
+                                                    product={product}
+                                                    onClick={handleProductClick}
+                                                    onAddToCart={handleAddToCart}
+                                                    splitEnabled={splitEnabled}
+                                                    splitMinAmount={splitMinAmount}
+                                                />
+                                            </React.Fragment>
                                         ))}
                                     </div>
                                 )}
@@ -251,4 +252,3 @@ const TagPage: React.FC = () => {
 };
 
 export default TagPage;
-

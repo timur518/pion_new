@@ -53,7 +53,7 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({
     promoblock = false,
     onProductClick
 }) => {
-    const { selectedCityId, selectedStoreId } = useCity();
+    const { selectedCityId, selectedStoreId, isInitialized: cityInitialized } = useCity();
     const { stores } = useStores({ city_id: selectedCityId || undefined });
     const effectiveStoreId = selectedStoreId || (stores.length > 0 ? stores[0].id : null);
     const { store: storeDetail } = useStore(effectiveStoreId);
@@ -80,7 +80,7 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({
     };
 
     // Загружаем товары с заданными параметрами
-    const { products, loading } = useProducts(params);
+    const { products, loading } = useProducts(params, { enabled: cityInitialized });
     const { addItem } = useCart();
 
     // Формируем URL для кнопки "Смотреть все"
@@ -156,25 +156,34 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({
 
                         products.forEach((product, index) => {
                             elements.push(
-                                <ProductCard
-                                    key={product.id}
-                                    product={product}
-                                    onClick={onProductClick}
-                                    onAddToCart={handleAddToCart}
-                                    splitEnabled={splitEnabled}
-                                    splitMinAmount={splitMinAmount}
-                                />
+                                <React.Fragment key={product.id}>
+                                    <ProductCard
+                                        product={product}
+                                        onClick={onProductClick}
+                                        onAddToCart={handleAddToCart}
+                                        splitEnabled={splitEnabled}
+                                        splitMinAmount={splitMinAmount}
+                                    />
+                                </React.Fragment>
                             );
 
                             // Вставляем промоблок после каждых N товаров
                             if (interval > 0 && (index + 1) % interval === 0 && index < products.length - 1) {
-                                elements.push(<PromoBlock key={`promo-${index}`} />);
+                                elements.push(
+                                    <React.Fragment key={`promo-${index}`}>
+                                        <PromoBlock />
+                                    </React.Fragment>
+                                );
                             }
                         });
 
                         // Если promoblock=true (boolean) — добавляем один промоблок в конце
                         if (promoblock === true) {
-                            elements.push(<PromoBlock key="promo-end" />);
+                            elements.push(
+                                <React.Fragment key="promo-end">
+                                    <PromoBlock />
+                                </React.Fragment>
+                            );
                         }
 
                         return elements;
@@ -186,4 +195,3 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({
 };
 
 export default ProductsGrid;
-
