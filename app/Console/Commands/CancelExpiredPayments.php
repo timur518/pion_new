@@ -6,6 +6,7 @@ use App\Mail\OrderPaymentCancelledMail;
 use App\Models\Order;
 use App\Services\EmailService;
 use App\Services\TelegramService;
+use App\Services\YandexPayService;
 use App\Services\YooKassaService;
 use App\Support\Logger\SiteLogger;
 use Illuminate\Console\Command;
@@ -28,8 +29,9 @@ class CancelExpiredPayments extends Command
 
     public function __construct(
         private readonly YooKassaService $yooKassaService,
+        private readonly YandexPayService $yandexPayService,
         private readonly TelegramService $telegramService,
-        private readonly EmailService $emailService
+        //private readonly EmailService $emailService
     ) {
         parent::__construct();
     }
@@ -44,8 +46,8 @@ class CancelExpiredPayments extends Command
 
         $this->info("Поиск неоплаченных заказов старше {$minutes} минут...");
 
-        // Находим заказы с онлайн-оплатой в статусе pending, созданные более X минут назад
-        $expiredOrders = Order::where('payment_type', 'online')
+        // Находим заказы с онлайн-оплатой (YooKassa или Яндекс Пей) в статусе pending, созданные более X минут назад
+        $expiredOrders = Order::whereIn('payment_type', ['online', 'yandex_pay'])
             ->where('payment_status', 'pending')
             ->where('created_at', '<', $expiredAt)
             ->with('store')
@@ -87,9 +89,13 @@ class CancelExpiredPayments extends Command
      */
     private function processExpiredOrder(Order $order): void
     {
-        // Пытаемся отменить платеж в YooKassa, если есть payment_id
-        if ($order->payment_id && $order->store) {
-            $this->yooKassaService->cancelPayment($order->payment_id, $order->store);
+        // Отменяем платёж во внешней системе в зависимости от типа оплаты
+        if ($order->store) {
+            if ($order->payment_type === 'yandex_pay') {
+                $this->yandexPayService->cancelOrder($order->order_number, $order->store, 'Истёк срок оплаты');
+            } elseif ($order->payment_id) {
+                $this->yooKassaService->cancelPayment($order->payment_id, $order->store);
+            }
         }
 
         // Обновляем статусы заказа
