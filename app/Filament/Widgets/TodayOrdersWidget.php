@@ -37,6 +37,7 @@ class TodayOrdersWidget extends BaseWidget
             ->query(
                 Order::query()
                     ->whereDate('delivery_date', today())
+                    ->whereNotIn('status', [OrderStatus::NEW->value, OrderStatus::CANCELLED->value])
                     ->with(['user', 'city'])
             )
             ->recordUrl(fn (Order $record): string => OrderResource::getUrl('view', ['record' => $record]))
