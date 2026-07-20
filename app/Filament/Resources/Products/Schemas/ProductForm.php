@@ -24,7 +24,11 @@ class ProductForm
                             ->schema([
                                 Select::make('categories')
                                     ->label('Категории')
-                                    ->relationship('categories', 'name')
+                                    ->relationship(
+                                        'categories',
+                                        'name',
+                                        modifyQueryUsing: fn ($query) => $query->whereNotIn('categories.id', [5, 6, 7, 8]),
+                                    )
                                     ->multiple()
                                     ->preload()
                                     ->searchable()
