@@ -2358,6 +2358,22 @@
     animation: slideOutToRight 0.3s ease;
 }
 
+@media (min-width: 1025px) and (max-height: 900px) {
+    .checkout-modal-overlay {
+        padding-top: clamp(0px, calc(100vh - 710px), 120px);
+    }
+
+    .checkout-modal-container {
+        height: 100%;
+        max-height: 710px;
+    }
+
+    .checkout-modal-content,
+    .checkout-modal-columns {
+        min-height: 0;
+    }
+}
+
 /* Заголовок */
 .checkout-modal-header {
     display: flex;
