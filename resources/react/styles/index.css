@@ -1815,7 +1815,7 @@ body {
     position: sticky;
     top: 116px; /* Высота header (76px) + отступ (40px) */
     align-self: flex-start;
-    max-height: calc(100vh - 156px); /* Высота экрана минус header и отступы */
+    max-height: calc(100vh - 116px);
 }
 
 .cart-sidebar-container {
@@ -2143,9 +2143,9 @@ body {
 	}
 }
 
-@media (min-width: 1251px) and (max-height: 900px) {
+@media (min-width: 1251px) and (min-height: 550px) and (max-height: 899px) {
     .cart-sidebar-container {
-        height: 570px;
+        height: calc(100vh - 116px);
     }
 }
 
