@@ -1027,8 +1027,6 @@ body {
 
 	.categories-sidebar {
 		width: auto;
-		top: 82px
-
 	}
 }
 
@@ -2127,7 +2125,6 @@ body {
 @media (max-width: 1440px) {
 	.cart-sidebar {
 		width: 360px;
-		top: 82px;
 	}
 
 
