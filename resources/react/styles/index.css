@@ -1884,6 +1884,7 @@ body {
 /* Список товаров */
 .cart-items-list {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
     margin-bottom: 20px;
@@ -2126,9 +2127,14 @@ body {
 	.cart-sidebar {
 		width: 360px;
 	}
-
-
 }
+
+@media (min-width: 1251px) and (max-height: 900px) {
+    .cart-sidebar-container {
+        height: 570px;
+    }
+}
+
 @media (max-width: 1320px) {
 	.cart-item-bottom {
 		flex-direction: column;
