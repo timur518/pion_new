@@ -8,10 +8,10 @@ import { Link } from 'react-router-dom';
 import { useCategories } from '@/hooks';
 
 const BUDGET_CATEGORIES = [
-    { id: 5, label: 'до 3000р' },
-    { id: 6, label: 'до 5000р' },
-    { id: 7, label: 'до 8000р' },
-    { id: 8, label: 'до 10 000р' },
+    { id: 5, label: 'до 3000₽' },
+    { id: 6, label: 'до 5000₽' },
+    { id: 7, label: 'до 8000₽' },
+    { id: 8, label: 'до 10 000₽' },
 ];
 const BUDGET_CATEGORY_IDS = new Set(BUDGET_CATEGORIES.map(({ id }) => id));
 
@@ -48,8 +48,6 @@ const CategoriesList: React.FC<CategoriesListProps> = ({ onCategoryClick, select
     return (
         <div className="categories-list-container">
             <section className="budget-categories" aria-label="Категории товаров">
-                <h2 className="categories-title">Категории товаров</h2>
-                <p className="budget-categories-title">По бюджету:</p>
                 <div className="budget-categories-buttons">
                     {budgetCategories.map(({ category, label }) => (
                         <Link
