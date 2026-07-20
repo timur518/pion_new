@@ -883,6 +883,12 @@ body {
     width: 100%;
     max-height: calc(100vh - 156px);
     overflow-y: auto;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.categories-nav::-webkit-scrollbar {
+    display: none;
 }
 
 /* Список категорий */
