@@ -885,6 +885,60 @@ body {
 }
 
 /* Список категорий */
+.categories-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.budget-categories {
+    padding: 0 8px 0 20px;
+}
+
+.categories-title {
+    margin: 0 0 12px;
+    color: #222222;
+    font-size: 16px;
+    font-weight: normal;
+    line-height: 1.2;
+}
+
+.budget-categories-title {
+    margin: 0 0 8px;
+    color: #737373;
+    font-size: 14px;
+    line-height: 1.2;
+}
+
+.budget-categories-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.budget-category-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 35px;
+    padding: 8px;
+    border: 1px solid #EDEDED;
+    border-radius: 8px;
+    color: #737373;
+    font-size: 12px;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.budget-category-button:hover,
+.budget-category-button[aria-current="true"] {
+    background-color: #F9F9F9;
+    border-color: #CF0025;
+    color: #CF0025;
+}
+
 .categories-list {
     display: flex;
     flex-direction: column;
