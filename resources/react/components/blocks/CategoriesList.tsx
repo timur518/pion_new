@@ -8,9 +8,9 @@ import { Link } from 'react-router-dom';
 import { useCategories } from '@/hooks';
 
 const BUDGET_CATEGORIES = [
-    { id: 5, label: 'до 3000₽' },
-    { id: 6, label: 'до 5000₽' },
-    { id: 7, label: 'до 8000₽' },
+    { id: 5, label: 'до 3 000₽' },
+    { id: 6, label: 'до 5 000₽' },
+    { id: 7, label: 'до 8 000₽' },
     { id: 8, label: 'до 10 000₽' },
 ];
 const BUDGET_CATEGORY_IDS = new Set(BUDGET_CATEGORIES.map(({ id }) => id));
