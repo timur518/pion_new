@@ -10,6 +10,15 @@ use Illuminate\Support\Facades\Storage;
 
 class ProductController
 {
+    private const PRICE_CATEGORY_RANGES = [
+        5 => ['max' => 3000],
+        6 => ['min' => 3000, 'max' => 5000],
+        7 => ['min' => 5000, 'max' => 8000],
+        8 => ['min' => 8000, 'max' => 10000],
+    ];
+
+    private const PRICE_CATEGORY_EXCLUDED_IDS = [15, 16, 21, 22, 23, 24];
+
     protected PriceModifierService $priceModifier;
 
     public function __construct(PriceModifierService $priceModifier)
@@ -35,8 +44,22 @@ class ProductController
             });
         }
 
-        // Фильтрация по категории
-        if ($request->has('category_id')) {
+        $categoryId = $request->integer('category_id');
+
+        // Виртуальные категории по бюджету формируются автоматически без связи товара с категорией.
+        if (array_key_exists($categoryId, self::PRICE_CATEGORY_RANGES)) {
+            $priceRange = self::PRICE_CATEGORY_RANGES[$categoryId];
+
+            $query
+                ->where('price', '<=', $priceRange['max'])
+                ->whereDoesntHave('categories', function ($q) {
+                    $q->whereIn('categories.id', self::PRICE_CATEGORY_EXCLUDED_IDS);
+                });
+
+            if (isset($priceRange['min'])) {
+                $query->where('price', '>', $priceRange['min']);
+            }
+        } elseif ($request->has('category_id')) {
             $query->whereHas('categories', function ($q) use ($request) {
                 $q->where('categories.id', $request->input('category_id'));
             });
