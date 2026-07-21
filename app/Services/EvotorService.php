@@ -391,6 +391,15 @@ class EvotorService
             $receiptData = $this->buildReceiptData($order);
             $receiptData['external_id'] = (string) $order->order_number . $externalIdSuffix;
 
+            // Логируем данные чека перед отправкой
+            SiteLogger::info('Evotor: отправка чека', [
+                'order_id' => $order->id,
+                'order_number' => $order->order_number,
+                'items_count' => count($receiptData['receipt']['items'] ?? []),
+                'items' => $receiptData['receipt']['items'] ?? [],
+                'total' => $receiptData['receipt']['total'] ?? null,
+            ]);
+
             $response = Http::withHeaders([
                 'Content-Type' => 'application/json; charset=utf-8',
             ])->post(
