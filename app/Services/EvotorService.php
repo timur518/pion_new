@@ -118,11 +118,12 @@ class EvotorService
 
         foreach ($order->items as $item) {
             $quantity = (int) $item->quantity;
-            $itemTotal = round((float) $item->total, 2);
+            $itemTotal = (float) sprintf('%.2f', (float) $item->total);
+            $itemPrice = (float) sprintf('%.2f', (float) $item->price);
 
             $productItems[] = [
                 'name' => mb_substr($item->product->name ?? $item->product_name, 0, 256),
-                'price' => round($item->price, 2),
+                'price' => $itemPrice,
                 'quantity' => $quantity,
                 'measure' => 0, // 0 = шт (штука)
                 'sum' => $itemTotal,
@@ -134,8 +135,8 @@ class EvotorService
             ];
         }
 
-        $deliveryCost = round((float) $order->delivery_cost, 2);
-        $targetProductTotal = max(0.0, round((float) $order->total - max($deliveryCost, 0.0), 2));
+        $deliveryCost = (float) sprintf('%.2f', (float) $order->delivery_cost);
+        $targetProductTotal = max(0.0, (float) sprintf('%.2f', (float) $order->total - max($deliveryCost, 0.0)));
         $productItems = $this->alignProductItemsToTargetTotal($productItems, $targetProductTotal);
 
         $items = $productItems;
@@ -156,10 +157,10 @@ class EvotorService
             ];
         }
 
-        $receiptTotal = round(array_sum(array_map(
+        $receiptTotal = (float) sprintf('%.2f', array_sum(array_map(
             static fn (array $line): float => (float) ($line['sum'] ?? 0),
             $items
-        )), 2);
+        )));
 
         // Платежи (всегда 1 платеж электронный)
         $payments = [
@@ -250,9 +251,9 @@ class EvotorService
             // sum всегда = price * quantity по определению
             $sumCopecks = $priceCopecks * $quantity;
 
-            // Конвертируем обратно в рубли
-            $line['sum'] = round($sumCopecks / 100, 2);
-            $line['price'] = round($priceCopecks / 100, 2);
+            // Конвертируем обратно в рубли с ровно 2 знаками после запятой
+            $line['sum'] = (float) sprintf('%.2f', $sumCopecks / 100);
+            $line['price'] = (float) sprintf('%.2f', $priceCopecks / 100);
             $line['quantity'] = $quantity;
         }
         unset($line);
