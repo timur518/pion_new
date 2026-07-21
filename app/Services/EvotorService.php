@@ -218,19 +218,39 @@ class EvotorService
             return $items;
         }
 
-        $remaining = $targetTotal;
+        // Конвертируем в копейки (целые числа) для точной арифметики
+        $targetCopecks = (int) round($targetTotal * 100);
+        $remainingCopecks = $targetCopecks;
         $lastIndex = array_key_last($items);
 
         foreach ($items as $index => &$line) {
             $quantity = max(1, (int) ($line['quantity'] ?? 1));
-            $lineSum = $index === $lastIndex
-                ? round($remaining, 2)
-                : round($targetTotal * ((float) $line['sum'] / $baseTotal), 2);
+            
+            // Распределяем пропорционально
+            if ($index === $lastIndex) {
+                $lineSumCopecks = $remainingCopecks;
+            } else {
+                $proportion = (float) $line['sum'] / $baseTotal;
+                $lineSumCopecks = (int) round($targetCopecks * $proportion);
+            }
 
-            $remaining = round($remaining - $lineSum, 2);
+            $remainingCopecks -= $lineSumCopecks;
+            
+            // Вычисляем цену: делим на количество, округляем вниз
+            $priceCopecks = (int) floor($lineSumCopecks / $quantity);
+            $sumCopecks = $priceCopecks * $quantity;
+            
+            // Остаток копеек добавим в цену (последний товар дороже)
+            $remainderCopecks = $lineSumCopecks - $sumCopecks;
+            if ($remainderCopecks > 0) {
+                $priceCopecks += $remainderCopecks;
+                $sumCopecks = $priceCopecks * $quantity;
+            }
+
+            // Конвертируем обратно в рубли
+            $line['sum'] = round($sumCopecks / 100, 2);
+            $line['price'] = round($priceCopecks / 100, 2);
             $line['quantity'] = $quantity;
-            $line['sum'] = $lineSum;
-            $line['price'] = round($lineSum / $quantity, 2);
         }
         unset($line);
 
