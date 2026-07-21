@@ -417,7 +417,8 @@ class EvotorService
             $response = Http::withBody(
                 $this->encodeReceiptPayload($receiptData),
                 'application/json; charset=utf-8'
-            )->post(
+            )->send(
+                'POST',
                 self::API_BASE_URL . '/' . $store->evotor_group_id . '/' . $operation . '?token=' . urlencode($token)
             );
 
