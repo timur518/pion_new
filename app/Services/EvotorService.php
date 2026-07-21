@@ -248,11 +248,13 @@ class EvotorService
         }
         unset($unit);
 
-        return array_map(static function (array $unit): array {
+        uasort($units, static fn (array $left, array $right): int => $left['_index'] <=> $right['_index']);
+
+        return array_values(array_map(static function (array $unit): array {
             unset($unit['_remainder'], $unit['_index']);
 
             return $unit;
-        }, $units);
+        }, $units));
     }
 
     private function toKopecks(mixed $amount): int

@@ -36,6 +36,7 @@ class EvotorServiceTest extends TestCase
         $this->assertStringContainsString('"sum":3225.93', $json);
         $this->assertStringNotContainsString('4574.069999', $json);
         $this->assertStringNotContainsString('3225.929999', $json);
+        $this->assertTrue(array_is_list(json_decode($json, true, flags: JSON_THROW_ON_ERROR)['receipt']['items']));
     }
 
     public function test_it_splits_multi_unit_lines_when_a_discount_creates_a_fractional_kopeck_share(): void
