@@ -112,60 +112,55 @@ class EvotorService
     public function buildReceiptData(Order $order): array
     {
         $store = $order->store;
-
         $vatCode = $this->getVatCodeForEvotor($store->vat_code);
+
+        /** @var array<int, array{name:string,price_kopecks:int,quantity:int,measure:int,sum_kopecks:int,payment_method:string,payment_object:int,vat:array{type:string}}> $productItems */
         $productItems = [];
 
         foreach ($order->items as $item) {
-            $quantity = (int) $item->quantity;
-            $itemTotal = (float) sprintf('%.2f', (float) $item->total);
-            $itemPrice = (float) sprintf('%.2f', (float) $item->price);
+            $quantity = max(1, (int) $item->quantity);
+            $priceKopecks = $this->toKopecks($item->price);
 
             $productItems[] = [
                 'name' => mb_substr($item->product->name ?? $item->product_name, 0, 256),
-                'price' => $itemPrice,
+                'price_kopecks' => $priceKopecks,
                 'quantity' => $quantity,
-                'measure' => 0, // 0 = шт (штука)
-                'sum' => $itemTotal,
+                'measure' => 0,
+                'sum_kopecks' => $priceKopecks * $quantity,
                 'payment_method' => 'full_payment',
-                'payment_object' => 1, // 1 = товар
+                'payment_object' => 1,
                 'vat' => [
                     'type' => $vatCode,
                 ],
             ];
         }
 
-        $deliveryCost = (float) sprintf('%.2f', (float) $order->delivery_cost);
-        $targetProductTotal = max(0.0, (float) sprintf('%.2f', (float) $order->total - max($deliveryCost, 0.0)));
-        $productItems = $this->alignProductItemsToTargetTotal($productItems, $targetProductTotal);
+        $deliveryKopecks = $this->toKopecks($order->delivery_cost);
+        $targetProductTotalKopecks = max(0, $this->toKopecks($order->total) - max($deliveryKopecks, 0));
+        $productItems = $this->alignProductItemsToTargetTotal($productItems, $targetProductTotalKopecks);
 
-        $items = $productItems;
+        $items = array_map(fn (array $item): array => $this->formatReceiptItem($item), $productItems);
 
-        // Доставка как отдельная позиция, если есть
-        if ($deliveryCost > 0) {
-            $items[] = [
+        if ($deliveryKopecks > 0) {
+            $items[] = $this->formatReceiptItem([
                 'name' => 'Доставка',
-                'price' => $deliveryCost,
+                'price_kopecks' => $deliveryKopecks,
                 'quantity' => 1,
                 'measure' => 0,
-                'sum' => $deliveryCost,
+                'sum_kopecks' => $deliveryKopecks,
                 'payment_method' => 'full_payment',
-                'payment_object' => 4, // 4 = услуга
+                'payment_object' => 4,
                 'vat' => [
                     'type' => $vatCode,
                 ],
-            ];
+            ]);
         }
 
-        $receiptTotal = (float) sprintf('%.2f', array_sum(array_map(
-            static fn (array $line): float => (float) ($line['sum'] ?? 0),
-            $items
-        )));
+        $receiptTotal = $this->formatAmount($targetProductTotalKopecks + $deliveryKopecks);
 
-        // Платежи (всегда 1 платеж электронный)
         $payments = [
             [
-                'type' => 1, // 1 = электронный платеж
+                'type' => 1,
                 'sum' => $receiptTotal,
             ],
         ];
@@ -201,64 +196,91 @@ class EvotorService
     }
 
     /**
-     * @param array<int, array{name:string,price:float,quantity:int,measure:int,sum:float,payment_method:string,payment_object:int,vat:array{type:string}}> $items
-     * @return array<int, array{name:string,price:float,quantity:int,measure:int,sum:float,payment_method:string,payment_object:int,vat:array{type:string}}>
+     * @param array<int, array{name:string,price_kopecks:int,quantity:int,measure:int,sum_kopecks:int,payment_method:string,payment_object:int,vat:array{type:string}}> $items
+     * @return array<int, array{name:string,price_kopecks:int,quantity:int,measure:int,sum_kopecks:int,payment_method:string,payment_object:int,vat:array{type:string}}>
      */
-    private function alignProductItemsToTargetTotal(array $items, float $targetTotal): array
+    private function alignProductItemsToTargetTotal(array $items, int $targetTotalKopecks): array
     {
         if ($items === []) {
             return $items;
         }
 
-        $baseTotal = round(array_sum(array_map(
-            static fn (array $line): float => (float) ($line['sum'] ?? 0),
-            $items
-        )), 2);
+        $baseTotalKopecks = array_sum(array_column($items, 'sum_kopecks'));
 
-        if ($baseTotal <= 0 || abs($baseTotal - $targetTotal) < 0.01) {
+        if ($baseTotalKopecks <= 0 || $baseTotalKopecks === $targetTotalKopecks) {
             return $items;
         }
 
-        // Конвертируем в копейки (целые числа) для точной арифметики
-        $targetCopecks = (int) round($targetTotal * 100);
-        $remainingCopecks = $targetCopecks;
-        $lastIndex = array_key_last($items);
-
-        foreach ($items as $index => &$line) {
-            $quantity = max(1, (int) ($line['quantity'] ?? 1));
-            
-            // Распределяем пропорционально
-            if ($index === $lastIndex) {
-                $lineSumCopecks = $remainingCopecks;
-            } else {
-                $proportion = (float) $line['sum'] / $baseTotal;
-                $lineSumCopecks = (int) round($targetCopecks * $proportion);
+        // Evotor permits a single price per line. Split multi-unit lines before
+        // distributing a discount so every line remains valid to the kopeck.
+        $units = [];
+        foreach ($items as $item) {
+            for ($unit = 0; $unit < $item['quantity']; $unit++) {
+                $unitItem = $item;
+                $unitItem['quantity'] = 1;
+                $unitItem['sum_kopecks'] = $item['price_kopecks'];
+                $units[] = $unitItem;
             }
-
-            $remainingCopecks -= $lineSumCopecks;
-            
-            // Для количества > 1: делим сумму поровну, остаток идет в первый товар
-            // Формула: price * quantity = sum (гарантировано)
-            if ($quantity === 1) {
-                $priceCopecks = $lineSumCopecks;
-            } else {
-                // price = floor(sum / quantity), потом добавляем остаток к одному предмету
-                $basePriceCopecks = (int) floor($lineSumCopecks / $quantity);
-                $remainderCopecks_item = $lineSumCopecks - ($basePriceCopecks * $quantity);
-                $priceCopecks = $basePriceCopecks + $remainderCopecks_item;
-            }
-
-            // sum всегда = price * quantity по определению
-            $sumCopecks = $priceCopecks * $quantity;
-
-            // Конвертируем обратно в рубли с ровно 2 знаками после запятой
-            $line['sum'] = (float) sprintf('%.2f', $sumCopecks / 100);
-            $line['price'] = (float) sprintf('%.2f', $priceCopecks / 100);
-            $line['quantity'] = $quantity;
         }
-        unset($line);
 
-        return $items;
+        $allocatedKopecks = 0;
+        foreach ($units as $index => &$unit) {
+            $weightedAmount = $targetTotalKopecks * $unit['sum_kopecks'];
+            $unit['price_kopecks'] = intdiv($weightedAmount, $baseTotalKopecks);
+            $unit['sum_kopecks'] = $unit['price_kopecks'];
+            $unit['_remainder'] = $weightedAmount % $baseTotalKopecks;
+            $unit['_index'] = $index;
+            $allocatedKopecks += $unit['sum_kopecks'];
+        }
+        unset($unit);
+
+        $remainingKopecks = $targetTotalKopecks - $allocatedKopecks;
+        uasort($units, static fn (array $left, array $right): int => $right['_remainder'] <=> $left['_remainder']
+            ?: $left['_index'] <=> $right['_index']);
+
+        foreach ($units as &$unit) {
+            if ($remainingKopecks-- <= 0) {
+                break;
+            }
+
+            $unit['price_kopecks']++;
+            $unit['sum_kopecks']++;
+        }
+        unset($unit);
+
+        return array_map(static function (array $unit): array {
+            unset($unit['_remainder'], $unit['_index']);
+
+            return $unit;
+        }, $units);
+    }
+
+    private function toKopecks(mixed $amount): int
+    {
+        return (int) round((float) $amount * 100);
+    }
+
+    private function formatAmount(int $kopecks): float
+    {
+        return $kopecks / 100;
+    }
+
+    /**
+     * @param array{name:string,price_kopecks:int,quantity:int,measure:int,sum_kopecks:int,payment_method:string,payment_object:int,vat:array{type:string}} $item
+     * @return array{name:string,price:float,quantity:int,measure:int,sum:float,payment_method:string,payment_object:int,vat:array{type:string}}
+     */
+    private function formatReceiptItem(array $item): array
+    {
+        return [
+            'name' => $item['name'],
+            'price' => $this->formatAmount($item['price_kopecks']),
+            'quantity' => $item['quantity'],
+            'measure' => $item['measure'],
+            'sum' => $this->formatAmount($item['sum_kopecks']),
+            'payment_method' => $item['payment_method'],
+            'payment_object' => $item['payment_object'],
+            'vat' => $item['vat'],
+        ];
     }
 
     /**
@@ -392,20 +414,11 @@ class EvotorService
             $receiptData = $this->buildReceiptData($order);
             $receiptData['external_id'] = (string) $order->order_number . $externalIdSuffix;
 
-            // Логируем данные чека перед отправкой
-            SiteLogger::info('Evotor: отправка чека', [
-                'order_id' => $order->id,
-                'order_number' => $order->order_number,
-                'items_count' => count($receiptData['receipt']['items'] ?? []),
-                'items' => $receiptData['receipt']['items'] ?? [],
-                'total' => $receiptData['receipt']['total'] ?? null,
-            ]);
-
-            $response = Http::withHeaders([
-                'Content-Type' => 'application/json; charset=utf-8',
-            ])->post(
-                self::API_BASE_URL . '/' . $store->evotor_group_id . '/' . $operation . '?token=' . urlencode($token),
-                $receiptData
+            $response = Http::withBody(
+                $this->encodeReceiptPayload($receiptData),
+                'application/json; charset=utf-8'
+            )->post(
+                self::API_BASE_URL . '/' . $store->evotor_group_id . '/' . $operation . '?token=' . urlencode($token)
             );
 
             if ($response->successful()) {
@@ -460,6 +473,22 @@ class EvotorService
                 'success' => false,
                 'error' => $e->getMessage(),
             ];
+        }
+    }
+
+    private function encodeReceiptPayload(array $receiptData): string
+    {
+        $previousPrecision = ini_set('serialize_precision', '-1');
+
+        try {
+            return json_encode(
+                $receiptData,
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+            );
+        } finally {
+            if ($previousPrecision !== false) {
+                ini_set('serialize_precision', $previousPrecision);
+            }
         }
     }
 
