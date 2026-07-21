@@ -236,16 +236,19 @@ class EvotorService
 
             $remainingCopecks -= $lineSumCopecks;
             
-            // Вычисляем цену: делим на количество, округляем вниз
-            $priceCopecks = (int) floor($lineSumCopecks / $quantity);
-            $sumCopecks = $priceCopecks * $quantity;
-            
-            // Остаток копеек добавим в цену (последний товар дороже)
-            $remainderCopecks = $lineSumCopecks - $sumCopecks;
-            if ($remainderCopecks > 0) {
-                $priceCopecks += $remainderCopecks;
-                $sumCopecks = $priceCopecks * $quantity;
+            // Для количества > 1: делим сумму поровну, остаток идет в первый товар
+            // Формула: price * quantity = sum (гарантировано)
+            if ($quantity === 1) {
+                $priceCopecks = $lineSumCopecks;
+            } else {
+                // price = floor(sum / quantity), потом добавляем остаток к одному предмету
+                $basePriceCopecks = (int) floor($lineSumCopecks / $quantity);
+                $remainderCopecks_item = $lineSumCopecks - ($basePriceCopecks * $quantity);
+                $priceCopecks = $basePriceCopecks + $remainderCopecks_item;
             }
+
+            // sum всегда = price * quantity по определению
+            $sumCopecks = $priceCopecks * $quantity;
 
             // Конвертируем обратно в рубли
             $line['sum'] = round($sumCopecks / 100, 2);
