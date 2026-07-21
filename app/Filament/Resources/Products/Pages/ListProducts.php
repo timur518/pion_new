@@ -36,6 +36,13 @@ class ListProducts extends ListRecords
             ]);
     }
 
+    protected function getTableDescription(): ?string
+    {
+        $count = $this->getFilteredTableQuery()?->count() ?? 0;
+
+        return "Товаров в выборке: {$count}";
+    }
+
     protected function getHeaderActions(): array
     {
         return [
