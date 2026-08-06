@@ -294,7 +294,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                         </button>
                     </div>
 
-                    {/* Размеры */}
+                    {/* Размеры
                     {(detail.width || detail.height) && (
                         <>
                             <div className="product-modal-section">
@@ -317,6 +317,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                             <div className="product-modal-divider" />
                         </>
                     )}
+                    */}
 
                     {/* Состав */}
                     {productDetail?.ingredients && productDetail.ingredients.length > 0 && (
