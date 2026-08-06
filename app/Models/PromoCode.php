@@ -18,6 +18,8 @@ class PromoCode extends Model
         'exclude_sale_products',
         'valid_from',
         'valid_until',
+        'delivery_date_from',
+        'delivery_date_to',
         'is_active',
     ];
 
@@ -28,6 +30,8 @@ class PromoCode extends Model
         'exclude_sale_products'  => 'boolean',
         'valid_from' => 'date',
         'valid_until' => 'date',
+        'delivery_date_from' => 'date',
+        'delivery_date_to' => 'date',
         'is_active' => 'boolean',
     ];
 

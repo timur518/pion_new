@@ -73,6 +73,9 @@ class PromoCodeController extends Controller
         // ID города (для проверки ограничения по городу)
         $cityId = $request->input('city_id') ? (int) $request->input('city_id') : null;
 
+        // Дата доставки/самовывоза (для проверки ограничения по дате)
+        $deliveryDate = $request->input('delivery_date') ?: null;
+
         // Валидация и расчет скидки
         $result = $this->promoCodeService->validateAndCalculate(
             code: $code,
@@ -82,6 +85,7 @@ class PromoCodeController extends Controller
             productPrices: $productPrices,
             saleProductIds: $saleProductIds,
             cityId: $cityId,
+            deliveryDate: $deliveryDate,
         );
 
         if (!$result['valid']) {

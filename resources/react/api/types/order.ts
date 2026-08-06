@@ -127,6 +127,7 @@ export interface PromoCodeValidation {
     }>;
     customer_phone?: string;
     city_id?: number | null;
+    delivery_date?: string | null;
 }
 
 export interface PromoCodeResponse {

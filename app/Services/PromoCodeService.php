@@ -95,6 +95,51 @@ class PromoCodeService
     }
 
     /**
+     * Проверка ограничения по дате доставки/самовывоза заказа
+     */
+    public function checkDeliveryDate(PromoCode $promoCode, ?string $deliveryDate): array
+    {
+        // Нет ограничений по дате доставки — промокод действует для любой даты
+        if (!$promoCode->delivery_date_from && !$promoCode->delivery_date_to) {
+            return ['valid' => true, 'message' => null];
+        }
+
+        // Промокод ограничен по дате доставки, но дата не выбрана
+        if (!$deliveryDate) {
+            return [
+                'valid' => false,
+                'message' => 'Сначала выберите дату получения заказа',
+            ];
+        }
+
+        try {
+            $date = Carbon::parse($deliveryDate)->startOfDay();
+        } catch (\Throwable $e) {
+            return ['valid' => false, 'message' => 'Некорректная дата доставки'];
+        }
+
+        if ($promoCode->delivery_date_from
+            && $date->lt(Carbon::parse($promoCode->delivery_date_from)->startOfDay())
+        ) {
+            return [
+                'valid' => false,
+                'message' => 'Промокод не действует на выбранную дату получения заказа',
+            ];
+        }
+
+        if ($promoCode->delivery_date_to
+            && $date->gt(Carbon::parse($promoCode->delivery_date_to)->startOfDay())
+        ) {
+            return [
+                'valid' => false,
+                'message' => 'Промокод не действует на выбранную дату получения заказа',
+            ];
+        }
+
+        return ['valid' => true, 'message' => null];
+    }
+
+    /**
      * Проверка минимальной суммы корзины
      */
     public function checkMinimumCartAmount(PromoCode $promoCode, float $subtotal): array
@@ -277,6 +322,7 @@ class PromoCodeService
      * @param array<int, float> $productPrices [product_id => unit_price] — текущие цены товаров
      * @param array<int> $saleProductIds ID товаров у которых есть sale_price
      * @param int|null $cityId ID города заказа (для проверки ограничения по городу)
+     * @param string|null $deliveryDate Дата доставки/самовывоза заказа (для проверки ограничения по дате)
      * @return array{valid: bool, message: string|null, promo_code: PromoCode|null, discount: float, total: float}
      */
     public function validateAndCalculate(
@@ -286,7 +332,8 @@ class PromoCodeService
         ?string $customerPhone = null,
         array $productPrices = [],
         array $saleProductIds = [],
-        ?int $cityId = null
+        ?int $cityId = null,
+        ?string $deliveryDate = null
     ): array {
         $fail = fn(string $message) => [
             'valid'      => false,
@@ -310,19 +357,25 @@ class PromoCodeService
             return $fail($cityCheck['message']);
         }
 
-        // 3. Проверка минимальной суммы корзины
+        // 3. Проверка ограничения по дате доставки/самовывоза
+        $deliveryDateCheck = $this->checkDeliveryDate($promoCode, $deliveryDate);
+        if (!$deliveryDateCheck['valid']) {
+            return $fail($deliveryDateCheck['message']);
+        }
+
+        // 4. Проверка минимальной суммы корзины
         $minCheck = $this->checkMinimumCartAmount($promoCode, $subtotal);
         if (!$minCheck['valid']) {
             return $fail($minCheck['message']);
         }
 
-        // 4. Проверка одноразового использования
+        // 5. Проверка одноразового использования
         $singleUseCheck = $this->checkSingleUse($promoCode, $customerPhone);
         if (!$singleUseCheck['valid']) {
             return $fail($singleUseCheck['message']);
         }
 
-        // 5. Исключить товары со скидкой (если опция включена)
+        // 6. Исключить товары со скидкой (если опция включена)
         $filtered = $this->filterOutSaleProducts($promoCode, $items, $productPrices, $saleProductIds);
         $items         = $filtered['items'];
         $productPrices = $filtered['productPrices'];
@@ -332,13 +385,13 @@ class PromoCodeService
             return $fail('Промокод не применяется к товарам со скидкой');
         }
 
-        // 6. Проверка применимости к товарам в корзине
+        // 7. Проверка применимости к товарам в корзине
         $applicability = $this->checkApplicability($promoCode, $items);
         if (!$applicability['valid']) {
             return $fail($applicability['message']);
         }
 
-        // 7. Рассчитать сумму, к которой применяется скидка
+        // 8. Рассчитать сумму, к которой применяется скидка
         $applicableSubtotal   = $subtotal;
         $applicableProductIds = $applicability['applicable_product_ids'];
 
@@ -362,7 +415,7 @@ class PromoCodeService
             }
         }
 
-        // 8. Расчёт скидки
+        // 9. Расчёт скидки
         $calculation = $this->calculateDiscount($promoCode, $applicableSubtotal);
 
         return [

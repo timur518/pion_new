@@ -173,6 +173,24 @@ class PromoCodeForm
 
                     ])
                     ->columns(2),
+
+                Section::make('Ограничение по дате доставки/самовывоза')
+                    ->description('Промокод будет действовать только для заказов с выбранной датой доставки/самовывоза в указанном диапазоне. Оставьте пустым — без ограничений по дате доставки.')
+                    ->schema([
+                        DatePicker::make('delivery_date_from')
+                            ->label('Дата доставки от')
+                            ->native(false)
+                            ->displayFormat('d.m.Y'),
+                        DatePicker::make('delivery_date_to')
+                            ->label('Дата доставки до')
+                            ->native(false)
+                            ->displayFormat('d.m.Y')
+                            ->afterOrEqual('delivery_date_from')
+                            ->validationMessages([
+                                'after_or_equal' => 'Дата «до» должна быть не раньше даты «от»',
+                            ]),
+                    ])
+                    ->columns(2),
             ]);
     }
 }

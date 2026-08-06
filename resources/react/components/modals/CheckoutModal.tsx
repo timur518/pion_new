@@ -431,6 +431,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 })),
                 customer_phone: phone && phone !== '+7' ? phone : undefined,
                 city_id: selectedCityId,
+                delivery_date: recipientData.delivery_date || undefined,
             });
 
             if (response.valid && response.calculation) {
