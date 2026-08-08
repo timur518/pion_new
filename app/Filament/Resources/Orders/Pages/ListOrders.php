@@ -25,8 +25,6 @@ class ListOrders extends ListRecords
                 ])),
             'cancelled' => Tabs\Tab::make('Отмененные')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', OrderStatus::CANCELLED->value)),
-            'offline_sales' => Tabs\Tab::make('Оффлайн-продажи')
-                ->modifyQueryUsing(fn (Builder $query): Builder => $query->whereRaw('1 = 0')),
         ];
     }
 
