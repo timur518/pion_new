@@ -30,22 +30,68 @@ class LinkGenerator extends Page
     public string $adGeneratedLink = '';
 
     /**
-     * Конфигурация ресурсов для быстрого генератора
+     * Единый источник правды по ресурсам.
+     * Все ссылки используют стандартные UTM-метки (utm_source / utm_medium / utm_campaign),
+     * без нестандартного параметра from.
+     */
+    public static function getResourceDefinitions(): array
+    {
+        return [
+            'igdm' => [
+                'label'  => 'Личная переписка Instagram',
+                'params' => ['utm_source' => 'instagram', 'utm_medium' => 'messenger', 'utm_campaign' => 'direct'],
+            ],
+            'tgdm' => [
+                'label'  => 'Личная переписка Telegram',
+                'params' => ['utm_source' => 'telegram', 'utm_medium' => 'messenger', 'utm_campaign' => 'direct'],
+            ],
+            'maxdm' => [
+                'label'  => 'Личная переписка Max',
+                'params' => ['utm_source' => 'max', 'utm_medium' => 'messenger', 'utm_campaign' => 'direct'],
+            ],
+            'vkdm' => [
+                'label'  => 'Личная переписка VK',
+                'params' => ['utm_source' => 'vk', 'utm_medium' => 'messenger', 'utm_campaign' => 'direct'],
+            ],
+            'yamaps' => [
+                'label'  => 'Яндекс Карты',
+                'params' => ['utm_source' => 'yandex_maps', 'utm_medium' => 'referral', 'utm_campaign' => 'listing'],
+            ],
+            'ig' => [
+                'label'  => 'Профиль Instagram',
+                'params' => ['utm_source' => 'instagram', 'utm_medium' => 'social', 'utm_campaign' => 'profile'],
+            ],
+            'vk' => [
+                'label'  => 'Профиль VK',
+                'params' => ['utm_source' => 'vk', 'utm_medium' => 'social', 'utm_campaign' => 'profile'],
+            ],
+            'tg' => [
+                'label'  => 'Профиль Telegram',
+                'params' => ['utm_source' => 'telegram', 'utm_medium' => 'social', 'utm_campaign' => 'profile'],
+            ],
+            'tg_post' => [
+                'label'  => 'Telegram пост',
+                'params' => ['utm_source' => 'telegram', 'utm_medium' => 'social', 'utm_campaign' => 'post'],
+            ],
+            'ya_direct' => [
+                'label'  => 'Яндекс Директ',
+                'params' => [
+                    'utm_source'   => 'yandex',
+                    'utm_medium'   => 'cpc',
+                    'utm_campaign' => '{campaign}',
+                    'utm_content'  => '{ad_id}',
+                    'utm_term'     => '{keyword}',
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Конфигурация ресурсов для быстрого генератора (key => label)
      */
     public static function getResourcesConfig(): array
     {
-        return [
-            'igdm'    => 'Личная переписка Instagram',
-            'tgdm'    => 'Личная переписка Telegram',
-            'maxdm'   => 'Личная переписка Max',
-            'vkdm'   => 'Личная переписка VK',
-            'yamaps'  => 'Яндекс Карты',
-            'ig'      => 'Профиль Instagram',
-            'vk'      => 'Профиль VK',
-            'tg'      => 'Профиль Telegram',
-            'tg_post' => 'Telegram пост',
-            'ya_direct' => 'Яндекс Директ',
-        ];
+        return array_map(fn ($def) => $def['label'], static::getResourceDefinitions());
     }
 
     /**
@@ -53,25 +99,15 @@ class LinkGenerator extends Page
      */
     public static function getLinksConfig(): array
     {
-        return [
+        $links = [
             ['label' => 'Прямая ссылка на сайт', 'params' => []],
-            ['label' => 'Личная переписка Instagram', 'params' => ['from' => 'igdm']],
-            ['label' => 'Личная переписка Telegram', 'params' => ['from' => 'tgdm']],
-            ['label' => 'Личная переписка Max', 'params' => ['from' => 'maxdm']],
-            ['label' => 'Личная переписка VK', 'params' => ['from' => 'vkdm']],
-            ['label' => 'Яндекс Карты', 'params' => ['from' => 'yamaps']],
-            ['label' => 'Профиль Instagram', 'params' => ['from' => 'ig']],
-            ['label' => 'Профиль VK', 'params' => ['from' => 'vk']],
-            ['label' => 'Профиль Telegram', 'params' => ['from' => 'tg']],
-            ['label' => 'Telegram пост', 'params' => ['utm_source' => 'tg', 'utm_campaign' => 'post']],
-            ['label' => 'Яндекс Директ', 'params' => [
-                'utm_source' => 'yandex',
-                'utm_medium' => 'cpc',
-                'utm_campaign' => '{campaign}',
-                'utm_content' => '{ad_id}',
-                'utm_term' => '{keyword}',
-            ]],
         ];
+
+        foreach (static::getResourceDefinitions() as $def) {
+            $links[] = ['label' => $def['label'], 'params' => $def['params']];
+        }
+
+        return $links;
     }
 
     public function mount(): void
@@ -89,15 +125,15 @@ class LinkGenerator extends Page
     }
 
     /**
-     * Соцсети для генератора рекламных постов
+     * Соцсети для генератора рекламных постов (key = utm_source)
      */
     public static function getAdSocialNetworks(): array
     {
         return [
-            'tg'  => 'Telegram',
-            'ig'  => 'Instagram',
-            'vk'  => 'VK',
-            'max' => 'Max',
+            'telegram'  => 'Telegram',
+            'instagram' => 'Instagram',
+            'vk'        => 'VK',
+            'max'       => 'Max',
         ];
     }
 
@@ -131,6 +167,7 @@ class LinkGenerator extends Page
 
         $params = [
             'utm_source' => $this->adSocialNetwork,
+            'utm_medium' => 'social',
             'utm_campaign' => trim($this->adPostId),
         ];
 
@@ -144,25 +181,7 @@ class LinkGenerator extends Page
             return;
         }
 
-        $params = match ($this->selectedResource) {
-            'igdm'      => ['from' => 'igdm'],
-            'tgdm'      => ['from' => 'tgdm'],
-            'maxdm'     => ['from' => 'maxdm'],
-            'vkdm'      => ['from' => 'vkdm'],
-            'yamaps'    => ['from' => 'yamaps'],
-            'ig'        => ['from' => 'ig'],
-            'vk'        => ['from' => 'vk'],
-            'tg'        => ['from' => 'tg'],
-            'tg_post'   => ['utm_source' => 'tg', 'utm_campaign' => 'post'],
-            'ya_direct' => [
-                'utm_source' => 'yandex',
-                'utm_medium' => 'cpc',
-                'utm_campaign' => '{campaign}',
-                'utm_content' => '{ad_id}',
-                'utm_term' => '{keyword}',
-            ],
-            default => [],
-        };
+        $params = static::getResourceDefinitions()[$this->selectedResource]['params'] ?? [];
 
         $this->generatedLink = $this->buildUrl($params);
     }

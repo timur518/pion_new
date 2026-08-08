@@ -325,15 +325,14 @@
         <div class="lg-utm-desc">
             <h4>Основные UTM-метки</h4>
             <ul>
-                <li><strong>utm_source</strong> — Источник трафика (откуда пришёл пользователь). Пример: <code>yandex</code>, <code>tg</code>, <code>google</code></li>
-                <li><strong>utm_medium</strong> — Тип трафика (канал привлечения). Пример: <code>cpc</code> (реклама за клик), <code>organic</code>, <code>social</code></li>
-                <li><strong>utm_campaign</strong> — Название рекламной кампании. Пример: <code>post</code>, <code>promo_june</code></li>
+                <li><strong>utm_source</strong> — Источник трафика (откуда пришёл пользователь). Пример: <code>yandex</code>, <code>telegram</code>, <code>instagram</code>, <code>google</code></li>
+                <li><strong>utm_medium</strong> — Тип трафика (канал привлечения). Пример: <code>cpc</code> (реклама за клик), <code>social</code>, <code>messenger</code>, <code>referral</code>, <code>organic</code></li>
+                <li><strong>utm_campaign</strong> — Название рекламной кампании. Пример: <code>post</code>, <code>profile</code>, <code>promo_june</code></li>
                 <li><strong>utm_content</strong> — Содержание объявления (для A/B тестов). Пример: <code>{ad_id}</code></li>
                 <li><strong>utm_term</strong> — Ключевое слово (для поисковой рекламы). Пример: <code>{keyword}</code></li>
             </ul>
 
-            <h4>Параметр <code>from</code></h4>
-            <p>Упрощённая метка источника для органического трафика из соцсетей и карт. Не является UTM-меткой, но используется для аналитики внутри сайта.</p>
+            <p>Все ссылки используют только стандартные UTM-метки в соответствии с общепринятыми правилами разметки трафика.</p>
         </div>
 
         <div class="lg-utm-table-wrap">
@@ -346,15 +345,15 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr><td style="white-space: nowrap;">Instagram (переписка)</td><td><code>from=igdm</code></td><td>Ссылка отправленная клиенту в директ</td></tr>
-                    <tr><td style="white-space: nowrap;">Telegram (переписка)</td><td><code>from=tgdm</code></td><td>Ссылка отправленная клиенту в ЛС</td></tr>
-                    <tr><td style="white-space: nowrap;">Max (переписка)</td><td><code>from=maxdm</code></td><td>Ссылка отправленная клиенту в ЛС</td></tr>
-                    <tr><td style="white-space: nowrap;">VK (переписка)</td><td><code>from=vkdm</code></td><td>Ссылка отправленная клиенту в ЛС</td></tr>
-                    <tr><td style="white-space: nowrap;">Яндекс Карты</td><td><code>from=yamaps</code></td><td>Размещение в карточке организации</td></tr>
-                    <tr><td style="white-space: nowrap;">Instagram (профиль)</td><td><code>from=ig</code></td><td>Ссылка в шапке профиля</td></tr>
-                    <tr><td style="white-space: nowrap;">VK (профиль)</td><td><code>from=vk</code></td><td>Ссылка в профиле группы</td></tr>
-                    <tr><td style="white-space: nowrap;">Telegram (профиль)</td><td><code>from=tg</code></td><td>Ссылка в описании канала</td></tr>
-                    <tr><td style="white-space: nowrap;">Telegram (пост)</td><td><code>utm_source=tg&amp;utm_campaign=post</code></td><td>Ссылка в посте канала</td></tr>
+                    <tr><td style="white-space: nowrap;">Instagram (переписка)</td><td><code>utm_source=instagram&amp;utm_medium=messenger&amp;utm_campaign=direct</code></td><td>Ссылка отправленная клиенту в директ</td></tr>
+                    <tr><td style="white-space: nowrap;">Telegram (переписка)</td><td><code>utm_source=telegram&amp;utm_medium=messenger&amp;utm_campaign=direct</code></td><td>Ссылка отправленная клиенту в ЛС</td></tr>
+                    <tr><td style="white-space: nowrap;">Max (переписка)</td><td><code>utm_source=max&amp;utm_medium=messenger&amp;utm_campaign=direct</code></td><td>Ссылка отправленная клиенту в ЛС</td></tr>
+                    <tr><td style="white-space: nowrap;">VK (переписка)</td><td><code>utm_source=vk&amp;utm_medium=messenger&amp;utm_campaign=direct</code></td><td>Ссылка отправленная клиенту в ЛС</td></tr>
+                    <tr><td style="white-space: nowrap;">Яндекс Карты</td><td><code>utm_source=yandex_maps&amp;utm_medium=referral&amp;utm_campaign=listing</code></td><td>Размещение в карточке организации</td></tr>
+                    <tr><td style="white-space: nowrap;">Instagram (профиль)</td><td><code>utm_source=instagram&amp;utm_medium=social&amp;utm_campaign=profile</code></td><td>Ссылка в шапке профиля</td></tr>
+                    <tr><td style="white-space: nowrap;">VK (профиль)</td><td><code>utm_source=vk&amp;utm_medium=social&amp;utm_campaign=profile</code></td><td>Ссылка в профиле группы</td></tr>
+                    <tr><td style="white-space: nowrap;">Telegram (профиль)</td><td><code>utm_source=telegram&amp;utm_medium=social&amp;utm_campaign=profile</code></td><td>Ссылка в описании канала</td></tr>
+                    <tr><td style="white-space: nowrap;">Telegram (пост)</td><td><code>utm_source=telegram&amp;utm_medium=social&amp;utm_campaign=post</code></td><td>Ссылка в посте канала</td></tr>
                     <tr><td style="white-space: nowrap;">Яндекс Директ</td><td><code>utm_source=yandex&amp;utm_medium=cpc&amp;utm_campaign=&#123;campaign&#125;&amp;utm_content=&#123;ad_id&#125;&amp;utm_term=&#123;keyword&#125;</code></td><td>Рекламная кампания в Яндекс Директ</td></tr>
                 </tbody>
             </table>
