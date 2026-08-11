@@ -313,6 +313,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     latitude: recipientData.latitude,
                     longitude: recipientData.longitude,
                     subtotal: subtotal - discount,
+                    delivery_date: recipientData.delivery_date,
                     delivery_time: recipientData.delivery_time || undefined,
                 });
 
@@ -1292,4 +1293,3 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
 };
 
 export default CheckoutModal;
-

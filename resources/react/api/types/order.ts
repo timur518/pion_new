@@ -151,6 +151,7 @@ export interface DeliveryCalculation {
     store_id: number;
     subtotal: number;
     delivery_time?: string;
+    delivery_date?: string;
 }
 
 export interface DeliveryCalculationResponse {
@@ -166,4 +167,3 @@ export interface DeliveryCalculationResponse {
     } | null;
     message: string | null;
 }
-
