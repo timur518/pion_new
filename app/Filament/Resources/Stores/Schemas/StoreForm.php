@@ -155,7 +155,7 @@ class StoreForm
                                             ->itemLabel(fn (array $state): ?string => filled($state['date'] ?? null)
                                                 ? \Illuminate\Support\Carbon::parse($state['date'])->format('d.m.Y')
                                                 : null),
-                                    ]),
+                                    ])->collapsible()->collapsed(),
                                 Section::make('Периоды доставки')
                                     ->schema([
                                         Repeater::make('deliveryPeriods')
@@ -179,7 +179,7 @@ class StoreForm
                                             ->itemLabel(fn(array $state): ?string => $state['time_range'] ?? null)
                                             ->defaultItems(0)
                                             ->addActionLabel('Добавить период'),
-                                    ]),
+                                    ])->collapsible()->collapsed(),
                                 Section::make('Зоны доставки')
                                     ->schema([
                                         Repeater::make('deliveryZones')
@@ -271,7 +271,7 @@ class StoreForm
                                             )
                                             ->defaultItems(0)
                                             ->addActionLabel('Добавить зону'),
-                                    ]),
+                                    ])->collapsible()->collapsed(),
                             ]),
 
                         Tab::make('Юр. лицо')
