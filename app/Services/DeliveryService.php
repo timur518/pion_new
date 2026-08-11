@@ -16,9 +16,10 @@ class DeliveryService
      * @param int $storeId ID магазина
      * @param float $subtotal Сумма заказа (для проверки бесплатной доставки)
      * @param string|null $deliveryTime Выбранное время доставки (например, "10:00 - 14:00")
+     * @param string|null $deliveryDate Дата доставки в любом поддерживаемом Carbon формате
      * @return array{success: bool, zone_id: int|null, zone_name: string|null, delivery_cost: float, is_free: bool, is_night_delivery: bool, min_free_delivery_amount: float|null, message: string|null}
      */
-    public function calculateDeliveryCost(float $latitude, float $longitude, int $storeId, float $subtotal, ?string $deliveryTime = null): array
+    public function calculateDeliveryCost(float $latitude, float $longitude, int $storeId, float $subtotal, ?string $deliveryTime = null, ?string $deliveryDate = null): array
     {
         // Получаем город выбранного магазина и ищем зону по всем магазинам города
         $store = Store::findOrFail($storeId);
@@ -40,17 +41,18 @@ class DeliveryService
 
         // Проверяем, попадает ли время доставки в ночной период
         $isNightDelivery = $this->isNightDeliveryPeriod($store, $deliveryTime);
+        $isFreeDeliveryBlocked = $this->isFreeDeliveryBlockedForDate($store, $deliveryDate);
 
         // Определяем стоимость доставки
         $isFree = false;
         $minFreeDeliveryAmount = $zone->min_free_delivery_amount ? (float) $zone->min_free_delivery_amount : null;
 
-        if ($isNightDelivery) {
+        if ($isNightDelivery || $isFreeDeliveryBlocked) {
             // В ночной период: используем ночной тариф (или обычный, если ночной не задан)
             $deliveryCost = $zone->night_delivery_cost !== null
                 ? (float) $zone->night_delivery_cost
                 : (float) $zone->delivery_cost;
-            // Бесплатная доставка в ночной период не действует
+            // Бесплатная доставка в ночной период и в даты блокировки не действует
         } else {
             // Дневной период: обычная логика
             $deliveryCost = (float) $zone->delivery_cost;
@@ -63,7 +65,9 @@ class DeliveryService
 
         // Формируем сообщение
         $message = null;
-        if ($isNightDelivery) {
+        if ($isFreeDeliveryBlocked) {
+            $message = null;
+        } elseif ($isNightDelivery) {
             $message = 'Ночной тариф — доставка платная';
         } elseif (!$isFree && $minFreeDeliveryAmount) {
             $remaining = $minFreeDeliveryAmount - $subtotal;
@@ -82,6 +86,34 @@ class DeliveryService
             'min_free_delivery_amount' => $minFreeDeliveryAmount,
             'message' => $message,
         ];
+    }
+
+    /**
+     * Проверить, заблокирована ли бесплатная доставка на выбранную дату.
+     */
+    public function isFreeDeliveryBlockedForDate(Store $store, ?string $deliveryDate = null): bool
+    {
+        if (!$deliveryDate || empty($store->free_delivery_blocked_dates)) {
+            return false;
+        }
+
+        $deliveryDateString = Carbon::parse($deliveryDate)->toDateString();
+
+        foreach ($store->free_delivery_blocked_dates as $blockedDate) {
+            $blockedDateValue = is_array($blockedDate)
+                ? ($blockedDate['date'] ?? null)
+                : $blockedDate;
+
+            if (!$blockedDateValue) {
+                continue;
+            }
+
+            if (Carbon::parse($blockedDateValue)->toDateString() === $deliveryDateString) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -209,4 +241,3 @@ class DeliveryService
         return ($intersections % 2) != 0;
     }
 }
-

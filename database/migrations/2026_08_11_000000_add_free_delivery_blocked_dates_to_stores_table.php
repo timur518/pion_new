@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('stores', function (Blueprint $table) {
-            $table->json('free_delivery_blocked_dates')->nullable()->after('min_free_delivery_amount');
+            $table->json('free_delivery_blocked_dates')->nullable()->after('night_delivery_to');
         });
     }
 

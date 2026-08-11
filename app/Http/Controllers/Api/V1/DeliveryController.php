@@ -37,6 +37,7 @@ class DeliveryController extends Controller
             'longitude' => ['required', 'numeric', 'between:-180,180'],
             'subtotal' => ['required', 'numeric', 'min:0'],
             'delivery_time' => ['nullable', 'string', 'max:50'],
+            'delivery_date' => ['nullable', 'date'],
         ], [
             'store_id.required' => 'ID магазина обязателен',
             'store_id.exists' => 'Магазин не найден',
@@ -53,7 +54,8 @@ class DeliveryController extends Controller
             longitude: (float) $validated['longitude'],
             storeId: (int) $validated['store_id'],
             subtotal: (float) $validated['subtotal'],
-            deliveryTime: $validated['delivery_time'] ?? null
+            deliveryTime: $validated['delivery_time'] ?? null,
+            deliveryDate: $validated['delivery_date'] ?? null,
         );
 
         return response()->json([
@@ -71,4 +73,3 @@ class DeliveryController extends Controller
         ], $result['success'] ? 200 : 404);
     }
 }
-
