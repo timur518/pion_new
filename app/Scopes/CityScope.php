@@ -49,6 +49,15 @@ class CityScope implements Scope
 
             // Если это city_admin - фильтруем по его городу
             if ($user->hasRole('city_admin') && $user->city_id) {
+                // Фильтрация через relation many-to-many (например у промокодов)
+                if ($relation = $model->getCityScopeRelation()) {
+                    $builder->whereHas($relation, function ($query) use ($user) {
+                        $query->whereKey($user->city_id);
+                    });
+
+                    return;
+                }
+
                 $columnName = $model->getCityScopeColumn();
 
                 // Для моделей где city_id может быть null (например, баннеры для всех городов)

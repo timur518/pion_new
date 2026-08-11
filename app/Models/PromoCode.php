@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToCity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class PromoCode extends Model
 {
+    use BelongsToCity;
+
     protected $fillable = [
         'code',
         'usage_limit',
@@ -48,5 +51,10 @@ class PromoCode extends Model
     public function cities(): BelongsToMany
     {
         return $this->belongsToMany(City::class);
+    }
+
+    public function getCityScopeRelation(): ?string
+    {
+        return 'cities';
     }
 }

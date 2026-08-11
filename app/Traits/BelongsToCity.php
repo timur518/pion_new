@@ -44,5 +44,16 @@ trait BelongsToCity
     {
         return false;
     }
+
+    /**
+     * Название relation для фильтрации по городу через связь many-to-many.
+     * Переопределите в модели и верните имя relation (например 'cities'),
+     * если город хранится не в колонке, а в связанной таблице.
+     * Если возвращает null - фильтрация идёт по колонке getCityScopeColumn().
+     */
+    public function getCityScopeRelation(): ?string
+    {
+        return null;
+    }
 }
 

@@ -139,6 +139,9 @@ class OrderController extends Controller
                 ], 422);
             }
 
+            $orderItems = [];
+            $saleProductIds = []; // ID товаров со скидкой (sale_price заполнен)
+
             foreach ($request->items as $item) {
                 // Загружаем категории только если нужно применять изменение цен
                 $product = $shouldModifyPrices
@@ -152,6 +155,11 @@ class OrderController extends Controller
                 } else {
                     // Используем sale_price если есть, иначе обычную цену
                     $price = $product->sale_price ?? $product->price;
+                }
+
+                // Товар считается со скидкой, если у него заполнено поле sale_price
+                if ($product->sale_price !== null) {
+                    $saleProductIds[] = $product->id;
                 }
 
                 $quantity = $item['quantity'];
@@ -185,6 +193,7 @@ class OrderController extends Controller
                     items: $request->items,
                     customerPhone: $user->phone,
                     productPrices: $productPrices,
+                    saleProductIds: $saleProductIds,
                     cityId: $request->city_id ? (int) $request->city_id : null,
                     deliveryDate: $request->delivery_date ?: null,
                 );
