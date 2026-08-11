@@ -36,6 +36,7 @@ class Store extends Model
         'legal_address',
         'night_delivery_from',
         'night_delivery_to',
+        'free_delivery_blocked_dates',
         'orders_blocked',
         'payment_on_delivery',
         'payment_online',
@@ -71,6 +72,7 @@ class Store extends Model
         'vat_code' => VatCode::class,
         'is_active' => 'boolean',
         'marquee_active' => 'boolean',
+        'free_delivery_blocked_dates' => 'array',
         'inn' => 'string',
         'ogrn' => 'string',
     ];

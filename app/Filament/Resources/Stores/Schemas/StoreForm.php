@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Stores\Schemas;
 use App\Enums\VatCode;
 use App\Services\TelegramService;
 use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -134,6 +135,27 @@ class StoreForm
                                     ->columns(2)
                                     ->collapsed()
                                     ->collapsible(),
+                                Section::make('Блокировка бесплатной доставки')
+                                    ->description('Добавьте даты в формате дд.мм.гггг, в которые не будет доступна бесплатная доставка независимо от других условий.')
+                                    ->schema([
+                                        Repeater::make('free_delivery_blocked_dates')
+                                            ->label('')
+                                            ->schema([
+                                                DatePicker::make('date')
+                                                    ->label('Дата')
+                                                    ->required()
+                                                    ->native(false)
+                                                    ->displayFormat('d.m.Y'),
+                                            ])
+                                            ->columns(1)
+                                            ->defaultItems(0)
+                                            ->addActionLabel('Добавить дату')
+                                            ->collapsed()
+                                            ->collapsible()
+                                            ->itemLabel(fn (array $state): ?string => filled($state['date'] ?? null)
+                                                ? \Illuminate\Support\Carbon::parse($state['date'])->format('d.m.Y')
+                                                : null),
+                                    ]),
                                 Section::make('Периоды доставки')
                                     ->schema([
                                         Repeater::make('deliveryPeriods')

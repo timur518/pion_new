@@ -92,6 +92,7 @@ class ActivityDiffTranslator
         'legal_address' => 'Юр. адрес',
         'night_delivery_from' => 'Ночная доставка с',
         'night_delivery_to' => 'Ночная доставка до',
+        'free_delivery_blocked_dates' => 'Блокировка бесплатной доставки',
         'orders_blocked' => 'Заказы заблокированы',
         'payment_on_delivery' => 'Оплата при получении',
         'payment_online' => 'Онлайн оплата',
