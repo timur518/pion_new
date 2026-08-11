@@ -139,7 +139,7 @@ class StoreForm
                                     ->description('Добавьте даты в формате дд.мм.гггг, в которые не будет доступна бесплатная доставка независимо от других условий.')
                                     ->schema([
                                         Repeater::make('free_delivery_blocked_dates')
-                                            ->label('')
+                                            ->label('Добавьте даты, в которых заблокировать бесплатную доставку')
                                             ->schema([
                                                 DatePicker::make('date')
                                                     ->label('Дата')
