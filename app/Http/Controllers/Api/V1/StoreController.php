@@ -195,7 +195,7 @@ class StoreController extends Controller
         if ($date && $date === now()->toDateString()) {
             $minimumLeadMinutes = (int) ($store->min_delivery_time_minutes ?? 0);
             $threshold = now()->addMinutes($minimumLeadMinutes);
-            $deliveryPeriods = $this->filterDeliveryPeriodsByThreshold($deliveryPeriods, $threshold);
+            $deliveryPeriods = $this->filterDeliveryPeriodsByThreshold($deliveryPeriods, $threshold, $date);
         }
 
         return response()->json([
@@ -246,17 +246,16 @@ class StoreController extends Controller
      *
      * @param Collection<int, object> $deliveryPeriods
      */
-    protected function filterDeliveryPeriodsByThreshold(Collection $deliveryPeriods, Carbon $threshold): Collection
+    protected function filterDeliveryPeriodsByThreshold(Collection $deliveryPeriods, Carbon $threshold, string $deliveryDate): Collection
     {
-        return $deliveryPeriods->filter(function ($period) use ($threshold) {
+        return $deliveryPeriods->filter(function ($period) use ($threshold, $deliveryDate) {
             $startTime = trim(explode('-', $period->time_range)[0]);
 
             if (!preg_match('/^\d{1,2}:\d{2}$/', $startTime)) {
                 return false;
             }
 
-            $periodStart = Carbon::createFromFormat('H:i', $startTime)
-                ->setDate($threshold->year, $threshold->month, $threshold->day);
+            $periodStart = Carbon::createFromFormat('Y-m-d H:i', $deliveryDate . ' ' . $startTime);
 
             return $periodStart->greaterThanOrEqualTo($threshold);
         });
