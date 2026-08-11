@@ -86,6 +86,7 @@ class ActivityDiffTranslator
         'max_chat_url' => 'MAX чат',
         'max_group_url' => 'MAX группа',
         'working_hours' => 'Часы работы',
+        'min_delivery_time_minutes' => 'Мин. время до доставки, мин',
         'legal_name' => 'Юр. название',
         'inn' => 'ИНН',
         'ogrn' => 'ОГРН',

@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Store;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Collection;
 
 class StoreController extends Controller
 {
@@ -188,17 +190,12 @@ class StoreController extends Controller
             ->orderBy('sort_order')
             ->get(['id', 'store_id', 'time_range', 'sort_order']);
 
-        // Если запрошена доставка на сегодня — убираем периоды, время начала которых уже прошло
+        // Если запрошена доставка на сегодня — убираем периоды, которые стартуют слишком рано
         $date = request()->input('date');
         if ($date && $date === now()->toDateString()) {
-            $currentTime = now()->format('H:i');
-
-            $deliveryPeriods = $deliveryPeriods->filter(function ($period) use ($currentTime) {
-                // time_range хранится в формате "HH:MM-HH:MM"
-                $startTime = trim(explode('-', $period->time_range)[0]);
-
-                return $startTime > $currentTime;
-            });
+            $minimumLeadMinutes = (int) ($store->min_delivery_time_minutes ?? 0);
+            $threshold = now()->addMinutes($minimumLeadMinutes);
+            $deliveryPeriods = $this->filterDeliveryPeriodsByThreshold($deliveryPeriods, $threshold);
         }
 
         return response()->json([
@@ -243,5 +240,25 @@ class StoreController extends Controller
             }),
         ]);
     }
-}
 
+    /**
+     * Отфильтровать периоды доставки, которые начинаются не раньше заданного порога.
+     *
+     * @param Collection<int, object> $deliveryPeriods
+     */
+    protected function filterDeliveryPeriodsByThreshold(Collection $deliveryPeriods, Carbon $threshold): Collection
+    {
+        return $deliveryPeriods->filter(function ($period) use ($threshold) {
+            $startTime = trim(explode('-', $period->time_range)[0]);
+
+            if (!preg_match('/^\d{1,2}:\d{2}$/', $startTime)) {
+                return false;
+            }
+
+            $periodStart = Carbon::createFromFormat('H:i', $startTime)
+                ->setDate($threshold->year, $threshold->month, $threshold->day);
+
+            return $periodStart->greaterThanOrEqualTo($threshold);
+        });
+    }
+}

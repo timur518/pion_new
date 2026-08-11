@@ -81,6 +81,12 @@ class StoreForm
                                     ->numeric()
                                     ->default(0),
 
+                                Textarea::make('working_hours')
+                                    ->label('График работы')
+                                    ->rows(3)
+                                    ->placeholder('Пн-Пт: 9:00 - 21:00, Сб-Вс: 10:00 - 20:00')
+                                    ->columnSpanFull(),
+
                                 Toggle::make('is_active')
                                     ->label('Активен')
                                     ->default(true)
@@ -115,11 +121,13 @@ class StoreForm
                         Tab::make('Доставка')
                             ->icon('heroicon-o-truck')
                             ->schema([
-                                Textarea::make('working_hours')
-                                    ->label('График работы')
-                                    ->rows(3)
-                                    ->placeholder('Пн-Пт: 9:00 - 21:00, Сб-Вс: 10:00 - 20:00')
-                                    ->columnSpanFull(),
+                                TextInput::make('min_delivery_time_minutes')
+                                    ->label('Мин. кол-во времени до ближайшей доставки')
+                                    ->numeric()
+                                    ->minValue(0)
+                                    ->suffix('мин')
+                                    ->columnSpanFull()
+                                    ->helperText('Задаёт минимальный запас времени до ближайшего доступного периода доставки'),
                                 Section::make('Ночная доставка')
                                     ->description('В указанный период доставка всегда платная')
                                     ->schema([
@@ -136,7 +144,7 @@ class StoreForm
                                     ->collapsed()
                                     ->collapsible(),
                                 Section::make('Блокировка бесплатной доставки')
-                                    ->description('Добавьте даты в формате дд.мм.гггг, в которые не будет доступна бесплатная доставка независимо от других условий.')
+                                    ->description('Добавьте даты в формате дд.мм.гггг, в которые не будет доступна бесплатная доставка ни при каких условиях.')
                                     ->schema([
                                         Repeater::make('free_delivery_blocked_dates')
                                             ->label('Добавьте даты, в которых заблокировать бесплатную доставку')
