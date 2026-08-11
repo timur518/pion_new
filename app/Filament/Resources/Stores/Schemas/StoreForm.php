@@ -159,7 +159,7 @@ class StoreForm
                                 Section::make('Периоды доставки')
                                     ->schema([
                                         Repeater::make('deliveryPeriods')
-                                            ->label('')
+                                            ->label('Периоды доставок в рамках суток')
                                             ->relationship()
                                             ->schema([
                                                 TextInput::make('time_range')
@@ -183,7 +183,7 @@ class StoreForm
                                 Section::make('Зоны доставки')
                                     ->schema([
                                         Repeater::make('deliveryZones')
-                                            ->label('')
+                                            ->label('Добавьте зоны доставок вашего магазина')
                                             ->relationship()
                                             ->schema([
                                                 TextInput::make('name')
