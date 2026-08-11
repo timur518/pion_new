@@ -47,20 +47,15 @@ class DeliveryService
         $isFree = false;
         $minFreeDeliveryAmount = $zone->min_free_delivery_amount ? (float) $zone->min_free_delivery_amount : null;
 
-        if ($isNightDelivery || $isFreeDeliveryBlocked) {
-            // В ночной период: используем ночной тариф (или обычный, если ночной не задан)
-            $deliveryCost = $zone->night_delivery_cost !== null
-                ? (float) $zone->night_delivery_cost
-                : (float) $zone->delivery_cost;
-            // Бесплатная доставка в ночной период и в даты блокировки не действует
-        } else {
-            // Дневной период: обычная логика
-            $deliveryCost = (float) $zone->delivery_cost;
+        // Базовая стоимость зависит только от времени доставки
+        $deliveryCost = $isNightDelivery && $zone->night_delivery_cost !== null
+            ? (float) $zone->night_delivery_cost
+            : (float) $zone->delivery_cost;
 
-            if ($minFreeDeliveryAmount && $subtotal >= $minFreeDeliveryAmount) {
-                $isFree = true;
-                $deliveryCost = 0;
-            }
+        // Бесплатная доставка отключается только для заблокированных дат или ночного тарифа
+        if (!$isNightDelivery && !$isFreeDeliveryBlocked && $minFreeDeliveryAmount && $subtotal >= $minFreeDeliveryAmount) {
+            $isFree = true;
+            $deliveryCost = 0;
         }
 
         // Формируем сообщение
