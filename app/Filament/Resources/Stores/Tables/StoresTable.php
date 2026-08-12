@@ -73,11 +73,6 @@ class StoresTable
                     ->modalWidth('4xl'),
                 EditAction::make(),
                 DeleteAction::make()->label(''),
-            ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
             ]);
     }
 }

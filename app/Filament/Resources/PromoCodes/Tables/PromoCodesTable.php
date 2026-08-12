@@ -71,11 +71,6 @@ class PromoCodesTable
                 EditAction::make()
                     ->label(''),
                 DeleteAction::make()->label(''),
-            ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
             ]);
     }
 }

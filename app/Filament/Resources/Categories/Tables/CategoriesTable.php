@@ -52,11 +52,6 @@ class CategoriesTable
             ->recordActions([
                 EditAction::make(),
                 DeleteAction::make()->label(''),
-            ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
             ]);
     }
 }
