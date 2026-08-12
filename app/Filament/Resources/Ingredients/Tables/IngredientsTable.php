@@ -23,10 +23,6 @@ class IngredientsTable
                     ->label('Название')
                     ->searchable()
                     ->sortable(),
-//                TextColumn::make('sort_order')
-//                    ->label('Порядок')
-//                    ->numeric()
-//                    ->sortable(),
                 IconColumn::make('is_active')
                     ->label('Статус')
                     ->boolean(),
@@ -44,9 +40,6 @@ class IngredientsTable
                 DeleteAction::make()->label(''),
             ])
             ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
             ]);
     }
 }
