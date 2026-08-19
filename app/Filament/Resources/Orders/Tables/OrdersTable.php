@@ -105,7 +105,8 @@ class OrdersTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->visible(fn () => auth()->user()?->hasRole('super_admin')),
                 ]),
             ])
             ->emptyStateHeading('Заказов пока нет')
