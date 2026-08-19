@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Stores\Schemas;
 
+use App\Models\Store;
 use App\Enums\VatCode;
 use App\Services\TelegramService;
 use Filament\Actions\Action;
@@ -345,8 +346,8 @@ class StoreForm
                                             ->numeric(),
                                         TextInput::make('yookassa_secret_key')
                                             ->label('Secret Key YooKassa')
-                                            ->password()
-                                            ->revealable(),
+                                            ->disabled(fn (?Store $record) => filled($record?->yookassa_secret_key))
+                                            ->dehydrated(),
                                         Placeholder::make('yookassa_webhook_url')
                                             ->label('Callback URL для вебхука')
                                             ->content(fn () => url('/api/v1/yookassa/webhook'))
