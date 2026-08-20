@@ -115,7 +115,7 @@ class ViewOrder extends ViewRecord
                             ->icon('heroicon-o-clock')
                             ->placeholder('—'),
                     ])
-                    ->columns(6)
+                    ->columns(3)
                     ->columnSpanFull(),
 
                 Section::make('Заказчик')
