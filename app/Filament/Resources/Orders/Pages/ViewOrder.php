@@ -94,6 +94,8 @@ class ViewOrder extends ViewRecord
                             ->formatStateUsing(fn (?string $state) => $state ? (DeliveryType::tryFrom($state)?->label() ?? $state) : '—'),
                         TextEntry::make('delivery_address')
                             ->label('Адрес доставки')
+                            ->badge()
+                            ->color('info')
                             ->icon('heroicon-o-map-pin')
                             ->wrap()
                             ->copyable()
