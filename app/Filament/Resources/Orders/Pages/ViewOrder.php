@@ -86,6 +86,12 @@ class ViewOrder extends ViewRecord
                             ->color('info')
                             ->wrap()
                             ->placeholder('—'),
+                        TextEntry::make('delivery_type')
+                            ->label('Тип доставки')
+                            ->badge()
+                            ->color('gray')
+                            ->icon('heroicon-o-truck')
+                            ->formatStateUsing(fn (?string $state) => $state ? (DeliveryType::tryFrom($state)?->label() ?? $state) : '—'),
                         TextEntry::make('delivery_address')
                             ->label('Адрес доставки')
                             ->badge()
@@ -95,12 +101,6 @@ class ViewOrder extends ViewRecord
                             ->copyable()
                             ->placeholder('—')
                             ->columnSpan(1),
-                        TextEntry::make('delivery_type')
-                            ->label('Тип доставки')
-                            ->badge()
-                            ->color('gray')
-                            ->icon('heroicon-o-truck')
-                            ->formatStateUsing(fn (?string $state) => $state ? (DeliveryType::tryFrom($state)?->label() ?? $state) : '—'),
                         TextEntry::make('delivery_date')
                             ->label('Дата получения')
                             ->date('d.m.Y')
