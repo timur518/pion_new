@@ -84,12 +84,14 @@ class ViewOrder extends ViewRecord
                             ->label('Магазин')
                             ->badge()
                             ->color('info')
+                            ->wrap()
                             ->placeholder('—'),
                         TextEntry::make('delivery_address')
                             ->label('Адрес доставки')
                             ->badge()
                             ->color('info')
                             ->icon('heroicon-o-map-pin')
+                            ->wrap()
                             ->copyable()
                             ->placeholder('—')
                             ->columnSpan(1),
