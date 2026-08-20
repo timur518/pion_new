@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class SiteSetting extends Model
 {
@@ -30,4 +31,18 @@ class SiteSetting extends Model
         'smtp_port' => 'integer',
         'yml_clean_before_generate' => 'boolean',
     ];
+
+    public function getLogoUrlAttribute(): ?string
+    {
+        return $this->logo_path
+            ? url(Storage::disk('public')->url($this->logo_path))
+            : null;
+    }
+
+    public function getFaviconUrlAttribute(): ?string
+    {
+        return $this->favicon_path
+            ? url(Storage::disk('public')->url($this->favicon_path))
+            : null;
+    }
 }

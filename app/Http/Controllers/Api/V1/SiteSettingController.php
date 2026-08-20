@@ -84,4 +84,3 @@ class SiteSettingController extends Controller
         ];
     }
 }
-

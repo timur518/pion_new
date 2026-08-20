@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Enums\OrderStatus;
 use App\Models\Order;
+use App\Models\SiteSetting;
 use Filament\Http\Middleware\Authenticate;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -12,7 +13,6 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
 use Hammadzafar05\MobileBottomNav\MobileBottomNav;
 use Hammadzafar05\MobileBottomNav\MobileBottomNavItem;
@@ -28,13 +28,20 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
+        $siteSettings = Schema::hasTable('site_settings')
+            ? SiteSetting::query()->first()
+            : null;
+
         return $panel
             ->default()
             ->id('admin')
             ->path('admin')
             ->login()
+            ->brandLogo($siteSettings?->logo_url)
+            ->darkModeBrandLogo($siteSettings?->logo_url)
+            ->brandName($siteSettings?->site_brand ?? config('app.name', 'Pionflo'))
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => '#cf0025',
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
