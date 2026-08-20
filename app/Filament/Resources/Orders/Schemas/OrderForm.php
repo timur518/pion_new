@@ -7,6 +7,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentType;
 use App\Models\City;
 use App\Models\Product;
+use App\Models\Order;
 use App\Models\Store;
 use App\Models\User;
 use Filament\Forms\Components\DatePicker;
@@ -47,6 +48,8 @@ class OrderForm
                         TextInput::make('order_number')
                             ->label('Номер заказа')
                             ->required()
+                            ->default(fn () => Order::generateOrderNumber())
+                            ->unique(ignoreRecord: true)
                             ->dehydrated(),
                         Select::make('status')
                             ->label('Статус заказа')
@@ -251,4 +254,3 @@ class OrderForm
             ]);
     }
 }
-

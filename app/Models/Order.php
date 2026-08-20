@@ -6,6 +6,7 @@ use App\Traits\BelongsToCity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use RuntimeException;
 
 class Order extends Model
 {
@@ -89,8 +90,19 @@ class Order extends Model
         return $this->belongsTo(Store::class, 'store_id');
     }
 
-    public static function generateOrderNumber(): string
+    public static function generateOrderNumber(?callable $candidateGenerator = null): string
     {
-        return (string) mt_rand(10000, 99999);
+        $candidateGenerator ??= static fn (): int => mt_rand(10000, 99999);
+        $maxAttempts = 20;
+
+        for ($attempt = 0; $attempt < $maxAttempts; $attempt++) {
+            $orderNumber = (string) $candidateGenerator();
+
+            if (!static::where('order_number', $orderNumber)->exists()) {
+                return $orderNumber;
+            }
+        }
+
+        throw new RuntimeException('Unable to generate a unique order number.');
     }
 }
