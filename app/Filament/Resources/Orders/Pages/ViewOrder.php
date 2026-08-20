@@ -169,7 +169,7 @@ class ViewOrder extends ViewRecord
                 Section::make('Список товаров')
                     ->schema([
                         RepeatableEntry::make('items')
-                            ->label('')
+                            ->label('Товары')
                             ->table([
                                 TableColumn::make('ID')->width('60px'),
                                 TableColumn::make('Превью')->width('70px'),
