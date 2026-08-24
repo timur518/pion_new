@@ -56,6 +56,7 @@ class AdminPanelProvider extends PanelProvider
                 'Заказы',
                 'Товары',
                 'Маркетинг',
+                'Отчеты',
                 'Магазины',
                 'Пользователи',
                 'Журнал',
