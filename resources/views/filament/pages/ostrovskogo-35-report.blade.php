@@ -135,9 +135,6 @@
         }
     </style>
 
-    <x-filament::section>
-        <h1 style="font-size: 28px; font-weight: 700;">Островского 35</h1>
-    </x-filament::section>
 
     <x-filament::section>
         <x-slot name="heading">Виджеты статистики</x-slot>
