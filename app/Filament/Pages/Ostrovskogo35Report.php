@@ -11,10 +11,11 @@ class Ostrovskogo35Report extends Page
     use HasPageShield;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-chart-bar';
-    protected static ?string $navigationLabel = 'Островского 35';
-    protected static ?string $title = 'Островского 35 — пример отчета';
+    protected static ?string $navigationLabel = 'Отчет Островского 35';
+    protected static ?string $title = 'Отчет Островского 35';
     protected static string|\UnitEnum|null $navigationGroup = 'Отчеты';
     protected static ?int $navigationSort = 4;
+    protected static ?string $slug = 'ostrovskogo-35-report';
 
     protected string $view = 'filament.pages.ostrovskogo-35-report';
 

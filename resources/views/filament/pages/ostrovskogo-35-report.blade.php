@@ -1,58 +1,29 @@
 <x-filament-panels::page>
     <style>
-        .demo-header {
-            display: flex;
-            justify-content: space-between;
-            gap: 16px;
-            align-items: flex-start;
-            flex-wrap: wrap;
-        }
-        .demo-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 12px;
-            border-radius: 999px;
-            background: rgba(207, 0, 37, 0.08);
-            color: #cf0025;
-            font-size: 13px;
-            font-weight: 600;
-        }
-        .dark .demo-badge {
-            background: rgba(207, 0, 37, 0.16);
-        }
-        .demo-note {
-            color: #6b7280;
-            font-size: 14px;
-        }
-        .dark .demo-note {
-            color: #9ca3af;
-        }
         .demo-stats-grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 12px;
         }
         .demo-stat {
-            border: 1px solid #e5e7eb;
             border-radius: 16px;
-            padding: 16px;
+            border: 1px solid rgba(229, 231, 235, 1);
             background: #fff;
-            min-height: 100px;
+            padding: 20px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+            min-height: 112px;
         }
         .dark .demo-stat {
             background: #111827;
             border-color: #374151;
         }
         .demo-stat-label {
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
+            font-size: 14px;
             color: #6b7280;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
         .demo-stat-value {
-            font-size: 26px;
+            font-size: 28px;
             font-weight: 700;
             line-height: 1.1;
             color: #111827;
@@ -62,7 +33,7 @@
         }
         .demo-stat-note {
             margin-top: 8px;
-            font-size: 13px;
+            font-size: 12px;
             color: #6b7280;
         }
         .dark .demo-stat-note {
@@ -99,7 +70,7 @@
         }
         .demo-table th,
         .demo-table td {
-            padding: 10px 12px;
+            padding: 12px 14px;
             border-bottom: 1px solid #e5e7eb;
         }
         .demo-table th {
@@ -107,6 +78,9 @@
             color: #374151;
             font-weight: 600;
             text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
         }
         .dark .demo-table th {
             background: #1f2937;
@@ -162,17 +136,11 @@
     </style>
 
     <x-filament::section>
-        <div class="demo-header">
-            <div>
-                <div class="demo-badge">Демо-страница магазина</div>
-                <h1 style="margin-top: 12px; font-size: 28px; font-weight: 700;">Островского 35</h1>
-                <p class="demo-note">Пример отчета с моковыми данными: статистика, графики, источники продаж, возвраты и рейтинг.</p>
-            </div>
-        </div>
+        <h1 style="font-size: 28px; font-weight: 700;">Островского 35</h1>
     </x-filament::section>
 
     <x-filament::section>
-        <x-slot name="heading">0. Виджеты статистики</x-slot>
+        <x-slot name="heading">Виджеты статистики</x-slot>
         <div class="demo-stats-grid">
             @foreach($metricCards as $card)
                 <div class="demo-stat demo-accent-{{ $card['accent'] }}">
@@ -185,26 +153,21 @@
     </x-filament::section>
 
     <x-filament::section>
-        <x-slot name="heading">1. Отчет по выручке</x-slot>
-        <x-slot name="description">6 месяцев: выручка, онлайн, оффлайн, возвраты и отмены</x-slot>
+        <x-slot name="heading">Отчет по выручке</x-slot>
         <div class="demo-chart-wrap">
             <canvas id="demo-revenue-chart" height="110"></canvas>
         </div>
     </x-filament::section>
 
     <x-filament::section>
-        <x-slot name="heading">2. Отчет по источникам продаж</x-slot>
-        <x-slot name="description">Таблица с UTM-метками в стиле отчета продаж</x-slot>
+        <x-slot name="heading">Отчет по источникам продаж</x-slot>
         <div class="demo-table-wrap">
-            <table class="demo-table">
+            <table class="demo-table demo-filament-table">
                 <thead>
                     <tr>
                         <th>Источник</th>
                         <th>UTM Source</th>
-                        <th>UTM Medium</th>
                         <th>UTM Campaign</th>
-                        <th>UTM Content</th>
-                        <th>UTM Term</th>
                         <th>Заказы</th>
                         <th>Выручка</th>
                         <th>Средний чек</th>
@@ -215,10 +178,7 @@
                         <tr>
                             <td>{{ $row['source'] }}</td>
                             <td><code>{{ $row['utm_source'] }}</code></td>
-                            <td><code>{{ $row['utm_medium'] }}</code></td>
                             <td><code>{{ $row['utm_campaign'] }}</code></td>
-                            <td><code>{{ $row['utm_content'] }}</code></td>
-                            <td><code>{{ $row['utm_term'] ?? '—' }}</code></td>
                             <td>{{ number_format($row['orders'], 0, ',', ' ') }}</td>
                             <td>{{ number_format($row['revenue'], 0, ',', ' ') }} ₽</td>
                             <td>{{ number_format($row['avg_check'], 0, ',', ' ') }} ₽</td>
@@ -231,14 +191,14 @@
 
     <div class="demo-row-two">
         <x-filament::section>
-            <x-slot name="heading">3. Кол-во рекламных размещений</x-slot>
+            <x-slot name="heading">Кол-во рекламных размещений</x-slot>
             <div class="demo-chart-wrap">
                 <canvas id="demo-ads-placements-chart" height="150"></canvas>
             </div>
         </x-filament::section>
 
         <x-filament::section>
-            <x-slot name="heading">3. Эффективность</x-slot>
+            <x-slot name="heading">Эффективность</x-slot>
             <div class="demo-chart-wrap">
                 <canvas id="demo-ads-efficiency-chart" height="150"></canvas>
             </div>
@@ -246,10 +206,9 @@
     </div>
 
     <x-filament::section>
-        <x-slot name="heading">4. Отчет по возвратам</x-slot>
-        <x-slot name="description">Последние 5 возвратов</x-slot>
+        <x-slot name="heading">Отчет по возвратам</x-slot>
         <div class="demo-table-wrap">
-            <table class="demo-table">
+            <table class="demo-table demo-filament-table">
                 <thead>
                     <tr>
                         <th>№ заказа</th>
@@ -276,14 +235,14 @@
 
     <div class="demo-row-two">
         <x-filament::section>
-            <x-slot name="heading">5. Кол-во отзывов на Яндекс Картах</x-slot>
+            <x-slot name="heading">Кол-во отзывов на Яндекс Картах</x-slot>
             <div class="demo-chart-wrap">
                 <canvas id="demo-reviews-chart" height="150"></canvas>
             </div>
         </x-filament::section>
 
         <x-filament::section>
-            <x-slot name="heading">5. Рейтинг организации на картах</x-slot>
+            <x-slot name="heading">Рейтинг организации на картах</x-slot>
             <div class="demo-chart-wrap">
                 <canvas id="demo-rating-chart" height="150"></canvas>
             </div>
