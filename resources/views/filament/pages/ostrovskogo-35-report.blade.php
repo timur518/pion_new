@@ -132,6 +132,35 @@
             .demo-row-two {
                 grid-template-columns: 1fr;
             }
+            .demo-stat {
+                padding: 14px;
+                min-height: 92px;
+            }
+            .demo-stat-label {
+                font-size: 13px;
+                margin-bottom: 8px;
+            }
+            .demo-stat-value {
+                font-size: 22px;
+            }
+            .demo-table {
+                min-width: 700px;
+                font-size: 12px;
+            }
+            .demo-table th,
+            .demo-table td {
+                padding: 8px 10px;
+            }
+            .demo-table th {
+                font-size: 11px;
+            }
+            .demo-row-two .filament-section,
+            .demo-row-two .fi-section {
+                margin-bottom: 0;
+            }
+            .demo-chart-wrap canvas {
+                max-height: 220px;
+            }
         }
     </style>
 
