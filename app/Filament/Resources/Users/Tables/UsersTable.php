@@ -12,7 +12,6 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Filament\Forms\Components\TextInput;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Collection;
 
 class UsersTable
 {
@@ -22,21 +21,17 @@ class UsersTable
             ->columns([
                 TextColumn::make('name')
                     ->label('Имя')
-                    ->searchable()
-                    ->formatStateUsing(fn ($state) => self::sanitizeUtf8($state)),
+                    ->searchable(),
                 TextColumn::make('email')
                     ->label('Email')
-                    ->searchable()
-                    ->formatStateUsing(fn ($state) => self::sanitizeUtf8($state)),
+                    ->searchable(),
                 TextColumn::make('roles.name')
                     ->label('Роли')
                     ->badge()
-                    ->separator(', ')
-                    ->formatStateUsing(fn ($state) => self::sanitizeUtf8($state)),
+                    ->separator(', '),
                 TextColumn::make('city.name')
                     ->label('Город')
-                    ->sortable()
-                    ->formatStateUsing(fn ($state) => self::sanitizeUtf8($state)),
+                    ->sortable(),
                 TextColumn::make('orders_count')
                     ->label('Заказы')
                     ->counts('orders')
@@ -48,6 +43,7 @@ class UsersTable
                     ->sortable(),
                 TextColumn::make('last_order_at')
                     ->label('Последний заказ')
+                    ->max('orders', 'created_at')
                     ->dateTime()
                     ->default('—')
                     ->sortable(),
@@ -90,24 +86,5 @@ class UsersTable
                     DeleteBulkAction::make(),
                 ]),
             ]);
-    }
-
-    protected static function sanitizeUtf8(mixed $value): mixed
-    {
-        if ($value instanceof Collection) {
-            return $value->map(fn ($item) => self::sanitizeUtf8($item))->all();
-        }
-
-        if (is_array($value)) {
-            return array_map(fn ($item) => self::sanitizeUtf8($item), $value);
-        }
-
-        if (is_string($value)) {
-            $clean = iconv('UTF-8', 'UTF-8//IGNORE', $value);
-
-            return $clean !== false ? $clean : '';
-        }
-
-        return $value;
     }
 }
