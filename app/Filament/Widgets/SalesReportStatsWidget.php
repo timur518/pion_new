@@ -54,20 +54,20 @@ class SalesReportStatsWidget extends BaseWidget
         $revenue = (clone $paidOrdersQuery)->sum('total');
 
         return [
-            Stat::make('Зарегистрированы за период', number_format($registeredCustomers, 0, ',', ' '))
-                ->description('users.created_at')
+            Stat::make('Новые пользователи', number_format($registeredCustomers, 0, ',', ' '))
+                ->description('Регистрация пользователей за выбранный период')
                 ->descriptionIcon('heroicon-o-user-plus')
                 ->icon('heroicon-o-user-plus')
                 ->color('primary'),
 
             Stat::make('Покупатели', number_format($buyers, 0, ',', ' '))
-                ->description('users has orders.created_at')
+                ->description('Пользователи, у которых есть заказы за период')
                 ->descriptionIcon('heroicon-o-shopping-bag')
                 ->icon('heroicon-o-shopping-bag')
                 ->color('warning'),
 
             Stat::make('Впервые купили', number_format($firstTimeBuyers, 0, ',', ' '))
-                ->description('first order.created_at')
+                ->description('Первый заказ пришёлся на выбранный период')
                 ->descriptionIcon('heroicon-o-bolt')
                 ->icon('heroicon-o-bolt')
                 ->color('success'),
