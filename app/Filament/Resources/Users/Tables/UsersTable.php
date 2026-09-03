@@ -44,7 +44,6 @@ class UsersTable
                 TextColumn::make('orders_max_created_at')
                     ->label('Последний заказ')
                     ->max('orders', 'created_at')
-                    ->dateTime('d.m.Y H:i')
                     ->default('—')
                     ->sortable(),
                 TextColumn::make('created_at')
