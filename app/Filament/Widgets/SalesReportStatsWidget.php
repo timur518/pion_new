@@ -5,6 +5,7 @@ namespace App\Filament\Widgets;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\User;
+use Filament\Widgets\Concerns\InteractsWithPageFilters;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,44 +14,41 @@ use Illuminate\Support\Facades\DB;
 
 class SalesReportStatsWidget extends BaseWidget
 {
+    use InteractsWithPageFilters;
+
     protected static bool $isDiscovered = false;
 
     protected int | array | null $columns = 4;
 
-    public ?string $dateFrom = null;
-
-    public ?string $dateTo = null;
-
-    public ?int $selectedCityId = null;
-
-    public bool $onlyYandexDirect = false;
-
     protected function getStats(): array
     {
         $cityId = $this->getEffectiveCityId();
+        $dateFrom = $this->getFilter('dateFrom');
+        $dateTo = $this->getFilter('dateTo');
+        $onlyYandexDirect = (bool) $this->getFilter('onlyYandexDirect', false);
 
         $registeredCustomers = User::role('customer')
             ->withoutGlobalScopes()
             ->when($cityId, fn (Builder $query, int $cityId) => $query->where('city_id', $cityId))
-            ->when($this->dateFrom, fn (Builder $query) => $query->whereDate('created_at', '>=', $this->dateFrom))
-            ->when($this->dateTo, fn (Builder $query) => $query->whereDate('created_at', '<=', $this->dateTo))
+            ->when($dateFrom, fn (Builder $query) => $query->whereDate('created_at', '>=', $dateFrom))
+            ->when($dateTo, fn (Builder $query) => $query->whereDate('created_at', '<=', $dateTo))
             ->count();
 
-        $paidOrdersQuery = $this->applyOrderFilters(Order::query(), true);
+        $paidOrdersQuery = $this->applyOrderFilters(Order::query(), true, $dateFrom, $dateTo, $cityId, $onlyYandexDirect);
 
         $buyers = (clone $paidOrdersQuery)
             ->whereNotNull('user_id')
             ->distinct()
             ->count('user_id');
 
-        $firstOrderQuery = $this->applyOrderFilters(Order::query()->whereNotNull('user_id'), false)
+        $firstOrderQuery = $this->applyOrderFilters(Order::query()->whereNotNull('user_id'), false, $dateFrom, $dateTo, $cityId, $onlyYandexDirect)
             ->select('user_id', DB::raw('MIN(created_at) as first_order_at'))
             ->groupBy('user_id');
 
         $firstTimeBuyers = DB::query()
             ->fromSub($firstOrderQuery, 'first_orders')
-            ->when($this->dateFrom, fn ($query) => $query->whereDate('first_order_at', '>=', $this->dateFrom))
-            ->when($this->dateTo, fn ($query) => $query->whereDate('first_order_at', '<=', $this->dateTo))
+            ->when($dateFrom, fn ($query) => $query->whereDate('first_order_at', '>=', $dateFrom))
+            ->when($dateTo, fn ($query) => $query->whereDate('first_order_at', '<=', $dateTo))
             ->count();
 
         $revenue = (clone $paidOrdersQuery)->sum('total');
@@ -84,18 +82,37 @@ class SalesReportStatsWidget extends BaseWidget
 
     protected function applyOrderFilters(Builder $query, bool $includeDateRange = true): Builder
     {
+        return $this->applyOrderFiltersWithContext(
+            $query,
+            $includeDateRange,
+            $this->getFilter('dateFrom'),
+            $this->getFilter('dateTo'),
+            $this->getEffectiveCityId(),
+            (bool) $this->getFilter('onlyYandexDirect', false),
+        );
+    }
+
+    protected function applyOrderFiltersWithContext(
+        Builder $query,
+        bool $includeDateRange,
+        ?string $dateFrom,
+        ?string $dateTo,
+        ?int $cityId,
+        bool $onlyYandexDirect,
+    ): Builder
+    {
         $query->withoutGlobalScopes()
             ->whereNotIn('status', [
                 OrderStatus::NEW->value,
                 OrderStatus::CANCELLED->value,
             ])
-            ->when($this->getEffectiveCityId(), fn (Builder $query, int $cityId) => $query->where('city_id', $cityId))
-            ->when($this->onlyYandexDirect, fn (Builder $query) => $query->where('utm_source', 'yandex'));
+            ->when($cityId, fn (Builder $query, int $cityId) => $query->where('city_id', $cityId))
+            ->when($onlyYandexDirect, fn (Builder $query) => $query->where('utm_source', 'yandex'));
 
         if ($includeDateRange) {
             $query
-                ->when($this->dateFrom, fn (Builder $query) => $query->whereDate('created_at', '>=', $this->dateFrom))
-                ->when($this->dateTo, fn (Builder $query) => $query->whereDate('created_at', '<=', $this->dateTo));
+                ->when($dateFrom, fn (Builder $query) => $query->whereDate('created_at', '>=', $dateFrom))
+                ->when($dateTo, fn (Builder $query) => $query->whereDate('created_at', '<=', $dateTo));
         }
 
         return $query;
@@ -109,6 +126,11 @@ class SalesReportStatsWidget extends BaseWidget
             return (int) $user->city_id;
         }
 
-        return $this->selectedCityId;
+        return $this->getFilter('selectedCityId');
+    }
+
+    protected function getFilter(string $key, mixed $default = null): mixed
+    {
+        return $this->pageFilters[$key] ?? $default;
     }
 }

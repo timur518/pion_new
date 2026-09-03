@@ -3,11 +3,11 @@
 namespace App\Filament\Pages;
 
 use App\Enums\OrderStatus;
+use App\Filament\Widgets\SalesReportStatsWidget;
 use App\Models\City;
 use App\Models\Order;
 use App\Models\Store;
 use App\Models\User;
-use App\Filament\Widgets\SalesReportStatsWidget;
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Carbon\Carbon;
 use Filament\Pages\Page;
@@ -38,12 +38,7 @@ class SalesReport extends Page
     protected function getHeaderWidgets(): array
     {
         return [
-            SalesReportStatsWidget::make([
-                'dateFrom' => $this->dateFrom,
-                'dateTo' => $this->dateTo,
-                'selectedCityId' => $this->selectedCityId,
-                'onlyYandexDirect' => $this->onlyYandexDirect,
-            ]),
+            SalesReportStatsWidget::class,
         ];
     }
 
@@ -61,6 +56,7 @@ class SalesReport extends Page
     public ?string $dateTo = null;
     public ?int $selectedCityId = null;
     public bool $onlyYandexDirect = false;
+    public array $filters = [];
 
     /** Кеш агрегированных данных в рамках одного запроса */
     protected ?Collection $cachedRawData = null;
@@ -78,6 +74,8 @@ class SalesReport extends Page
         if ($user instanceof User && $user->hasRole('city_admin') && $user->city_id) {
             $this->selectedCityId = $user->city_id;
         }
+
+        $this->syncFilters();
     }
 
     public function isSuperAdmin(): bool
@@ -95,6 +93,7 @@ class SalesReport extends Page
 
     public function applyFilters(): void
     {
+        $this->syncFilters();
         $this->cachedRawData = null;
         $this->cachedStoreMap = null;
 
@@ -107,6 +106,16 @@ class SalesReport extends Page
             'weekday' => $this->buildWeekdayChartData($raw),
             'hourly' => $this->buildHourlyChartData($raw),
         ]);
+    }
+
+    protected function syncFilters(): void
+    {
+        $this->filters = [
+            'dateFrom' => $this->dateFrom,
+            'dateTo' => $this->dateTo,
+            'selectedCityId' => $this->selectedCityId,
+            'onlyYandexDirect' => $this->onlyYandexDirect,
+        ];
     }
 
     /**
