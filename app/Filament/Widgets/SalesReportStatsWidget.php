@@ -55,19 +55,19 @@ class SalesReportStatsWidget extends BaseWidget
 
         return [
             Stat::make('Новые пользователи', number_format($registeredCustomers, 0, ',', ' '))
-                ->description('Регистрация пользователей за выбранный период')
+                ->description('За выбранный период')
                 ->descriptionIcon('heroicon-o-user-plus')
                 ->icon('heroicon-o-user-plus')
                 ->color('primary'),
 
             Stat::make('Покупатели', number_format($buyers, 0, ',', ' '))
-                ->description('Пользователи, у которых есть заказы за период')
+                ->description('За выбранный период')
                 ->descriptionIcon('heroicon-o-shopping-bag')
                 ->icon('heroicon-o-shopping-bag')
                 ->color('warning'),
 
             Stat::make('Впервые купили', number_format($firstTimeBuyers, 0, ',', ' '))
-                ->description('Первый заказ пришёлся на выбранный период')
+                ->description('Совершили первый заказ')
                 ->descriptionIcon('heroicon-o-bolt')
                 ->icon('heroicon-o-bolt')
                 ->color('success'),
