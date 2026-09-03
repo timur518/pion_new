@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users;
 
+use App\Models\Order;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
@@ -38,7 +39,11 @@ class UserResource extends Resource
             $query->where('city_id', $user->city_id);
         }
 
-        return $query;
+        return $query->addSelect([
+            'last_order_at' => Order::query()
+                ->selectRaw('MAX(created_at)')
+                ->whereColumn('user_id', 'users.id'),
+        ]);
     }
 
     public static function form(Schema $schema): Schema

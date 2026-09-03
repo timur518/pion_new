@@ -32,15 +32,20 @@ class UsersTable
                 TextColumn::make('city.name')
                     ->label('Город')
                     ->sortable(),
-//                TextColumn::make('orders_count')
-//                    ->label('Заказы')
-//                    ->counts('orders')
-//                    ->sortable(),
-//                TextColumn::make('orders_sum_total')
-//                    ->label('Сумма заказов')
-//                    ->sum('orders', 'total')
-//                    ->money('RUB')
-//                    ->sortable(),
+                TextColumn::make('orders_count')
+                    ->label('Заказы')
+                    ->counts('orders')
+                    ->sortable(),
+                TextColumn::make('orders_sum_total')
+                    ->label('Сумма заказов')
+                    ->sum('orders', 'total')
+                    ->money('RUB')
+                    ->sortable(),
+                TextColumn::make('last_order_at')
+                    ->label('Последний заказ')
+                    ->dateTime()
+                    ->default('—')
+                    ->sortable(),
                 TextColumn::make('created_at')
                     ->label('Дата регистрации')
                     ->dateTime()

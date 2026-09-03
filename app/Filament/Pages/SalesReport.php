@@ -6,6 +6,8 @@ use App\Enums\OrderStatus;
 use App\Models\City;
 use App\Models\Order;
 use App\Models\Store;
+use App\Models\User;
+use App\Filament\Widgets\SalesReportStatsWidget;
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Carbon\Carbon;
 use Filament\Pages\Page;
@@ -33,6 +35,23 @@ class SalesReport extends Page
         ];
     }
 
+    protected function getHeaderWidgets(): array
+    {
+        return [
+            SalesReportStatsWidget::make([
+                'dateFrom' => $this->dateFrom,
+                'dateTo' => $this->dateTo,
+                'selectedCityId' => $this->selectedCityId,
+                'onlyYandexDirect' => $this->onlyYandexDirect,
+            ]),
+        ];
+    }
+
+    public function getHeaderWidgetsColumns(): int | array
+    {
+        return 1;
+    }
+
     public function getFooterWidgetsColumns(): int | array
     {
         return 1;
@@ -56,7 +75,7 @@ class SalesReport extends Page
         $this->dateTo = Carbon::now()->format('Y-m-d');
         $this->dateFrom = Carbon::now()->subDays(30)->format('Y-m-d');
 
-        if ($user->hasRole('city_admin') && $user->city_id) {
+        if ($user instanceof User && $user->hasRole('city_admin') && $user->city_id) {
             $this->selectedCityId = $user->city_id;
         }
     }
@@ -159,7 +178,7 @@ class SalesReport extends Page
     {
         $user = Auth::user();
 
-        if ($user?->hasRole('city_admin') && $user->city_id) {
+        if ($user instanceof User && $user->hasRole('city_admin') && $user->city_id) {
             return (int) $user->city_id;
         }
 
