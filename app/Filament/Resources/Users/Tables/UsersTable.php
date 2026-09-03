@@ -41,12 +41,7 @@ class UsersTable
                     ->sum('orders', 'total')
                     ->money('RUB')
                     ->sortable(),
-                TextColumn::make('last_order_at')
-                    ->label('Последний заказ')
-                    ->max('orders', 'created_at')
-                    ->dateTime()
-                    ->default('—')
-                    ->sortable(),
+
                 TextColumn::make('created_at')
                     ->label('Дата регистрации')
                     ->dateTime()
