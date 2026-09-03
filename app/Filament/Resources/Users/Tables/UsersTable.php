@@ -25,10 +25,10 @@ class UsersTable
                 TextColumn::make('email')
                     ->label('Email')
                     ->searchable(),
-                TextColumn::make('roles.name')
-                    ->label('Роли')
-                    ->badge()
-                    ->separator(', '),
+                //TextColumn::make('roles.name')
+                //    ->label('Роли')
+                //    ->badge()
+                //    ->separator(', '),
                 TextColumn::make('city.name')
                     ->label('Город')
                     ->sortable(),
