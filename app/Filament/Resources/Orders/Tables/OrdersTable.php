@@ -12,7 +12,6 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
-use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\Summarizers\Count;
@@ -78,17 +77,14 @@ class OrdersTable
             ])
             ->filters([
                 Filter::make('created_at')
-                    ->label('Дата создания заказа')
+                    ->label('Период')
                     ->schema([
-                        Grid::make(2)
-                            ->schema([
-                                DatePicker::make('created_from')
-                                    ->label('Дата с')
-                                    ->native(false),
-                                DatePicker::make('created_to')
-                                    ->label('Дата по')
-                                    ->native(false),
-                            ]),
+                        DatePicker::make('created_from')
+                            ->label('С')
+                            ->native(false),
+                        DatePicker::make('created_to')
+                            ->label('По')
+                            ->native(false),
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         return $query
@@ -117,17 +113,14 @@ class OrdersTable
                         return $indicators;
                     }),
                 Filter::make('delivery_date')
-                    ->label('Дата доставки заказа')
+                    ->label('Период')
                     ->schema([
-                        Grid::make(2)
-                            ->schema([
-                                DatePicker::make('delivery_from')
-                                    ->label('Дата с')
-                                    ->native(false),
-                                DatePicker::make('delivery_to')
-                                    ->label('Дата по')
-                                    ->native(false),
-                            ]),
+                        DatePicker::make('delivery_from')
+                            ->label('С')
+                            ->native(false),
+                        DatePicker::make('delivery_to')
+                            ->label('По')
+                            ->native(false),
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         return $query
@@ -168,9 +161,16 @@ class OrdersTable
             ])
             ->filtersFormColumns(2)
             ->filtersFormSchema(fn (array $filters): array => [
-                Section::make('Фильтры по датам')
+                Section::make('Дата создания заказа')
+                    ->icon('heroicon-o-calendar')
                     ->schema([
                         $filters['created_at'],
+                    ])
+                    ->columns(1)
+                    ->columnSpanFull(),
+                Section::make('Дата доставки заказа')
+                    ->icon('heroicon-o-truck')
+                    ->schema([
                         $filters['delivery_date'],
                     ])
                     ->columns(1)
