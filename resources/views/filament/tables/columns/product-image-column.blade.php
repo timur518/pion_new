@@ -5,29 +5,34 @@
     $url = filled($path) ? Storage::disk('public')->url($path) : null;
 @endphp
 
-<div class="relative inline-flex items-center overflow-visible" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+<div
+    style="position: relative; display: inline-flex; align-items: center; overflow: visible;"
+    x-data="{ open: false }"
+    @mouseenter="open = true"
+    @mouseleave="open = false"
+>
     @if ($url)
         <img
             src="{{ $url }}"
             alt=""
-            class="h-12 w-12 rounded-full object-cover border border-gray-200 shadow-sm"
+            style="width: 48px; height: 48px; border-radius: 9999px; object-fit: cover; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); display: block;"
         >
 
         <div
             x-cloak
             x-show="open"
             x-transition.opacity.duration.150ms
-            class="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2"
+            style="pointer-events: none; position: absolute; left: 100%; top: 50%; margin-left: 12px; transform: translateY(-50%); z-index: 9999;"
         >
-            <div class="rounded-xl border border-gray-200 bg-white p-2 shadow-2xl">
+            <div style="background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 8px; box-shadow: 0 20px 25px rgba(0, 0, 0, 0.15);">
                 <img
                     src="{{ $url }}"
                     alt=""
-                    class="block w-[350px] max-w-none rounded-lg object-contain"
+                    style="display: block; width: 350px; max-width: none; max-height: 350px; border-radius: 8px; object-fit: contain;"
                 >
             </div>
         </div>
     @else
-        <span class="text-sm text-gray-400">—</span>
+        <span style="font-size: 14px; color: #9ca3af;">—</span>
     @endif
 </div>
