@@ -7,6 +7,7 @@ use App\Enums\PaymentStatus;
 use App\Enums\PaymentType;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -61,7 +62,7 @@ class OrdersTable
                     ->label('Сумма')
                     ->money('RUB')
                     ->sortable()
-                    ->description(fn ($record) => $record->promo_code ? 'Промокод: ' . $record->promo_code : null)
+                    ->description(fn ($record) => $record->promo_code ? '🔖 ' . $record->promo_code : null)
                     ->summarize(Sum::make()->label('Сумма')),
                 TextColumn::make('status')
                     ->label('Статус')
@@ -76,41 +77,18 @@ class OrdersTable
 
             ])
             ->filters([
-                Filter::make('created_at')
-                    ->label('Период')
-                    ->schema([
-                        DatePicker::make('created_from')
-                            ->label('С')
-                            ->native(false),
-                        DatePicker::make('created_to')
-                            ->label('По')
-                            ->native(false),
+                Filter::make('promo_code')
+                    ->label('Промокод')
+                    ->form([
+                        TextInput::make('promo_code')
+                            ->label('Промокод')
+                            ->placeholder('Введите код промокода'),
                     ])
                     ->query(function (Builder $query, array $data): Builder {
-                        return $query
-                            ->when(
-                                $data['created_from'] ?? null,
-                                fn (Builder $query, $date): Builder => $query->whereDate('created_at', '>=', $date),
-                            )
-                            ->when(
-                                $data['created_to'] ?? null,
-                                fn (Builder $query, $date): Builder => $query->whereDate('created_at', '<=', $date),
-                            );
-                    })
-                    ->indicateUsing(function (array $data): array {
-                        $indicators = [];
-
-                        if ($data['created_from'] ?? null) {
-                            $indicators[] = Indicator::make('Создан с ' . Carbon::parse($data['created_from'])->format('d.m.Y'))
-                                ->removeField('created_from');
-                        }
-
-                        if ($data['created_to'] ?? null) {
-                            $indicators[] = Indicator::make('Создан по ' . Carbon::parse($data['created_to'])->format('d.m.Y'))
-                                ->removeField('created_to');
-                        }
-
-                        return $indicators;
+                        return $query->when(
+                            filled($promoCode = $data['promo_code'] ?? null),
+                            fn (Builder $query): Builder => $query->where('promo_code', 'like', "%{$promoCode}%"),
+                        );
                     }),
                 Filter::make('delivery_date')
                     ->label('Период')
@@ -161,13 +139,6 @@ class OrdersTable
             ])
             ->filtersFormColumns(1)
             ->filtersFormSchema(fn (array $filters): array => [
-                Section::make('Дата создания заказа')
-                    ->icon('heroicon-o-calendar')
-                    ->schema([
-                        $filters['created_at'],
-                    ])
-                    ->columns(1)
-                    ->columnSpanFull(),
                 Section::make('Дата доставки заказа')
                     ->icon('heroicon-o-truck')
                     ->schema([
@@ -175,6 +146,7 @@ class OrdersTable
                     ])
                     ->columns(1)
                     ->columnSpanFull(),
+                $filters['promo_code'],
                 $filters['status'],
                 $filters['payment_type'],
                 $filters['city_id'],
