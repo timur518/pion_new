@@ -159,7 +159,7 @@ class OrdersTable
                     ->label('Город')
                     ->relationship('city', 'name'),
             ])
-            ->filtersFormColumns(2)
+            ->filtersFormColumns(1)
             ->filtersFormSchema(fn (array $filters): array => [
                 Section::make('Дата создания заказа')
                     ->icon('heroicon-o-calendar')
