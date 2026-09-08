@@ -31,7 +31,10 @@ class ProductsTable
                     ->disk('public')
                     ->getStateUsing(fn ($record) => $record->images->first()?->image)
                     ->size(50)
-                    ->circular(),
+                    ->circular()
+                    ->extraImgAttributes([
+                        'class' => 'transition-transform duration-200 ease-out hover:scale-[7] hover:z-20 hover:shadow-2xl',
+                    ]),
                 TextColumn::make('name')
                     ->label('Название')
                     ->searchable()
