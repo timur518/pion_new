@@ -5,13 +5,15 @@ namespace App\Filament\Resources\Orders\Tables;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentType;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
-use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Select;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\Summarizers\Count;
 use Filament\Tables\Columns\Summarizers\Sum;
@@ -60,7 +62,7 @@ class OrdersTable
                     ->label('Сумма')
                     ->money('RUB')
                     ->sortable()
-                    ->description(fn ($record) => $record->promo_code ? '🔖 ' . $record->promo_code : null)
+                    ->description(fn ($record) => $record->promo_code ? 'Промокод: ' . $record->promo_code : null)
                     ->summarize(Sum::make()->label('Сумма')),
                 TextColumn::make('status')
                     ->label('Статус')
@@ -77,13 +79,16 @@ class OrdersTable
             ->filters([
                 Filter::make('created_at')
                     ->label('Дата создания заказа')
-                    ->form([
-                        DatePicker::make('created_from')
-                            ->label('С')
-                            ->native(false),
-                        DatePicker::make('created_to')
-                            ->label('По')
-                            ->native(false),
+                    ->schema([
+                        Grid::make(2)
+                            ->schema([
+                                DatePicker::make('created_from')
+                                    ->label('Дата с')
+                                    ->native(false),
+                                DatePicker::make('created_to')
+                                    ->label('Дата по')
+                                    ->native(false),
+                            ]),
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         return $query
@@ -113,13 +118,16 @@ class OrdersTable
                     }),
                 Filter::make('delivery_date')
                     ->label('Дата доставки заказа')
-                    ->form([
-                        DatePicker::make('delivery_from')
-                            ->label('С')
-                            ->native(false),
-                        DatePicker::make('delivery_to')
-                            ->label('По')
-                            ->native(false),
+                    ->schema([
+                        Grid::make(2)
+                            ->schema([
+                                DatePicker::make('delivery_from')
+                                    ->label('Дата с')
+                                    ->native(false),
+                                DatePicker::make('delivery_to')
+                                    ->label('Дата по')
+                                    ->native(false),
+                            ]),
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         return $query
@@ -157,6 +165,19 @@ class OrdersTable
                 SelectFilter::make('city_id')
                     ->label('Город')
                     ->relationship('city', 'name'),
+            ])
+            ->filtersFormColumns(2)
+            ->filtersFormSchema(fn (array $filters): array => [
+                Section::make('Фильтры по датам')
+                    ->schema([
+                        $filters['created_at'],
+                        $filters['delivery_date'],
+                    ])
+                    ->columns(1)
+                    ->columnSpanFull(),
+                $filters['status'],
+                $filters['payment_type'],
+                $filters['city_id'],
             ])
             ->recordActions([
                 Action::make('change_status')
