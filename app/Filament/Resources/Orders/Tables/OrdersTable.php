@@ -10,13 +10,17 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\Summarizers\Count;
 use Filament\Tables\Columns\Summarizers\Sum;
-use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\Indicator;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 
 class OrdersTable
 {
@@ -56,6 +60,7 @@ class OrdersTable
                     ->label('Сумма')
                     ->money('RUB')
                     ->sortable()
+                    ->description(fn ($record) => $record->promo_code ? '🔖 ' . $record->promo_code : null)
                     ->summarize(Sum::make()->label('Сумма')),
                 TextColumn::make('status')
                     ->label('Статус')
@@ -70,6 +75,78 @@ class OrdersTable
 
             ])
             ->filters([
+                Filter::make('created_at')
+                    ->label('Дата создания заказа')
+                    ->form([
+                        DatePicker::make('created_from')
+                            ->label('С')
+                            ->native(false),
+                        DatePicker::make('created_to')
+                            ->label('По')
+                            ->native(false),
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        return $query
+                            ->when(
+                                $data['created_from'] ?? null,
+                                fn (Builder $query, $date): Builder => $query->whereDate('created_at', '>=', $date),
+                            )
+                            ->when(
+                                $data['created_to'] ?? null,
+                                fn (Builder $query, $date): Builder => $query->whereDate('created_at', '<=', $date),
+                            );
+                    })
+                    ->indicateUsing(function (array $data): array {
+                        $indicators = [];
+
+                        if ($data['created_from'] ?? null) {
+                            $indicators[] = Indicator::make('Создан с ' . Carbon::parse($data['created_from'])->format('d.m.Y'))
+                                ->removeField('created_from');
+                        }
+
+                        if ($data['created_to'] ?? null) {
+                            $indicators[] = Indicator::make('Создан по ' . Carbon::parse($data['created_to'])->format('d.m.Y'))
+                                ->removeField('created_to');
+                        }
+
+                        return $indicators;
+                    }),
+                Filter::make('delivery_date')
+                    ->label('Дата доставки заказа')
+                    ->form([
+                        DatePicker::make('delivery_from')
+                            ->label('С')
+                            ->native(false),
+                        DatePicker::make('delivery_to')
+                            ->label('По')
+                            ->native(false),
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        return $query
+                            ->when(
+                                $data['delivery_from'] ?? null,
+                                fn (Builder $query, $date): Builder => $query->whereDate('delivery_date', '>=', $date),
+                            )
+                            ->when(
+                                $data['delivery_to'] ?? null,
+                                fn (Builder $query, $date): Builder => $query->whereDate('delivery_date', '<=', $date),
+                            );
+                    })
+                    ->indicateUsing(function (array $data): array {
+                        $indicators = [];
+
+                        if ($data['delivery_from'] ?? null) {
+                            $indicators[] = Indicator::make('Доставка с ' . Carbon::parse($data['delivery_from'])->format('d.m.Y'))
+                                ->removeField('delivery_from');
+                        }
+
+                        if ($data['delivery_to'] ?? null) {
+                            $indicators[] = Indicator::make('Доставка по ' . Carbon::parse($data['delivery_to'])->format('d.m.Y'))
+                                ->removeField('delivery_to');
+                        }
+
+                        return $indicators;
+                    }),
                 SelectFilter::make('status')
                     ->label('Статус')
                     ->options(OrderStatus::options())
