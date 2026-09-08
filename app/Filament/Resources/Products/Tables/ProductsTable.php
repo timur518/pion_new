@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products\Tables;
 
+use App\Filament\Tables\Columns\ProductImageColumn;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -11,7 +12,6 @@ use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Tables\Columns\IconColumn;
-use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\Summarizers\Count;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -26,15 +26,8 @@ class ProductsTable
             ->defaultSort('created_at', 'desc')
             ->reorderable('sort_order')
             ->columns([
-                ImageColumn::make('images.image')
-                    ->label('Фото')
-                    ->disk('public')
-                    ->getStateUsing(fn ($record) => $record->images->first()?->image)
-                    ->size(50)
-                    ->circular()
-                    ->extraImgAttributes([
-                        'class' => 'transition-transform duration-200 ease-out hover:scale-[7] hover:z-20 hover:shadow-2xl',
-                    ]),
+                ProductImageColumn::make('images.image')
+                    ->label('Фото'),
                 TextColumn::make('name')
                     ->label('Название')
                     ->searchable()
