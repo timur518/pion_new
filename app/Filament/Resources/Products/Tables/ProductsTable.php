@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\Products\Tables;
 
 use App\Filament\Tables\Columns\ProductImageColumn;
+use App\Models\Product;
+use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -17,6 +19,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Collection;
 
 class ProductsTable
 {
@@ -94,6 +97,34 @@ class ProductsTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    BulkAction::make('activate')
+                        ->label('Активировать товары')
+                        ->icon('heroicon-o-check-circle')
+                        ->color('success')
+                        ->requiresConfirmation()
+                        ->modalHeading('Активировать выбранные товары?')
+                        ->modalDescription('Все выбранные товары будут переведены в статус "Активен".')
+                        ->modalSubmitActionLabel('Активировать')
+                        ->action(function (Collection $records): void {
+                            Product::query()->whereKey($records->modelKeys())->update([
+                                'is_active' => true,
+                            ]);
+                        })
+                        ->deselectRecordsAfterCompletion(),
+                    BulkAction::make('deactivate')
+                        ->label('Отключить товары')
+                        ->icon('heroicon-o-no-symbol')
+                        ->color('danger')
+                        ->requiresConfirmation()
+                        ->modalHeading('Отключить выбранные товары?')
+                        ->modalDescription('Все выбранные товары будут переведены в статус "Отключен".')
+                        ->modalSubmitActionLabel('Отключить')
+                        ->action(function (Collection $records): void {
+                            Product::query()->whereKey($records->modelKeys())->update([
+                                'is_active' => false,
+                            ]);
+                        })
+                        ->deselectRecordsAfterCompletion(),
                     DeleteBulkAction::make(),
                     RestoreBulkAction::make(),
                     ForceDeleteBulkAction::make(),
