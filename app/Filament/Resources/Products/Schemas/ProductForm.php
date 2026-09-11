@@ -13,6 +13,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -86,41 +87,42 @@ class ProductForm
                                     ->columnSpanFull(),
                                 Grid::make(3)
                                     ->schema([
-                                        TextEntry::make('minimum_cost')
-                                            ->label('Минимальная стоимость товара')
-                                            ->live()
-                                            ->html()
-                                            ->extraAttributes([
-                                                'class' => 'rounded-xl border border-primary-300 dark:border-primary-700 bg-primary-50 dark:bg-primary-500/10 px-4 py-3',
+                                        Section::make()
+                                            ->schema([
+                                                TextEntry::make('minimum_cost')
+                                                    ->label('Минимальная стоимость товара')
+                                                    ->live()
+                                                    ->html()
+                                                    ->state(function (Get $get) {
+                                                        $composition = collect($get('composition') ?? [])
+                                                            ->filter(fn (array $item) => filled($item['ingredient_id'] ?? null));
+
+                                                        if ($composition->isEmpty()) {
+                                                            return 'Составники не выбраны';
+                                                        }
+
+                                                        if (blank($get('cities'))) {
+                                                            return 'Выберите хотя бы один город товара';
+                                                        }
+
+                                                        $result = self::calculateMinimumCost($get);
+
+                                                        $max = number_format($result['max'], 2, ',', ' ');
+
+                                                        // Разбивку по городам показываем только если товар доступен в нескольких городах
+                                                        $breakdown = $result['perCity']->count() > 1
+                                                            ? $result['perCity']
+                                                                ->map(fn (array $city) => "{$city['name']}: " . number_format($city['cost'], 2, ',', ' ') . ' ₽')
+                                                                ->implode(' &nbsp;|&nbsp; ')
+                                                            : '';
+
+                                                        return new HtmlString(
+                                                            "<strong>{$max} ₽</strong>" .
+                                                            ($breakdown ? "<br><small>{$breakdown}</small>" : '')
+                                                        );
+                                                    }),
                                             ])
-                                            ->state(function (Get $get) {
-                                                $composition = collect($get('composition') ?? [])
-                                                    ->filter(fn (array $item) => filled($item['ingredient_id'] ?? null));
-
-                                                if ($composition->isEmpty()) {
-                                                    return 'Составники не выбраны';
-                                                }
-
-                                                if (blank($get('cities'))) {
-                                                    return 'Выберите хотя бы один город товара';
-                                                }
-
-                                                $result = self::calculateMinimumCost($get);
-
-                                                $max = number_format($result['max'], 2, ',', ' ');
-
-                                                // Разбивку по городам показываем только если товар доступен в нескольких городах
-                                                $breakdown = $result['perCity']->count() > 1
-                                                    ? $result['perCity']
-                                                        ->map(fn (array $city) => "{$city['name']}: " . number_format($city['cost'], 2, ',', ' ') . ' ₽')
-                                                        ->implode(' &nbsp;|&nbsp; ')
-                                                    : '';
-
-                                                return new HtmlString(
-                                                    "<strong>{$max} ₽</strong>" .
-                                                    ($breakdown ? "<div class=\"text-sm text-gray-500 mt-1\">{$breakdown}</div>" : '')
-                                                );
-                                            }),
+                                            ->compact(),
                                         TextInput::make('price')
                                             ->label('Стоимость')
                                             ->required()
