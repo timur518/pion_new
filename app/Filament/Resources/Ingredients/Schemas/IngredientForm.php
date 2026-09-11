@@ -51,7 +51,7 @@ class IngredientForm
                                 }
                                 return $query;
                             })
-                            ->label('')
+                            ->label('Укажите цену за штуку')
                             ->schema([
                                 Select::make('city_id')
                                     ->label('Город')
