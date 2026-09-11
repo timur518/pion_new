@@ -12,6 +12,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -83,74 +84,80 @@ class ProductForm
                                 RichEditor::make('description')
                                     ->label('Текстовое описание')
                                     ->columnSpanFull(),
-                                TextEntry::make('minimum_cost')
-                                    ->label('Минимальная стоимость товара')
-                                    ->live()
-                                    ->columnSpanFull()
-                                    ->html()
-                                    ->state(function (Get $get) {
-                                        $composition = collect($get('composition') ?? [])
-                                            ->filter(fn (array $item) => filled($item['ingredient_id'] ?? null));
+                                Grid::make(3)
+                                    ->schema([
+                                        TextEntry::make('minimum_cost')
+                                            ->label('Минимальная стоимость товара')
+                                            ->live()
+                                            ->html()
+                                            ->extraAttributes([
+                                                'class' => 'rounded-xl border border-primary-300 dark:border-primary-700 bg-primary-50 dark:bg-primary-500/10 px-4 py-3',
+                                            ])
+                                            ->state(function (Get $get) {
+                                                $composition = collect($get('composition') ?? [])
+                                                    ->filter(fn (array $item) => filled($item['ingredient_id'] ?? null));
 
-                                        if ($composition->isEmpty()) {
-                                            return 'Составники не выбраны';
-                                        }
+                                                if ($composition->isEmpty()) {
+                                                    return 'Составники не выбраны';
+                                                }
 
-                                        if (blank($get('cities'))) {
-                                            return 'Выберите хотя бы один город товара';
-                                        }
+                                                if (blank($get('cities'))) {
+                                                    return 'Выберите хотя бы один город товара';
+                                                }
 
-                                        $result = self::calculateMinimumCost($get);
+                                                $result = self::calculateMinimumCost($get);
 
-                                        $max = number_format($result['max'], 2, ',', ' ');
+                                                $max = number_format($result['max'], 2, ',', ' ');
 
-                                        // Разбивку по городам показываем только если товар доступен в нескольких городах
-                                        $breakdown = $result['perCity']->count() > 1
-                                            ? $result['perCity']
-                                                ->map(fn (array $city) => "{$city['name']}: " . number_format($city['cost'], 2, ',', ' ') . ' ₽')
-                                                ->implode(' &nbsp;|&nbsp; ')
-                                            : '';
+                                                // Разбивку по городам показываем только если товар доступен в нескольких городах
+                                                $breakdown = $result['perCity']->count() > 1
+                                                    ? $result['perCity']
+                                                        ->map(fn (array $city) => "{$city['name']}: " . number_format($city['cost'], 2, ',', ' ') . ' ₽')
+                                                        ->implode(' &nbsp;|&nbsp; ')
+                                                    : '';
 
-                                        return new HtmlString(
-                                            "<strong>{$max} ₽</strong>" .
-                                            ($breakdown ? "<div class=\"text-sm text-gray-500 mt-1\">{$breakdown}</div>" : '')
-                                        );
-                                    }),
-                                TextInput::make('price')
-                                    ->label('Стоимость')
-                                    ->required()
-                                    ->numeric()
-                                    ->minValue(0)
-                                    ->suffix('₽')
-                                    ->live(onBlur: true)
-                                    ->rule(
-                                        fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get) {
-                                            $minimumCost = self::calculateMinimumCost($get)['max'];
+                                                return new HtmlString(
+                                                    "<strong>{$max} ₽</strong>" .
+                                                    ($breakdown ? "<div class=\"text-sm text-gray-500 mt-1\">{$breakdown}</div>" : '')
+                                                );
+                                            }),
+                                        TextInput::make('price')
+                                            ->label('Стоимость')
+                                            ->required()
+                                            ->numeric()
+                                            ->minValue(0)
+                                            ->suffix('₽')
+                                            ->live(onBlur: true)
+                                            ->rule(
+                                                fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get) {
+                                                    $minimumCost = self::calculateMinimumCost($get)['max'];
 
-                                            if ((float) $value < $minimumCost) {
-                                                $fail('Стоимость не может быть ниже себестоимости состава товара (' . number_format($minimumCost, 2, ',', ' ') . ' ₽).');
-                                            }
-                                        },
-                                        condition: fn () => ! Auth::user()?->hasRole('super_admin'),
-                                    )
-                                    ->validationMessages([
-                                        'required' => 'Введите стоимость товара',
-                                    ]),
-                                TextInput::make('sale_price')
-                                    ->label('Цена со скидкой')
-                                    ->numeric()
-                                    ->minValue(0)
-                                    ->suffix('₽')
-                                    ->rule(
-                                        fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get) {
-                                            $minimumCost = self::calculateMinimumCost($get)['max'];
+                                                    if ((float) $value < $minimumCost) {
+                                                        $fail('Стоимость не может быть ниже себестоимости состава товара (' . number_format($minimumCost, 2, ',', ' ') . ' ₽).');
+                                                    }
+                                                },
+                                                condition: fn () => ! Auth::user()?->hasRole('super_admin'),
+                                            )
+                                            ->validationMessages([
+                                                'required' => 'Введите стоимость товара',
+                                            ]),
+                                        TextInput::make('sale_price')
+                                            ->label('Цена со скидкой')
+                                            ->numeric()
+                                            ->minValue(0)
+                                            ->suffix('₽')
+                                            ->rule(
+                                                fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get) {
+                                                    $minimumCost = self::calculateMinimumCost($get)['max'];
 
-                                            if ((float) $value < $minimumCost) {
-                                                $fail('Акционная цена не может быть ниже себестоимости состава товара (' . number_format($minimumCost, 2, ',', ' ') . ' ₽).');
-                                            }
-                                        },
-                                        condition: fn (Get $get) => filled($get('sale_price')) && ! Auth::user()?->hasRole('super_admin'),
-                                    ),
+                                                    if ((float) $value < $minimumCost) {
+                                                        $fail('Акционная цена не может быть ниже себестоимости состава товара (' . number_format($minimumCost, 2, ',', ' ') . ' ₽).');
+                                                    }
+                                                },
+                                                condition: fn (Get $get) => filled($get('sale_price')) && ! Auth::user()?->hasRole('super_admin'),
+                                            ),
+                                    ])
+                                    ->columnSpanFull(),
                                 TextInput::make('width')
                                     ->label('Ширина')
                                     ->numeric()
