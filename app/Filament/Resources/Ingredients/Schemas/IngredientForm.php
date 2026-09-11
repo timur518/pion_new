@@ -40,7 +40,7 @@ class IngredientForm
                             ->dehydrated(),
                     ]),
 
-                Section::make('Цена составника за штуку')
+                Section::make('Цена составника')
                     ->schema([
                         Repeater::make('prices')
                             ->label('Укажите цену за штуку')
