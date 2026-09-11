@@ -37,4 +37,9 @@ class City extends Model
     {
         return $this->hasMany(Order::class);
     }
+
+    public function ingredientPrices(): HasMany
+    {
+        return $this->hasMany(IngredientPrice::class);
+    }
 }
