@@ -28,7 +28,7 @@ class PriceCheck extends Page implements HasTable
     protected static ?string $navigationLabel = 'Проверка цен';
     protected static ?string $title = 'Проверка цен';
     protected static string|\UnitEnum|null $navigationGroup = 'Товары';
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-exclamation-triangle';
 
     /**
@@ -124,6 +124,9 @@ class PriceCheck extends Page implements HasTable
         return $table
             ->query(fn (): Builder => $this->getBaseQuery()->whereIn('products.id', $this->getUnderpricedProductIds()))
             ->defaultSort('created_at', 'desc')
+            ->emptyStateHeading('Товаров с заниженной ценой не найдено')
+            ->emptyStateDescription('Все товары продаются по цене не ниже себестоимости состава. Отличная работа!')
+            ->emptyStateIcon('heroicon-o-check-circle')
             ->columns([
                 ProductImageColumn::make('images.image')
                     ->label('Фото'),

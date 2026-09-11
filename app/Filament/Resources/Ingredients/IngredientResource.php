@@ -24,7 +24,7 @@ class IngredientResource extends Resource
     protected static ?string $pluralModelLabel = 'Составники';
     protected static ?string $recordTitleAttribute = 'name';
     protected static string|\UnitEnum|null $navigationGroup = 'Товары';
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     public static function form(Schema $schema): Schema
     {

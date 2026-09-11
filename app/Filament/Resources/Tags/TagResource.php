@@ -22,7 +22,7 @@ class TagResource extends Resource
     protected static ?string $pluralModelLabel = 'Теги товаров';
     protected static ?string $recordTitleAttribute = 'name';
     protected static string|\UnitEnum|null $navigationGroup = 'Товары';
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
     public static function form(Schema $schema): Schema
     {
