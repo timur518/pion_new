@@ -8,6 +8,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 
@@ -40,7 +41,6 @@ class IngredientForm
                     ]),
 
                 Section::make('Цена составника за штуку')
-                    ->description('Укажите стоимость составника. Минимум 0 руб.')
                     ->schema([
                         Repeater::make('prices')
                             ->label('Укажите цену за штуку')
@@ -90,6 +90,23 @@ class IngredientForm
                             ])
                             ->columns(2)
                             ->addActionLabel('Добавить цену')
+                            ->addable(function (Get $get) {
+                                $user = Auth::user();
+
+                                if (! $user || $user->hasRole('super_admin') || ! $user->city_id) {
+                                    return true;
+                                }
+
+                                $items = $get('prices') ?? [];
+
+                                foreach ($items as $item) {
+                                    if ((int) ($item['city_id'] ?? null) === (int) $user->city_id) {
+                                        return false;
+                                    }
+                                }
+
+                                return true;
+                            })
                             ->defaultItems(0)
                             ->reorderable(false)
                             ->columnSpanFull(),
