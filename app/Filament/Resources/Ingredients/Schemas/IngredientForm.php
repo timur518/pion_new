@@ -49,7 +49,11 @@ class IngredientForm
                                 if ($user && $user->hasRole('city_admin') && $user->city_id) {
                                     $query->where('city_id', $user->city_id);
                                 }
-                                return $query;
+
+                                return $query
+                                    ->join('cities', 'cities.id', '=', 'ingredient_prices.city_id')
+                                    ->orderBy('cities.name')
+                                    ->select('ingredient_prices.*');
                             })
                             ->schema([
                                 Select::make('city_id')
