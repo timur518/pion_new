@@ -23,27 +23,27 @@ class IngredientForm
                             ->label('Название предмета')
                             ->required()
                             ->maxLength(255)
+                            ->disabled(fn () => ! Auth::user()?->hasRole('super_admin'))
+                            ->dehydrated()
                             ->validationMessages([
                                 'required' => 'Введите название предмета',
                             ]),
-                    ]),
-
-                Section::make('Настройки')
-                    ->schema([
 //                        TextInput::make('sort_order')
 //                            ->label('Порядок сортировки')
 //                            ->numeric()
 //                            ->default(0),
                         Toggle::make('is_active')
                             ->label('Активен')
-                            ->default(true),
-                    ])
-                    ->columns(2),
+                            ->default(true)
+                            ->disabled(fn () => ! Auth::user()?->hasRole('super_admin'))
+                            ->dehydrated(),
+                    ]),
 
                 Section::make('Цена составника за штуку')
                     ->description('Укажите стоимость составника. Минимум 0 руб.')
                     ->schema([
                         Repeater::make('prices')
+                            ->label('Укажите цену за штуку')
                             ->relationship(modifyQueryUsing: function ($query) {
                                 $user = Auth::user();
                                 if ($user && $user->hasRole('city_admin') && $user->city_id) {
@@ -51,7 +51,6 @@ class IngredientForm
                                 }
                                 return $query;
                             })
-                            ->label('Укажите цену за штуку')
                             ->schema([
                                 Select::make('city_id')
                                     ->label('Город')
@@ -90,7 +89,7 @@ class IngredientForm
                                     ]),
                             ])
                             ->columns(2)
-                            ->addActionLabel('Добавить город')
+                            ->addActionLabel('Добавить цену')
                             ->defaultItems(0)
                             ->reorderable(false)
                             ->columnSpanFull(),
