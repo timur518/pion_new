@@ -3,17 +3,36 @@
 namespace App\Filament\Resources\Products\Schemas;
 
 use App\Models\Ingredient;
+use App\Services\IngredientCostCalculator;
+use Closure;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\HtmlString;
 
 class ProductForm
 {
+    /**
+     * Считает себестоимость состава товара по городам (максимум среди всех городов товара).
+     *
+     * @return array{perCity: \Illuminate\Support\Collection, max: float}
+     */
+    protected static function calculateMinimumCost(Get $get): array
+    {
+        $composition = $get('composition') ?? [];
+        $cityIds = $get('cities') ?? [];
+
+        return app(IngredientCostCalculator::class)->calculate($composition, $cityIds);
+    }
+
     public static function configure(Schema $schema): Schema
     {
         return $schema
@@ -45,7 +64,8 @@ class ProductForm
                                     ->validationMessages([
                                         'required' => 'Выберите город',
                                     ])
-                                    ->searchable(),
+                                    ->searchable()
+                                    ->live(),
                                 Select::make('tags')
                                     ->label('Теги товара')
                                     ->relationship('tags', 'name')
@@ -63,12 +83,56 @@ class ProductForm
                                 RichEditor::make('description')
                                     ->label('Текстовое описание')
                                     ->columnSpanFull(),
+                                TextEntry::make('minimum_cost')
+                                    ->label('Минимальная стоимость товара')
+                                    ->live()
+                                    ->columnSpanFull()
+                                    ->html()
+                                    ->state(function (Get $get) {
+                                        $composition = collect($get('composition') ?? [])
+                                            ->filter(fn (array $item) => filled($item['ingredient_id'] ?? null));
+
+                                        if ($composition->isEmpty()) {
+                                            return 'Составники не выбраны';
+                                        }
+
+                                        if (blank($get('cities'))) {
+                                            return 'Выберите хотя бы один город товара';
+                                        }
+
+                                        $result = self::calculateMinimumCost($get);
+
+                                        $max = number_format($result['max'], 2, ',', ' ');
+
+                                        // Разбивку по городам показываем только если товар доступен в нескольких городах
+                                        $breakdown = $result['perCity']->count() > 1
+                                            ? $result['perCity']
+                                                ->map(fn (array $city) => "{$city['name']}: " . number_format($city['cost'], 2, ',', ' ') . ' ₽')
+                                                ->implode(' &nbsp;|&nbsp; ')
+                                            : '';
+
+                                        return new HtmlString(
+                                            "<strong>{$max} ₽</strong>" .
+                                            ($breakdown ? "<div class=\"text-sm text-gray-500 mt-1\">{$breakdown}</div>" : '')
+                                        );
+                                    }),
                                 TextInput::make('price')
                                     ->label('Стоимость')
                                     ->required()
                                     ->numeric()
                                     ->minValue(0)
                                     ->suffix('₽')
+                                    ->live(onBlur: true)
+                                    ->rule(
+                                        fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get) {
+                                            $minimumCost = self::calculateMinimumCost($get)['max'];
+
+                                            if ((float) $value < $minimumCost) {
+                                                $fail('Стоимость не может быть ниже себестоимости состава товара (' . number_format($minimumCost, 2, ',', ' ') . ' ₽).');
+                                            }
+                                        },
+                                        condition: fn () => ! Auth::user()?->hasRole('super_admin'),
+                                    )
                                     ->validationMessages([
                                         'required' => 'Введите стоимость товара',
                                     ]),
@@ -76,7 +140,17 @@ class ProductForm
                                     ->label('Цена со скидкой')
                                     ->numeric()
                                     ->minValue(0)
-                                    ->suffix('₽'),
+                                    ->suffix('₽')
+                                    ->rule(
+                                        fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get) {
+                                            $minimumCost = self::calculateMinimumCost($get)['max'];
+
+                                            if ((float) $value < $minimumCost) {
+                                                $fail('Акционная цена не может быть ниже себестоимости состава товара (' . number_format($minimumCost, 2, ',', ' ') . ' ₽).');
+                                            }
+                                        },
+                                        condition: fn (Get $get) => filled($get('sale_price')) && ! Auth::user()?->hasRole('super_admin'),
+                                    ),
                                 TextInput::make('width')
                                     ->label('Ширина')
                                     ->numeric()
@@ -102,18 +176,21 @@ class ProductForm
                                             ->label('Составник')
                                             ->options(Ingredient::where('is_active', true)->pluck('name', 'id'))
                                             ->required()
-                                            ->searchable(),
+                                            ->searchable()
+                                            ->live(),
                                         TextInput::make('quantity')
                                             ->label('Кол-во')
                                             ->numeric()
                                             ->default(1)
-                                            ->required(),
+                                            ->required()
+                                            ->live(onBlur: true),
                                     ])
                                     ->columns(2)
                                     ->defaultItems(0)
                                     ->addActionLabel('Добавить составник')
                                     ->reorderable()
-                                    ->collapsible(),
+                                    ->collapsible()
+                                    ->live(),
                             ]),
 
                         Tabs\Tab::make('Фотографии')
