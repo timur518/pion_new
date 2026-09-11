@@ -90,6 +90,7 @@ class IngredientForm
                             ])
                             ->columns(2)
                             ->addActionLabel('Добавить цену')
+                            ->deletable(false)
                             ->addable(function (Get $get) {
                                 $user = Auth::user();
 
