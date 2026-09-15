@@ -170,8 +170,8 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
         const isExtrasProduct = product.categories?.some(
             (cat) => EXTRAS_CATEGORY_IDS.includes(cat.id)
         );
-        // Открываем только если товар не из доп категорий И обе категории имеют товары
-        if (!isExtrasProduct && extrasCards.length > 0 && extrasToys.length > 0) {
+        // Открываем только если товар не из доп категорий И хотя бы одна из категорий имеет товары
+        if (!isExtrasProduct && (extrasCards.length > 0 || extrasToys.length > 0)) {
             // Небольшая задержка чтобы ProductModal успел закрыться
             setTimeout(() => setExtrasModalOpen(true), 350);
         }
