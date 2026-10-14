@@ -11,12 +11,13 @@ import cartIcon from '/public/images/icons/cart.svg';
 
 interface CartContentProps {
     onCheckout?: () => void;
+    onLogin?: () => void;
     showHeader?: boolean;
 }
 
-const CartContent: React.FC<CartContentProps> = ({ onCheckout, showHeader = true }) => {
+const CartContent: React.FC<CartContentProps> = ({ onCheckout, onLogin, showHeader = true }) => {
     const { items, removeItem, updateQuantity, total } = useCart();
-    const { user } = useAuth();
+    const { user, loading: authLoading } = useAuth();
     const { selectedCityId, isInitialized: cityInitialized } = useCity();
     const { stores, loading: storesLoading } = useStores({ city_id: selectedCityId || undefined });
     const [removingItems, setRemovingItems] = useState<Set<number>>(new Set());
@@ -126,15 +127,18 @@ const CartContent: React.FC<CartContentProps> = ({ onCheckout, showHeader = true
                         </p>
                     </div>
 
-                    <button
-                        className="cart-empty-button"
-                        type="button"
-                        aria-label="Выбрать букет"
-                    >
-                        <span className="cart-empty-button-text">
-                            Выбрать букет
-                        </span>
-                    </button>
+                    {!user && !authLoading && onLogin && (
+                        <button
+                            className="cart-empty-button"
+                            type="button"
+                            onClick={onLogin}
+                            aria-label="Войти / Зарегистрироваться"
+                        >
+                            <span className="cart-empty-button-text">
+                                Войти / Зарегистрироваться
+                            </span>
+                        </button>
+                    )}
                 </>
             ) : (
                 /* Корзина с товарами */

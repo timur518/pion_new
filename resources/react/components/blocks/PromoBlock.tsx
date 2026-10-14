@@ -23,9 +23,9 @@ const PromoBlock: React.FC = () => {
     return (
         <div className="promo-block">
             <div className="promo-block-content">
-                <h3 className="promo-block-title">Собрать<br />свой букет</h3>
+                <h3 className="promo-block-title">Не нашли<br />свой букет?</h3>
                 <p className="promo-block-subtitle">
-                    Напишите нам в мессенджер, <br />и мы соберём букет <br />специально для вас
+                    Напишите нам, <br />и мы соберем букет <br />индивидуально для вас
                 </p>
                 <div className="promo-block-buttons">
                     {hasTelegram && (

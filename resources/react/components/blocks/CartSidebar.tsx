@@ -9,12 +9,12 @@ import CartContent from './CartContent';
 import { useModals } from '@/hooks';
 
 const CartSidebar: React.FC = () => {
-    const { openCheckoutModal } = useModals();
+    const { openCheckoutModal, openAuthModal } = useModals();
 
     return (
         <aside className="cart-sidebar" role="complementary">
             <div className="cart-sidebar-container">
-                <CartContent onCheckout={openCheckoutModal} />
+                <CartContent onCheckout={openCheckoutModal} onLogin={openAuthModal} />
             </div>
         </aside>
     );
