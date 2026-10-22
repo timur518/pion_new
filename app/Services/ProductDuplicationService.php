@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Models\City;
 use App\Models\Product;
 use App\Models\ProductImage;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ProductDuplicationService
 {
@@ -19,52 +21,95 @@ class ProductDuplicationService
         return "product_duplication:{$userId}";
     }
 
-    /**
-     * Дублировать товары из одного города в другой.
-     *
-     * @param int $sourceCityId Город-источник
-     * @param int $targetCityId Город-назначение
-     * @param array $categoryIds Категории для фильтрации
-     * @param int $userId ID пользователя для прогресса в cache
-     * @return array{total: int, copied: int, skipped: int}
-     */
-    public function duplicate(int $sourceCityId, int $targetCityId, array $categoryIds, int $userId): array
+    public static function lockKey(int $userId): string
     {
-        $cacheKey = self::cacheKey($userId);
+        return "product_duplication_lock:{$userId}";
+    }
 
-        // Получаем товары из города-источника с нужными категориями
+    public static function validateTargets(int $sourceCityId, array $targetCityIds): array
+    {
+        validator(['source' => $sourceCityId, 'targets' => $targetCityIds], [
+            'source' => ['required', 'integer', 'exists:cities,id'],
+            'targets' => ['required', 'array', 'min:1'],
+            'targets.*' => ['required', 'integer', 'distinct', 'exists:cities,id'],
+        ])->validate();
+
+        $targetCityIds = array_map('intval', $targetCityIds);
+        if (in_array($sourceCityId, $targetCityIds, true)) {
+            throw ValidationException::withMessages([
+                'target_city_ids' => 'Город-источник нельзя выбрать для копирования.',
+            ]);
+        }
+
+        return $targetCityIds;
+    }
+
+    // Keep accepting a single city for jobs queued before the update.
+    public function duplicate(int $sourceCityId, int|array $targetCityId, array $categoryIds, int $userId): array
+    {
+        $targetCityIds = self::validateTargets($sourceCityId, (array) $targetCityId);
         $products = Product::query()
             ->whereHas('cities', fn ($q) => $q->where('cities.id', $sourceCityId))
             ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $categoryIds))
             ->with(['categories', 'tags', 'ingredients', 'images'])
             ->get();
 
-        $total = $products->count();
-        $copied = 0;
-        $skipped = 0;
-
-        Cache::put($cacheKey, [
+        $progress = [
+            'run_id' => Cache::get(self::cacheKey($userId))['run_id'] ?? null,
             'status' => 'in_progress',
-            'total' => $total,
+            'total' => $products->count() * count($targetCityIds),
             'copied' => 0,
             'skipped' => 0,
-        ], now()->addHours(2));
+            'current_city' => null,
+            'cities' => [],
+        ];
+        $names = City::whereIn('id', $targetCityIds)->pluck('name', 'id');
+        foreach ($targetCityIds as $cityId) {
+            $progress['cities'][] = [
+                'id' => $cityId, 'name' => $names[$cityId],
+                'total' => $products->count(), 'copied' => 0, 'skipped' => 0,
+            ];
+        }
+        $key = self::cacheKey($userId);
+        Cache::put($key, $progress, now()->addHours(2));
 
-        foreach ($products as $product) {
-            // Контроль дублей: проверяем, есть ли уже копия этого товара в городе-назначении
-            $alreadyExists = Product::query()
-                ->where('source_product_id', $product->id)
-                ->whereHas('cities', fn ($q) => $q->where('cities.id', $targetCityId))
-                ->exists();
+        foreach ($targetCityIds as $index => $cityId) {
+            $progress['current_city'] = $names[$cityId];
+            Cache::put($key, $progress, now()->addHours(2));
+            foreach ($products as $product) {
+                // Serialize the existence check and creation across administrators.
+                $copied = Cache::lock("product_copy:{$product->id}:{$cityId}", 1860)
+                    ->block(10, function () use ($product, $cityId): bool {
+                        $exists = Product::query()
+                            ->where('source_product_id', $product->id)
+                            ->whereHas('cities', fn ($q) => $q->where('cities.id', $cityId))
+                            ->exists();
+                        if ($exists) {
+                            return false;
+                        }
+                        $this->copyProduct($product, $cityId);
 
-            if ($alreadyExists) {
-                $skipped++;
-                $this->updateProgress($cacheKey, $total, $copied, $skipped);
-                continue;
+                        return true;
+                    });
+                $counter = $copied ? 'copied' : 'skipped';
+                $progress[$counter]++;
+                $progress['cities'][$index][$counter]++;
+                Cache::put($key, $progress, now()->addHours(2));
             }
+        }
 
-            DB::transaction(function () use ($product, $targetCityId) {
-                // Создаём копию товара
+        $progress['status'] = 'completed';
+        $progress['current_city'] = null;
+        Cache::put($key, $progress, now()->addMinutes(10));
+
+        return $progress;
+    }
+
+    private function copyProduct(Product $product, int $cityId): void
+    {
+        $createdPaths = [];
+        try {
+            DB::transaction(function () use ($product, $cityId, &$createdPaths) {
                 $newProduct = Product::create([
                     'name' => $product->name,
                     'description' => $product->description,
@@ -76,39 +121,22 @@ class ProductDuplicationService
                     'is_active' => $product->is_active,
                     'source_product_id' => $product->id,
                 ]);
-
-                // Привязка к городу-назначению
-                $newProduct->cities()->attach($targetCityId);
-
-                // Копируем категории
-                $newProduct->categories()->sync($product->categories->pluck('id')->toArray());
-
-                // Копируем теги
-                $newProduct->tags()->sync($product->tags->pluck('id')->toArray());
-
-                // Копируем ингредиенты с pivot quantity
+                $newProduct->cities()->attach($cityId);
+                $newProduct->categories()->sync($product->categories->modelKeys());
+                $newProduct->tags()->sync($product->tags->modelKeys());
                 $ingredientData = [];
                 foreach ($product->ingredients as $ingredient) {
                     $ingredientData[$ingredient->id] = ['quantity' => $ingredient->pivot->quantity];
                 }
                 $newProduct->ingredients()->sync($ingredientData);
-
-                // Копируем изображения (физическое копирование файлов)
-                $this->duplicateImages($product, $newProduct);
+                $this->duplicateImages($product, $newProduct, $createdPaths);
             });
-
-            $copied++;
-            $this->updateProgress($cacheKey, $total, $copied, $skipped);
+        } catch (\Throwable $exception) {
+            if ($createdPaths) {
+                Storage::disk('public')->delete($createdPaths);
+            }
+            throw $exception;
         }
-
-        Cache::put($cacheKey, [
-            'status' => 'completed',
-            'total' => $total,
-            'copied' => $copied,
-            'skipped' => $skipped,
-        ], now()->addMinutes(10));
-
-        return compact('total', 'copied', 'skipped');
     }
 
     /**
@@ -146,6 +174,7 @@ class ProductDuplicationService
                 if ($product->cities_count > 1) {
                     $product->cities()->detach($cityId);
                     $removedFromCity++;
+
                     return;
                 }
 
@@ -176,20 +205,23 @@ class ProductDuplicationService
         ];
     }
 
-    private function duplicateImages(Product $source, Product $target): void
+    private function duplicateImages(Product $source, Product $target, array &$createdPaths): void
     {
         $disk = Storage::disk('public');
 
         foreach ($source->images as $image) {
-            if (!$image->image || !$disk->exists($image->image)) {
+            if (! $image->image || ! $disk->exists($image->image)) {
                 continue;
             }
 
             // Генерируем уникальное имя для копии
             $extension = pathinfo($image->image, PATHINFO_EXTENSION);
-            $newPath = 'products/' . Str::uuid() . '.' . $extension;
+            $newPath = 'products/'.Str::uuid().'.'.$extension;
 
-            $disk->copy($image->image, $newPath);
+            $createdPaths[] = $newPath;
+            if (! $disk->copy($image->image, $newPath)) {
+                throw new \RuntimeException('Не удалось скопировать изображение товара.');
+            }
 
             ProductImage::create([
                 'product_id' => $target->id,
@@ -197,15 +229,5 @@ class ProductDuplicationService
                 'sort_order' => $image->sort_order,
             ]);
         }
-    }
-
-    private function updateProgress(string $cacheKey, int $total, int $copied, int $skipped): void
-    {
-        Cache::put($cacheKey, [
-            'status' => 'in_progress',
-            'total' => $total,
-            'copied' => $copied,
-            'skipped' => $skipped,
-        ], now()->addHours(2));
     }
 }

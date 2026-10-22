@@ -57,6 +57,17 @@
             </div>
 
             <div style="padding: 16px; background: white;">
+                <template x-if="progress.current_city">
+                    <p style="font-size: 13px; margin-bottom: 8px;" x-text="'Город: ' + progress.current_city"></p>
+                </template>
+                <template x-for="city in (progress.cities || [])" :key="city.id">
+                    <p style="font-size: 13px; margin-bottom: 4px;">
+                        <span x-text="city.name"></span>:
+                        скопировано <span x-text="city.copied"></span>,
+                        пропущено <span x-text="city.skipped"></span>
+                        из <span x-text="city.total"></span>
+                    </p>
+                </template>
                 {{-- In Progress --}}
                 <template x-if="progress.status === 'in_progress'">
                     <div style="display: flex; align-items: flex-start; gap: 12px;">
@@ -71,8 +82,8 @@
                                 Дублирование товаров
                             </p>
                             <p style="margin-top: 4px; font-size: 13px; color: #6b7280;">
-                                Скопировано
-                                <span style="font-weight: 700; color: #3b82f6;" x-text="progress.copied"></span>
+                                Обработано
+                                <span style="font-weight: 700; color: #3b82f6;" x-text="progress.copied + progress.skipped"></span>
                                 из <span style="font-weight: 600;" x-text="progress.total"></span>
                                 (<span x-text="percentage"></span>%)
                                 <template x-if="progress.skipped > 0">

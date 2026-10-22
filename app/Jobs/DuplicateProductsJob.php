@@ -20,12 +20,21 @@ class DuplicateProductsJob implements ShouldQueue
      */
     public int $timeout = 1800;
 
+    public int $tries = 1;
+
+    public bool $failOnTimeout = true;
+
+    public ?string $lockOwner = null;
+
     public function __construct(
         public int $sourceCityId,
-        public int $targetCityId,
+        public int|array $targetCityId,
         public array $categoryIds,
         public int $userId,
-    ) {}
+        ?string $lockOwner = null,
+    ) {
+        $this->lockOwner = $lockOwner;
+    }
 
     public function handle(ProductDuplicationService $service): void
     {
@@ -43,13 +52,7 @@ class DuplicateProductsJob implements ShouldQueue
                 'result' => $result,
             ]);
         } catch (\Throwable $e) {
-            $cacheKey = ProductDuplicationService::cacheKey($this->userId);
-            $current = Cache::get($cacheKey, []);
-
-            Cache::put($cacheKey, array_merge($current, [
-                'status' => 'failed',
-                'error' => $e->getMessage(),
-            ]), now()->addMinutes(10));
+            $this->markFailed($e);
 
             SiteLogger::error('Дублирование продуктов ОШИБКА', [
                 'source_city_id' => $this->sourceCityId,
@@ -58,6 +61,35 @@ class DuplicateProductsJob implements ShouldQueue
             ]);
 
             throw $e;
+        } finally {
+            $this->releaseLaunchLock();
+        }
+    }
+
+    public function failed(?\Throwable $exception): void
+    {
+        $this->markFailed($exception);
+        $this->releaseLaunchLock();
+    }
+
+    private function markFailed(?\Throwable $exception): void
+    {
+        $key = ProductDuplicationService::cacheKey($this->userId);
+        $current = Cache::get($key, []);
+        if ($this->lockOwner !== null && ($current['run_id'] ?? null) !== $this->lockOwner) {
+            return;
+        }
+
+        Cache::put($key, array_merge($current, [
+            'status' => 'failed',
+            'error' => $exception?->getMessage() ?? 'Задача прервана. Повторите запуск: готовые копии будут пропущены.',
+        ]), now()->addMinutes(10));
+    }
+
+    private function releaseLaunchLock(): void
+    {
+        if ($this->lockOwner !== null) {
+            Cache::restoreLock(ProductDuplicationService::lockKey($this->userId), $this->lockOwner)->release();
         }
     }
 }

@@ -16,6 +16,7 @@ use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\EmbeddedTable;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -66,11 +67,13 @@ class ListProducts extends ListRecords
                                     ->options(City::query()->pluck('name', 'id'))
                                     ->required(fn (Get $get): bool => blank($get('delete_city_id')))
                                     ->live()
-                                    ->afterStateUpdated(fn (\Filament\Forms\Components\Select $component) => $component
-                                        ->getContainer()
-                                        ->getComponent('categoryFields')
-                                        ->getChildSchema()
-                                        ->fill()),
+                                    ->afterStateUpdated(function (Get $get, Set $set, $state): void {
+                                        $set('target_city_ids', array_values(array_filter(
+                                            $get('target_city_ids') ?? [],
+                                            fn ($id) => (int) $id !== (int) $state,
+                                        )));
+                                        $set('category_ids', []);
+                                    }),
 
                                 \Filament\Schemas\Components\Grid::make(1)
                                     ->schema(fn (Get $get): array => $get('source_city_id') && blank($get('delete_city_id')) ? [
@@ -78,6 +81,7 @@ class ListProducts extends ListRecords
                                             ->label('Категории')
                                             ->options(function () use ($get) {
                                                 $sourceCityId = $get('source_city_id');
+
                                                 return Category::query()
                                                     ->whereHas('products', function ($q) use ($sourceCityId) {
                                                         $q->whereHas('cities', fn ($cq) => $cq->where('cities.id', $sourceCityId));
@@ -91,8 +95,9 @@ class ListProducts extends ListRecords
                                     ] : [])
                                     ->key('categoryFields'),
 
-                                Select::make('target_city_id')
-                                    ->label('В какой город скопировать')
+                                Select::make('target_city_ids')
+                                    ->label('В какие города скопировать')
+                                    ->multiple()
                                     ->options(fn (Get $get) => City::query()
                                         ->when($get('source_city_id'), fn ($q, $v) => $q->where('id', '!=', $v))
                                         ->pluck('name', 'id'))
@@ -105,7 +110,7 @@ class ListProducts extends ListRecords
                                 Select::make('delete_city_id')
                                     ->label('В каком городе удалить копии')
                                     ->options(City::query()->pluck('name', 'id'))
-                                    ->required(fn (Get $get): bool => blank($get('source_city_id')) && blank($get('target_city_id')) && blank($get('category_ids')))
+                                    ->required(fn (Get $get): bool => blank($get('source_city_id')) && blank($get('target_city_ids')) && blank($get('category_ids')))
                                     ->searchable()
                                     ->preload()
                                     ->helperText('ОПАСНАЯ ФУНКЦИЯ: Удаление скопированных товаров из города. Удалённые товары будут удалены вместе с файлами изображений.'),
@@ -113,11 +118,12 @@ class ListProducts extends ListRecords
                     ]),
             ])
             ->action(function (array $data): void {
-                $isDuplicateMode = !empty($data['source_city_id'])
-                    && !empty($data['target_city_id'])
-                    && !empty($data['category_ids']);
+                abort_unless(Auth::user()?->hasRole('super_admin'), 403);
+                $isDuplicateMode = ! empty($data['source_city_id'])
+                    && ! empty($data['target_city_ids'])
+                    && ! empty($data['category_ids']);
 
-                if (!$isDuplicateMode && !empty($data['delete_city_id'])) {
+                if (! $isDuplicateMode && ! empty($data['delete_city_id'])) {
                     $cityId = (int) $data['delete_city_id'];
 
                     $count = Product::query()
@@ -130,6 +136,7 @@ class ListProducts extends ListRecords
                             ->title('В выбранном городе нет скопированных товаров')
                             ->warning()
                             ->send();
+
                         return;
                     }
 
@@ -139,6 +146,7 @@ class ListProducts extends ListRecords
                         ->title("Удалено из города: {$result['removed_from_city']}, полностью удалено товаров: {$result['deleted_products']}, файлов изображений: {$result['deleted_images']}")
                         ->success()
                         ->send();
+
                     return;
                 }
 
@@ -152,17 +160,14 @@ class ListProducts extends ListRecords
                         ->title('Процесс дублирования уже запущен')
                         ->warning()
                         ->send();
+
                     return;
                 }
 
-                // Проверяем что города разные
-                if ($data['source_city_id'] == $data['target_city_id']) {
-                    Notification::make()
-                        ->title('Город-источник и город-назначение должны отличаться')
-                        ->danger()
-                        ->send();
-                    return;
-                }
+                $targetCityIds = ProductDuplicationService::validateTargets(
+                    (int) ($data['source_city_id'] ?? 0),
+                    $data['target_city_ids'] ?? [],
+                );
 
                 // Подсчитаем количество товаров для инициализации прогресса
                 $count = Product::query()
@@ -175,30 +180,49 @@ class ListProducts extends ListRecords
                         ->title('Нет товаров для копирования')
                         ->warning()
                         ->send();
+
                     return;
                 }
 
-                // Инициализируем прогресс
-                Cache::put($cacheKey, [
-                    'status' => 'in_progress',
-                    'total' => $count,
-                    'copied' => 0,
-                    'skipped' => 0,
-                ], now()->addHours(2));
+                $lock = Cache::lock(ProductDuplicationService::lockKey($user->id), 7200);
+                if (! $lock->get()) {
+                    Notification::make()->title('Процесс дублирования уже запущен')->warning()->send();
 
-                DuplicateProductsJob::dispatch(
-                    (int) $data['source_city_id'],
-                    (int) $data['target_city_id'],
-                    array_map('intval', $data['category_ids']),
-                    $user->id,
-                );
+                    return;
+                }
+
+                try {
+                    // Инициализируем прогресс
+                    Cache::put($cacheKey, [
+                        'status' => 'in_progress',
+                        'run_id' => $lock->owner(),
+                        'total' => $count * count($targetCityIds),
+                        'copied' => 0,
+                        'skipped' => 0,
+                    ], now()->addHours(2));
+
+                    DuplicateProductsJob::dispatch(
+                        (int) $data['source_city_id'],
+                        $targetCityIds,
+                        array_map('intval', $data['category_ids']),
+                        $user->id,
+                        $lock->owner(),
+                    );
+                } catch (\Throwable $exception) {
+                    $lock->release();
+                    Cache::put($cacheKey, array_merge(Cache::get($cacheKey, []), [
+                        'status' => 'failed',
+                        'error' => 'Не удалось запустить дублирование.',
+                    ]), now()->addMinutes(10));
+                    throw $exception;
+                }
 
                 $this->duplicationStarted = true;
 
                 $this->dispatch('duplication-started');
 
                 Notification::make()
-                    ->title("Дублирование запущено: {$count} товаров")
+                    ->title("Дублирование запущено: {$count} товаров, городов: ".count($targetCityIds))
                     ->success()
                     ->send();
             });
@@ -210,7 +234,7 @@ class ListProducts extends ListRecords
     public function getDuplicationProgress(): ?array
     {
         $user = Auth::user();
-        if (!$user) {
+        if (! $user) {
             return null;
         }
 
@@ -223,7 +247,7 @@ class ListProducts extends ListRecords
     public function clearDuplicationProgress(): void
     {
         $user = Auth::user();
-        if ($user) {
+        if ($user && (Cache::get(ProductDuplicationService::cacheKey($user->id))['status'] ?? null) !== 'in_progress') {
             Cache::forget(ProductDuplicationService::cacheKey($user->id));
         }
         $this->duplicationStarted = false;
