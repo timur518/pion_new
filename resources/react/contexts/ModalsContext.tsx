@@ -218,6 +218,7 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
         promoCode?: string;
         cityId?: number | null;
         storeId?: number | null;
+        expectedDeliveryStoreId?: number | null;
         // Данные заказчика для гостевых заказов
         customerName?: string;
         customerPhone?: string;
@@ -234,11 +235,12 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
             const activeStore = stores.find(s => s.id === data.storeId) ?? stores.find(s => s.id === selectedStoreId) ?? stores[0];
             const orderData: any = {
                 store_id: activeStore.id,
+                expected_delivery_store_id: data.expectedDeliveryStoreId ?? undefined,
                 city_id: data.cityId || selectedCityId,
                 delivery_type: data.deliveryType,
                 delivery_address: data.deliveryType === 'delivery' ? data.address : undefined,
-                delivery_latitude: data.deliveryType === 'delivery' && data.latitude ? data.latitude.toString() : undefined,
-                delivery_longitude: data.deliveryType === 'delivery' && data.longitude ? data.longitude.toString() : undefined,
+                delivery_latitude: data.deliveryType === 'delivery' && data.latitude != null ? data.latitude.toString() : undefined,
+                delivery_longitude: data.deliveryType === 'delivery' && data.longitude != null ? data.longitude.toString() : undefined,
                 recipient_name: data.recipientName,
                 recipient_phone: data.recipientPhone,
                 delivery_date: data.deliveryDate,

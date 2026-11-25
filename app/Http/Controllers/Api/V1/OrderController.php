@@ -8,10 +8,11 @@ use App\Http\Resources\OrderResource;
 use App\Jobs\EvotorReceiptCheckJob;
 use App\Mail\NewOrderMail;
 use App\Mail\OrderPaymentCancelledMail;
-use App\Models\DeliveryZone;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Store;
+use App\Models\User;
+use App\Services\DeliveryPeriodAvailability;
 use App\Services\DeliveryService;
 use App\Services\EmailService;
 use App\Services\EvotorService;
@@ -22,6 +23,7 @@ use App\Services\TelegramService;
 use App\Services\YandexPayService;
 use App\Services\YooKassaService;
 use App\Support\Logger\SiteLogger;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -78,252 +80,13 @@ class OrderController extends Controller
     /**
      * Создать новый заказ
      */
-    public function store(StoreOrderRequest $request): JsonResponse
+    public function store(StoreOrderRequest $request, DeliveryPeriodAvailability $availability): JsonResponse
     {
         try {
-            DB::beginTransaction();
-
-            // Определяем пользователя (авторизованный или гость)
-            $user = $request->user();
-            $authToken = null;
-            $isNewUser = false;
-
-            if (!$user) {
-                // Гость — регистрируем или находим существующего пользователя
-                $registrationResult = $this->guestRegistrationService->registerOrFind(
-                    name: $request->customer_name,
-                    phone: $request->customer_phone,
-                    email: $request->customer_email,
-                    cityId: $request->city_id
-                );
-
-                $user = $registrationResult['user'];
-                $authToken = $registrationResult['token'];
-                $isNewUser = $registrationResult['is_new'];
-
-                //Логирование регистрации при оформлении заказа
-//                Log::info('Гостевой заказ: пользователь создан', [
-//                    'user_id' => $user->id,
-//                    'is_new' => $isNewUser,
-//                ]);
-            }
-
-            // Генерируем номер заказа
-            $orderNumber = Order::generateOrderNumber();
-
-            // Подсчитываем суммы
-            $subtotal = 0;
-            $orderItems = [];
-
-            // Проверяем, нужно ли применять массовое изменение цен
-            $priceChangeInfo = $this->priceModifier->getPriceChangeInfo();
-            $shouldModifyPrices = $priceChangeInfo !== null;
-
-            // Валидация: проверяем активность товаров и принадлежность городу
-            $productIds = array_column($request->items, 'product_id');
-            $validProducts = Product::whereIn('id', $productIds)
-                ->where('is_active', true)
-                ->when($request->city_id, function ($q) use ($request) {
-                    $q->whereHas('cities', fn($c) => $c->where('cities.id', $request->city_id));
-                })
-                ->pluck('id')
-                ->toArray();
-
-            $invalidIds = array_diff($productIds, $validProducts);
-            if (!empty($invalidIds)) {
-                DB::rollBack();
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Некоторые товары недоступны или не принадлежат выбранному городу',
-                    'invalid_product_ids' => array_values($invalidIds),
-                ], 422);
-            }
-
-            $orderItems = [];
-            $saleProductIds = []; // ID товаров со скидкой (sale_price заполнен)
-
-            foreach ($request->items as $item) {
-                // Загружаем категории только если нужно применять изменение цен
-                $product = $shouldModifyPrices
-                    ? Product::with('categories')->findOrFail($item['product_id'])
-                    : Product::findOrFail($item['product_id']);
-
-                // Получаем цену с учетом массового изменения (если активировано)
-                if ($shouldModifyPrices) {
-                    $prices = $this->priceModifier->getModifiedPrices($product);
-                    $price = $prices['sale_price'] ?? $prices['price'];
-                } else {
-                    // Используем sale_price если есть, иначе обычную цену
-                    $price = $product->sale_price ?? $product->price;
-                }
-
-                // Товар считается со скидкой, если у него заполнено поле sale_price
-                if ($product->sale_price !== null) {
-                    $saleProductIds[] = $product->id;
-                }
-
-                $quantity = $item['quantity'];
-                $total = $price * $quantity;
-
-                $subtotal += $total;
-
-                $orderItems[] = [
-                    'product_id' => $product->id,
-                    'product_name' => $product->name,
-                    'quantity' => $quantity,
-                    'price' => $price,
-                    'total' => $total,
-                ];
-            }
-
-            // Применяем промокод (если есть)
-            $discount = 0;
-            $promoCodeModel = null;
-
-            if ($request->promo_code) {
-                // Собираем цены товаров для расчёта применимой суммы
-                $productPrices = [];
-                foreach ($orderItems as $oi) {
-                    $productPrices[$oi['product_id']] = (float) $oi['price'];
-                }
-
-                $result = $this->promoCodeService->validateAndCalculate(
-                    code: $request->promo_code,
-                    subtotal: $subtotal,
-                    items: $request->items,
-                    customerPhone: $user->phone,
-                    productPrices: $productPrices,
-                    saleProductIds: $saleProductIds,
-                    cityId: $request->city_id ? (int) $request->city_id : null,
-                    deliveryDate: $request->delivery_date ?: null,
-                );
-
-                if (!$result['valid']) {
-                    return response()->json([
-                        'message' => $result['message'],
-                    ], 422);
-                }
-
-                $discount = $result['discount'];
-                $promoCodeModel = $result['promo_code'];
-            }
-
-            // Находим магазин: по store_id из запроса или по city_id
-            $store = null;
-            if ($request->store_id) {
-                $store = Store::where('id', $request->store_id)
-                    ->where('city_id', $request->city_id)
-                    ->where('is_active', true)
-                    ->first();
-            }
-            if (!$store) {
-                $store = Store::where('city_id', $request->city_id)
-                    ->where('is_active', true)
-                    ->first();
-            }
-
-            if (!$store) {
-                return response()->json([
-                    'message' => 'Магазин в выбранном городе не найден',
-                ], 404);
-            }
-
-            // Рассчитываем стоимость доставки (только для доставки, не для самовывоза)
-            $deliveryCost = 0;
-            $deliveryZoneId = null;
-
-            if ($request->delivery_type === 'delivery') {
-                // Проверяем, не выбран ли вариант "Уточнить у получателя"
-                $isClarifyWithRecipient = $request->delivery_address === 'Уточнить у получателя';
-
-                // Если адрес нужно уточнить, пропускаем расчет доставки
-                if (!$isClarifyWithRecipient) {
-                    // Проверяем наличие координат
-                    if (!$request->delivery_latitude || !$request->delivery_longitude) {
-                        return response()->json([
-                            'message' => 'Координаты адреса обязательны для расчета стоимости доставки',
-                        ], 422);
-                    }
-
-                    // Рассчитываем стоимость доставки (с учетом скидки по промокоду)
-                    $deliveryResult = $this->deliveryService->calculateDeliveryCost(
-                        latitude: (float) $request->delivery_latitude,
-                        longitude: (float) $request->delivery_longitude,
-                        storeId: $store->id,
-                        subtotal: $subtotal - $discount,
-                        deliveryTime: $request->delivery_time,
-                        deliveryDate: $request->delivery_date,
-                    );
-
-                    if (!$deliveryResult['success']) {
-                        return response()->json([
-                            'message' => $deliveryResult['message'],
-                        ], 422);
-                    }
-
-                    $deliveryCost = $deliveryResult['delivery_cost'];
-                    $deliveryZoneId = $deliveryResult['zone_id'];
-
-                    // Определяем магазин по найденной зоне доставки
-                    if ($deliveryZoneId) {
-                        $zone = DeliveryZone::find($deliveryZoneId);
-                        if ($zone && $zone->store_id) {
-                            $zoneStore = Store::find($zone->store_id);
-                            if ($zoneStore) {
-                                $store = $zoneStore;
-                            }
-                        }
-                    }
-                }
-                // Если "Уточнить у получателя", стоимость доставки остается 0
-            }
-
-            $total = $subtotal - $discount + $deliveryCost;
-
-            // Создаем заказ
-            $order = Order::create([
-                'order_number' => $orderNumber,
-                'status' => 'new',
-                'payment_type' => $request->payment_type,
-                'payment_status' => 'pending',
-                'promo_code' => $request->promo_code,
-                'user_id' => $user->id,
-                'customer_phone' => $user->phone,
-                'is_anonymous' => $request->is_anonymous ?? false,
-                'recipient_name' => $request->recipient_name,
-                'recipient_phone' => $request->recipient_phone,
-                'recipient_social' => $request->recipient_social,
-                'city_id' => $request->city_id,
-                'store_id' => $store->id,
-                'delivery_type' => $request->delivery_type,
-                'delivery_address' => $request->delivery_address,
-                'delivery_date' => $request->delivery_date,
-                'delivery_time' => $request->delivery_time,
-                'comment' => $request->comment,
-                'subtotal' => $subtotal,
-                'discount' => $discount,
-                'delivery_cost' => $deliveryCost,
-                'delivery_zone_id' => $deliveryZoneId,
-                'total' => $total,
-                'utm_source' => $request->utm_source,
-                'utm_medium' => $request->utm_medium,
-                'utm_campaign' => $request->utm_campaign,
-                'utm_content' => $request->utm_content,
-                'utm_term' => $request->utm_term,
-                'from' => $request->from,
-            ]);
-
-            // Создаем позиции заказа
-            foreach ($orderItems as $item) {
-                $order->items()->create($item);
-            }
-
-            // Применяем промокод (увеличиваем счетчик использований)
-            if ($promoCodeModel) {
-                $this->promoCodeService->apply($promoCodeModel);
-            }
-
-            DB::commit();
+            [$order, $store, $user, $authToken, $isNewUser] = DB::transaction(
+                fn () => $this->createOrder($request, $availability),
+                attempts: 3,
+            );
 
             // Загружаем связи для ответа
             $order->load(['items.product.images', 'city', 'user', 'store']);
@@ -465,9 +228,9 @@ class OrderController extends Controller
 
             return response()->json($response, 201);
 
+        } catch (HttpResponseException $e) {
+            return $e->getResponse();
         } catch (\Exception $e) {
-            DB::rollBack();
-
             SiteLogger::error('Ошибка при создании заказа', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
@@ -478,6 +241,258 @@ class OrderController extends Controller
                 'error' => $e->getMessage(),
             ], 500);
         }
+    }
+
+    /** @return array{Order, Store, User, ?string, bool} */
+    private function createOrder(StoreOrderRequest $request, DeliveryPeriodAvailability $availability): array
+    {
+        // Определяем пользователя (авторизованный или гость)
+        $user = $request->user();
+        $authToken = null;
+        $isNewUser = false;
+
+        if (!$user) {
+            // Гость — регистрируем или находим существующего пользователя
+            $registrationResult = $this->guestRegistrationService->registerOrFind(
+                name: $request->customer_name,
+                phone: $request->customer_phone,
+                email: $request->customer_email,
+                cityId: $request->city_id
+            );
+
+            $user = $registrationResult['user'];
+            $authToken = $registrationResult['token'];
+            $isNewUser = $registrationResult['is_new'];
+
+            //Логирование регистрации при оформлении заказа
+//                Log::info('Гостевой заказ: пользователь создан', [
+//                    'user_id' => $user->id,
+//                    'is_new' => $isNewUser,
+//                ]);
+        }
+
+        // Генерируем номер заказа
+        $orderNumber = Order::generateOrderNumber();
+
+        // Подсчитываем суммы
+        $subtotal = 0;
+
+        // Проверяем, нужно ли применять массовое изменение цен
+        $priceChangeInfo = $this->priceModifier->getPriceChangeInfo();
+        $shouldModifyPrices = $priceChangeInfo !== null;
+
+        // Валидация: проверяем активность товаров и принадлежность городу
+        $productIds = array_column($request->items, 'product_id');
+        $validProducts = Product::whereIn('id', $productIds)
+            ->where('is_active', true)
+            ->when($request->city_id, function ($q) use ($request) {
+                $q->whereHas('cities', fn($c) => $c->where('cities.id', $request->city_id));
+            })
+            ->pluck('id')
+            ->toArray();
+
+        $invalidIds = array_diff($productIds, $validProducts);
+        if (!empty($invalidIds)) {
+            throw new HttpResponseException(response()->json([
+                'success' => false,
+                'message' => 'Некоторые товары недоступны или не принадлежат выбранному городу',
+                'invalid_product_ids' => array_values($invalidIds),
+            ], 422));
+        }
+
+        $orderItems = [];
+        $saleProductIds = []; // ID товаров со скидкой (sale_price заполнен)
+
+        foreach ($request->items as $item) {
+            // Загружаем категории только если нужно применять изменение цен
+            $product = $shouldModifyPrices
+                ? Product::with('categories')->findOrFail($item['product_id'])
+                : Product::findOrFail($item['product_id']);
+
+            // Получаем цену с учетом массового изменения (если активировано)
+            if ($shouldModifyPrices) {
+                $prices = $this->priceModifier->getModifiedPrices($product);
+                $price = $prices['sale_price'] ?? $prices['price'];
+            } else {
+                // Используем sale_price если есть, иначе обычную цену
+                $price = $product->sale_price ?? $product->price;
+            }
+
+            // Товар считается со скидкой, если у него заполнено поле sale_price
+            if ($product->sale_price !== null) {
+                $saleProductIds[] = $product->id;
+            }
+
+            $quantity = $item['quantity'];
+            $total = $price * $quantity;
+
+            $subtotal += $total;
+
+            $orderItems[] = [
+                'product_id' => $product->id,
+                'product_name' => $product->name,
+                'quantity' => $quantity,
+                'price' => $price,
+                'total' => $total,
+            ];
+        }
+
+        // Применяем промокод (если есть)
+        $discount = 0;
+        $promoCodeModel = null;
+
+        if ($request->promo_code) {
+            // Собираем цены товаров для расчёта применимой суммы
+            $productPrices = [];
+            foreach ($orderItems as $oi) {
+                $productPrices[$oi['product_id']] = (float) $oi['price'];
+            }
+
+            $result = $this->promoCodeService->validateAndCalculate(
+                code: $request->promo_code,
+                subtotal: $subtotal,
+                items: $request->items,
+                customerPhone: $user->phone,
+                productPrices: $productPrices,
+                saleProductIds: $saleProductIds,
+                cityId: $request->city_id ? (int) $request->city_id : null,
+                deliveryDate: $request->delivery_date ?: null,
+            );
+
+            if (!$result['valid']) {
+                throw new HttpResponseException(response()->json([
+                    'message' => $result['message'],
+                ], 422));
+            }
+
+            $discount = $result['discount'];
+            $promoCodeModel = $result['promo_code'];
+        }
+
+        // Находим магазин: по store_id из запроса или по city_id
+        $store = null;
+        if ($request->store_id) {
+            $store = Store::where('id', $request->store_id)
+                ->where('city_id', $request->city_id)
+                ->where('is_active', true)
+                ->first();
+        }
+        if (!$store) {
+            $store = Store::where('city_id', $request->city_id)
+                ->where('is_active', true)
+                ->first();
+        }
+
+        if (!$store) {
+            throw new HttpResponseException(response()->json([
+                'message' => 'Магазин в выбранном городе не найден',
+            ], 404));
+        }
+
+        // Рассчитываем стоимость доставки (только для доставки, не для самовывоза)
+        $deliveryCost = 0;
+        $deliveryZoneId = null;
+
+        if ($request->delivery_type === 'delivery') {
+            // Проверяем, не выбран ли вариант "Уточнить у получателя"
+            $isClarifyWithRecipient = $request->delivery_address === 'Уточнить у получателя';
+
+            // Если адрес нужно уточнить, пропускаем расчет доставки
+            if (!$isClarifyWithRecipient) {
+                // Проверяем наличие координат
+                if (!$request->filled(['delivery_latitude', 'delivery_longitude'])) {
+                    throw new HttpResponseException(response()->json([
+                        'message' => 'Координаты адреса обязательны для расчета стоимости доставки',
+                    ], 422));
+                }
+
+                // Рассчитываем стоимость доставки (с учетом скидки по промокоду)
+                $deliveryResult = $this->deliveryService->calculateDeliveryCost(
+                    latitude: (float) $request->delivery_latitude,
+                    longitude: (float) $request->delivery_longitude,
+                    storeId: $store->id,
+                    subtotal: $subtotal - $discount,
+                    deliveryTime: $request->delivery_time,
+                    deliveryDate: $request->delivery_date,
+                );
+
+                if (!$deliveryResult['success']) {
+                    throw new HttpResponseException(response()->json([
+                        'message' => $deliveryResult['message'],
+                    ], 422));
+                }
+
+                $deliveryCost = $deliveryResult['delivery_cost'];
+                $deliveryZoneId = $deliveryResult['zone_id'];
+
+                if ($deliveryResult['store_id'] !== $store->id) {
+                    $store = Store::findOrFail($deliveryResult['store_id']);
+                }
+            }
+            // Если "Уточнить у получателя", стоимость доставки остается 0
+        }
+
+        if ($request->filled('expected_delivery_store_id') && $request->integer('expected_delivery_store_id') !== $store->id) {
+            throw new HttpResponseException(response()->json([
+                'code' => 'delivery_store_changed',
+                'message' => 'Магазин доставки изменился. Выберите время из обновлённого списка.',
+            ], 422));
+        }
+
+        $total = $subtotal - $discount + $deliveryCost;
+
+        $periodRejection = $availability->rejectionReason($store, $request->delivery_date, $request->delivery_time);
+        if ($periodRejection !== null) {
+            throw new HttpResponseException(response()->json([
+                'code' => $periodRejection,
+                'message' => DeliveryPeriodAvailability::UNAVAILABLE_MESSAGE,
+            ], 422));
+        }
+
+        // Создаем заказ
+        $order = Order::create([
+            'order_number' => $orderNumber,
+            'status' => 'new',
+            'payment_type' => $request->payment_type,
+            'payment_status' => 'pending',
+            'promo_code' => $request->promo_code,
+            'user_id' => $user->id,
+            'customer_phone' => $user->phone,
+            'is_anonymous' => $request->is_anonymous ?? false,
+            'recipient_name' => $request->recipient_name,
+            'recipient_phone' => $request->recipient_phone,
+            'recipient_social' => $request->recipient_social,
+            'city_id' => $request->city_id,
+            'store_id' => $store->id,
+            'delivery_type' => $request->delivery_type,
+            'delivery_address' => $request->delivery_address,
+            'delivery_date' => $request->delivery_date,
+            'delivery_time' => $request->delivery_time,
+            'comment' => $request->comment,
+            'subtotal' => $subtotal,
+            'discount' => $discount,
+            'delivery_cost' => $deliveryCost,
+            'delivery_zone_id' => $deliveryZoneId,
+            'total' => $total,
+            'utm_source' => $request->utm_source,
+            'utm_medium' => $request->utm_medium,
+            'utm_campaign' => $request->utm_campaign,
+            'utm_content' => $request->utm_content,
+            'utm_term' => $request->utm_term,
+            'from' => $request->from,
+        ]);
+
+        // Создаем позиции заказа
+        foreach ($orderItems as $item) {
+            $order->items()->create($item);
+        }
+
+        // Применяем промокод (увеличиваем счетчик использований)
+        if ($promoCodeModel) {
+            $this->promoCodeService->apply($promoCodeModel);
+        }
+
+        return [$order, $store, $user, $authToken, $isNewUser];
     }
 
     /**

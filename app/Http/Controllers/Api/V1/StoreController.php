@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Store;
+use App\Services\DeliveryPeriodAvailability;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
@@ -180,7 +181,7 @@ class StoreController extends Controller
      * @param int $id
      * @return JsonResponse
      */
-    public function deliveryPeriods(int $id): JsonResponse
+    public function deliveryPeriods(int $id, DeliveryPeriodAvailability $availability): JsonResponse
     {
         $store = Store::query()
             ->where('is_active', true)
@@ -188,7 +189,7 @@ class StoreController extends Controller
 
         $deliveryPeriods = $store->deliveryPeriods()
             ->orderBy('sort_order')
-            ->get(['id', 'store_id', 'time_range', 'sort_order']);
+            ->get(['id', 'store_id', 'time_range', 'sort_order', 'order_limit']);
 
         // Если запрошена доставка на сегодня — убираем периоды, которые стартуют слишком рано
         $date = request()->input('date');
@@ -196,6 +197,10 @@ class StoreController extends Controller
             $minimumLeadMinutes = (int) ($store->min_delivery_time_minutes ?? 0);
             $threshold = now()->addMinutes($minimumLeadMinutes);
             $deliveryPeriods = $this->filterDeliveryPeriodsByThreshold($deliveryPeriods, $threshold, $date);
+        }
+
+        if (is_string($date) && !validator(['date' => $date], ['date' => 'date_format:Y-m-d'])->fails()) {
+            $deliveryPeriods = $availability->availablePeriods($store, $date, $deliveryPeriods);
         }
 
         return response()->json([

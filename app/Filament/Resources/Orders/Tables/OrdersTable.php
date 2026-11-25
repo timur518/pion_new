@@ -5,6 +5,8 @@ namespace App\Filament\Resources\Orders\Tables;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentType;
+use App\Models\Order;
+use App\Services\DeliveryPeriodAvailability;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -14,6 +16,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\Summarizers\Count;
 use Filament\Tables\Columns\Summarizers\Sum;
@@ -23,6 +26,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 class OrdersTable
 {
@@ -165,10 +169,13 @@ class OrdersTable
                             ->options(OrderStatus::options())
                             ->required(),
                     ])
-                    ->action(function (array $data, $record): void {
-                        $record->update([
-                            'status' => $data['status'],
-                        ]);
+                    ->action(function (array $data, Order $record, Schema $schema): void {
+                        DB::transaction(function () use ($data, $record, $schema) {
+                            $record->fill(['status' => $data['status']]);
+                            $statusField = $schema->getStatePath().'.status';
+                            app(DeliveryPeriodAvailability::class)->validateManualOrder($record, $statusField);
+                            $record->save();
+                        }, attempts: 3);
                     }),
                 ViewAction::make(),
                 EditAction::make(),

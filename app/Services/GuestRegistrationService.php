@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Mail\GuestRegistrationMail;
 use App\Models\User;
 use App\Support\Logger\SiteLogger;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
@@ -58,17 +59,16 @@ class GuestRegistrationService
         // Создаём токен авторизации
         $token = $user->createToken('guest_order_token')->plainTextToken;
 
-        // Отправляем email с данными для входа
-        $this->sendRegistrationEmail($user, $password);
+        DB::afterCommit(function () use ($user, $password, $email, $phone) {
+            $this->sendRegistrationEmail($user, $password);
+            $this->sendTelegramNotification($user);
 
-        // Отправляем Telegram уведомление о новой регистрации
-        $this->sendTelegramNotification($user);
-
-        SiteLogger::info('Зарегистрирован пользователь при оформлении заказа', [
-            'user_id' => $user->id,
-            'email' => $email,
-            'phone' => $phone,
-        ]);
+            SiteLogger::info('Зарегистрирован пользователь при оформлении заказа', [
+                'user_id' => $user->id,
+                'email' => $email,
+                'phone' => $phone,
+            ]);
+        });
 
         return [
             'user' => $user,

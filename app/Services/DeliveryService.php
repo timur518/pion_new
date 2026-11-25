@@ -17,7 +17,7 @@ class DeliveryService
      * @param float $subtotal Сумма заказа (для проверки бесплатной доставки)
      * @param string|null $deliveryTime Выбранное время доставки (например, "10:00 - 14:00")
      * @param string|null $deliveryDate Дата доставки в любом поддерживаемом Carbon формате
-     * @return array{success: bool, zone_id: int|null, zone_name: string|null, delivery_cost: float, is_free: bool, is_night_delivery: bool, min_free_delivery_amount: float|null, message: string|null}
+     * @return array{success: bool, store_id: int|null, zone_id: int|null, zone_name: string|null, delivery_cost: float, is_free: bool, is_night_delivery: bool, min_free_delivery_amount: float|null, message: string|null}
      */
     public function calculateDeliveryCost(float $latitude, float $longitude, int $storeId, float $subtotal, ?string $deliveryTime = null, ?string $deliveryDate = null): array
     {
@@ -29,6 +29,7 @@ class DeliveryService
         if (!$zone) {
             return [
                 'success' => false,
+                'store_id' => null,
                 'zone_id' => null,
                 'zone_name' => null,
                 'delivery_cost' => 0,
@@ -73,6 +74,7 @@ class DeliveryService
 
         return [
             'success' => true,
+            'store_id' => (int) $zone->store_id,
             'zone_id' => $zone->id,
             'zone_name' => $zone->name,
             'delivery_cost' => round($deliveryCost, 2),

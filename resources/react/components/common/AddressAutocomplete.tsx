@@ -19,7 +19,7 @@ interface AddressData {
 
 interface AddressAutocompleteProps {
     value: string;
-    onChange: (value: string) => void;
+    onChange: (value: string, fromSuggestion?: boolean) => void;
     onCoordinatesChange?: (latitude: number | null, longitude: number | null) => void;
     onSelect?: (data: AddressData) => void; // Новый колбэк для выбора адреса с координатами
     savedAddresses?: Address[]; // Сохранённые адреса из профиля
@@ -146,7 +146,7 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
         }
 
         // Обновляем значение адреса
-        onChange(suggestion.value);
+        onChange(suggestion.value, true);
 
         // Скрываем подсказки и сбрасываем выбранный индекс
         setShowSuggestions(false);
@@ -171,7 +171,7 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
         }
 
         // Обновляем значение адреса
-        onChange(address.address);
+        onChange(address.address, true);
 
         // Скрываем сохранённые адреса
         setShowSavedAddresses(false);

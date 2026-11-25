@@ -68,6 +68,7 @@ class StoreOrderRequest extends FormRequest
 
             // Информация о доставке
             'store_id' => ['nullable', 'integer', 'exists:stores,id'],
+            'expected_delivery_store_id' => ['nullable', 'integer', 'min:1'],
             'city_id' => ['required', 'exists:cities,id'],
             'delivery_type' => ['required', 'string', 'in:delivery,pickup'],
             'delivery_address' => ['required_if:delivery_type,delivery', 'nullable', 'string', 'max:500'],

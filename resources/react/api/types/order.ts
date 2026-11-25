@@ -157,6 +157,7 @@ export interface DeliveryCalculation {
 export interface DeliveryCalculationResponse {
     success: boolean;
     data: {
+        store_id: number;
         zone_id: number;
         zone_name: string;
         delivery_cost: number;

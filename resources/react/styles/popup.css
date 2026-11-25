@@ -2608,6 +2608,42 @@
     gap: 12px;
 }
 
+.checkout-schedule-locked {
+    position: relative;
+    cursor: not-allowed;
+}
+
+.checkout-schedule-locked .checkout-form-input {
+    pointer-events: none;
+    opacity: 0.65;
+}
+
+.checkout-schedule-hint {
+    position: absolute;
+    z-index: 2;
+    bottom: calc(100% + 6px);
+    left: 0;
+    max-width: 100%;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #333;
+    color: #fff;
+    font-size: 12px;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.checkout-schedule-locked:focus-visible .checkout-schedule-hint,
+.checkout-schedule-hint-open .checkout-schedule-hint {
+    visibility: visible;
+}
+
+@media (hover: hover) {
+    .checkout-schedule-locked:hover .checkout-schedule-hint {
+        visibility: visible;
+    }
+}
+
 /* Поле адреса с ссылкой рядом с лейблом */
 .checkout-address-group {
     grid-column: 1 / -1;

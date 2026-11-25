@@ -3,13 +3,25 @@
 namespace App\Filament\Resources\Orders\Pages;
 
 use App\Filament\Resources\Orders\OrderResource;
+use App\Services\DeliveryPeriodAvailability;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class EditOrder extends EditRecord
 {
     protected static string $resource = OrderResource::class;
+
+    protected function handleRecordUpdate(Model $record, array $data): Model
+    {
+        return DB::transaction(function () use ($record, $data) {
+            app(DeliveryPeriodAvailability::class)->validateManualOrder((clone $record)->fill($data), 'data.delivery_time');
+
+            return parent::handleRecordUpdate($record, $data);
+        }, attempts: 3);
+    }
 
     public function getTitle(): string
     {

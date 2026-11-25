@@ -61,6 +61,7 @@ class DeliveryController extends Controller
         return response()->json([
             'success' => $result['success'],
             'data' => $result['success'] ? [
+                'store_id' => $result['store_id'],
                 'zone_id' => $result['zone_id'],
                 'zone_name' => $result['zone_name'],
                 'delivery_cost' => $result['delivery_cost'],

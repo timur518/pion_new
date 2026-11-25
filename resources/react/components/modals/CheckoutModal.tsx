@@ -157,23 +157,16 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
     // Выбранный магазин: по selectedStoreId или первый в городе
     const activeStore = stores.find(s => s.id === selectedStoreId) ?? stores[0] ?? null;
-    const { store: storeDetail } = useStore(activeStore?.id ?? null);
-
-    const storeInfo = {
-        legalName: storeDetail?.legal_info?.legal_name || null,
-        inn: storeDetail?.legal_info?.inn || null,
-        ogrn: storeDetail?.legal_info?.ogrn || null,
-        email: storeDetail?.email || null,
-        phone: storeDetail?.phone || null,
-    };
-
     const [showMap, setShowMap] = useState(false);
     const [mapReady, setMapReady] = useState(false);
     const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>('delivery');
     const [promoCode, setPromoCode] = useState('');
     const [discount, setDiscount] = useState(0);
     const [deliveryCost, setDeliveryCost] = useState(0);
-    const [deliveryPeriods, setDeliveryPeriods] = useState<DeliveryPeriod[]>([]);
+    const [loadedPeriods, setLoadedPeriods] = useState<{ key: string; periods: DeliveryPeriod[] } | null>(null);
+    const [periodsRevision, setPeriodsRevision] = useState(0);
+    const [addressRevision, setAddressRevision] = useState(0);
+    const [showAddressHint, setShowAddressHint] = useState(false);
     const [promoCodeApplied, setPromoCodeApplied] = useState(false);
     const [promoCodeError, setPromoCodeError] = useState<string | null>(null);
     const [isValidatingPromo, setIsValidatingPromo] = useState(false);
@@ -210,6 +203,35 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
     const [isCalculatingDelivery, setIsCalculatingDelivery] = useState(false);
     const [deliveryZoneId, setDeliveryZoneId] = useState<number | null>(null);
     const [deliveryMessage, setDeliveryMessage] = useState<string | null>(null);
+    const [resolvedDeliveryStore, setResolvedDeliveryStore] = useState<{ key: string; id: number } | null>(null);
+
+    const activeStoreId = activeStore?.id ?? null;
+    const defaultDeliveryStoreId = stores[0]?.id ?? null;
+    const needsDeliveryAddress = deliveryMode === 'delivery' && !clarifyWithRecipient;
+    const { address, latitude, longitude, delivery_date: deliveryDate, delivery_time: deliveryTime } = recipientData;
+    const quoteKey = needsDeliveryAddress && !storesLoading && defaultDeliveryStoreId !== null && latitude !== null && longitude !== null
+        ? JSON.stringify([defaultDeliveryStoreId, selectedCityId, address, latitude, longitude, addressRevision])
+        : null;
+    const deliveryStoreId = quoteKey && resolvedDeliveryStore?.key === quoteKey ? resolvedDeliveryStore.id : null;
+    const waitingForDeliveryStore = needsDeliveryAddress && deliveryStoreId === null;
+    const orderStoreId = deliveryMode === 'pickup' ? activeStoreId : defaultDeliveryStoreId;
+    const periodsStoreId = needsDeliveryAddress ? deliveryStoreId : orderStoreId;
+    const periodsKey = isOpen && !storesLoading && periodsStoreId !== null && deliveryDate
+        ? JSON.stringify([deliveryMode, periodsStoreId, deliveryDate, periodsRevision])
+        : null;
+    const periodsReady = periodsKey !== null && loadedPeriods?.key === periodsKey;
+    const deliveryPeriods = periodsReady ? loadedPeriods.periods : [];
+    const checkoutStoreId = periodsStoreId ?? orderStoreId;
+    const { store: loadedStoreDetail } = useStore(checkoutStoreId);
+    const storeDetail = loadedStoreDetail?.id === checkoutStoreId ? loadedStoreDetail : null;
+
+    const storeInfo = {
+        legalName: storeDetail?.legal_info?.legal_name || null,
+        inn: storeDetail?.legal_info?.inn || null,
+        ogrn: storeDetail?.legal_info?.ogrn || null,
+        email: storeDetail?.email || null,
+        phone: storeDetail?.phone || null,
+    };
 
     // Расчет итоговой суммы
     const subtotal = items.reduce((sum, item) => sum + parseFloat(item.price) * item.quantity, 0);
@@ -257,77 +279,71 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
     // Сегодняшняя дата в формате YYYY-MM-DD (для атрибута min)
     const todayDate = new Date().toISOString().split('T')[0];
 
-    // Загружаем периоды доставки когда выбрана дата
     useEffect(() => {
-        const loadDeliveryPeriods = async () => {
-            // Загружаем только если модал открыт, магазины загружены и дата выбрана
-            if (!isOpen || storesLoading || !recipientData.delivery_date) {
-                setDeliveryPeriods([]);
-                return;
-            }
+        setLoadedPeriods(null);
 
-            if (activeStore) {
-                try {
-                    const periods = await storeService.getDeliveryPeriods(
-                        activeStore.id,
-                        recipientData.delivery_date,
-                    );
-                    setDeliveryPeriods(periods);
-                } catch (error) {
-                    console.error('Ошибка загрузки периодов доставки:', error);
-                    setDeliveryPeriods([]);
-                }
-            } else {
-                setDeliveryPeriods([]);
-            }
-        };
+        if (!periodsKey || periodsStoreId === null) return;
 
-        loadDeliveryPeriods();
-    }, [activeStore, selectedCityId, isOpen, storesLoading, recipientData.delivery_date]);
+        let cancelled = false;
+        storeService.getDeliveryPeriods(periodsStoreId, deliveryDate)
+            .then(periods => {
+                if (!cancelled) setLoadedPeriods({ key: periodsKey, periods });
+            })
+            .catch(error => {
+                if (cancelled) return;
+                console.error('Ошибка загрузки периодов доставки:', error);
+                setLoadedPeriods({ key: periodsKey, periods: [] });
+            });
 
-    // Расчет стоимости доставки при изменении координат
+        return () => { cancelled = true; };
+    }, [periodsKey, periodsStoreId, deliveryDate]);
+
     useEffect(() => {
-        // Пропускаем расчет если:
-        // - режим самовывоза
-        // - адрес "Уточнить у получателя"
-        // - нет координат
-        // - нет магазинов
-        if (
-            deliveryMode !== 'delivery' ||
-            clarifyWithRecipient ||
-            !recipientData.latitude ||
-            !recipientData.longitude ||
-            !activeStore
-        ) {
+        if (periodsReady && deliveryTime && !deliveryPeriods.some(period => period.time_range === deliveryTime)) {
+            setRecipientData(prev => ({ ...prev, delivery_time: '' }));
+        }
+    }, [periodsReady, deliveryPeriods, deliveryTime]);
+
+    useEffect(() => {
+        if (!isOpen || !quoteKey || defaultDeliveryStoreId === null || latitude === null || longitude === null) {
+            setResolvedDeliveryStore(null);
+            setIsCalculatingDelivery(false);
+            setDeliveryCost(0);
+            setDeliveryZoneId(null);
+            setDeliveryMessage(null);
             return;
         }
 
-        // Debounce: ждем 1 секунду после изменения координат
-        const timeoutId = setTimeout(async () => {
-            setIsCalculatingDelivery(true);
-            setDeliveryMessage(null);
+        let cancelled = false;
+        setIsCalculatingDelivery(true);
+        setDeliveryMessage(null);
 
+        const timeoutId = setTimeout(async () => {
             try {
                 const response = await orderService.calculateDelivery({
-                    store_id: activeStore.id,
-                    latitude: recipientData.latitude,
-                    longitude: recipientData.longitude,
+                    store_id: defaultDeliveryStoreId,
+                    latitude,
+                    longitude,
                     subtotal: subtotal - discount,
-                    delivery_date: recipientData.delivery_date,
-                    delivery_time: recipientData.delivery_time || undefined,
+                    delivery_date: deliveryDate || undefined,
+                    delivery_time: deliveryTime || undefined,
                 });
+                if (cancelled) return;
 
                 if (response.success && response.data) {
+                    setResolvedDeliveryStore({ key: quoteKey, id: response.data.store_id });
                     setDeliveryCost(response.data.delivery_cost);
                     setDeliveryZoneId(response.data.zone_id);
                     setDeliveryMessage(response.data.message);
                 } else {
-                    // Адрес вне зон доставки
+                    setResolvedDeliveryStore(null);
                     setDeliveryCost(0);
                     setDeliveryZoneId(null);
                     setDeliveryMessage(response.message || 'Адрес находится вне зон доставки');
                 }
             } catch (error: any) {
+                if (cancelled) return;
+                setResolvedDeliveryStore(null);
                 setDeliveryCost(0);
                 setDeliveryZoneId(null);
 
@@ -340,21 +356,15 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     setDeliveryMessage('Не удалось рассчитать стоимость доставки');
                 }
             } finally {
-                setIsCalculatingDelivery(false);
+                if (!cancelled) setIsCalculatingDelivery(false);
             }
         }, 1000);
 
-        return () => clearTimeout(timeoutId);
-    }, [
-        recipientData.latitude,
-        recipientData.longitude,
-        recipientData.delivery_time,
-        deliveryMode,
-        clarifyWithRecipient,
-        activeStore,
-        subtotal,
-        discount,
-    ]);
+        return () => {
+            cancelled = true;
+            clearTimeout(timeoutId);
+        };
+    }, [isOpen, quoteKey, defaultDeliveryStoreId, latitude, longitude, deliveryDate, deliveryTime, subtotal, discount]);
 
     const handleCustomerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -461,7 +471,13 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
     };
 
     const validateForm = (): boolean => {
+        if (waitingForDeliveryStore) {
+            setShowAddressHint(true);
+            return false;
+        }
+
         const errors: {[key: string]: boolean} = {};
+        const hasAvailableTime = deliveryTime && deliveryPeriods.some(period => period.time_range === deliveryTime);
 
         // Валидация заказчика (только для гостей)
         if (!user) {
@@ -482,14 +498,14 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 errors['recipient_address'] = true;
             }
             // Проверяем координаты только если адрес не "Уточнить у получателя"
-            if (!clarifyWithRecipient && (!recipientData.latitude || !recipientData.longitude)) {
+            if (!clarifyWithRecipient && (latitude === null || longitude === null)) {
                 errors['recipient_address'] = true;
                 alert('Пожалуйста, выберите адрес из выпадающего списка подсказок, чтобы система могла определить координаты для расчета доставки');
             }
             if (!recipientData.delivery_date) {
                 errors['recipient_delivery_date'] = true;
             }
-            if (!recipientData.delivery_time) {
+            if (!hasAvailableTime) {
                 errors['recipient_delivery_time'] = true;
             }
         } else {
@@ -497,7 +513,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
             if (!recipientData.delivery_date) {
                 errors['pickup_date'] = true;
             }
-            if (!recipientData.delivery_time) {
+            if (!hasAvailableTime) {
                 errors['pickup_time'] = true;
             }
         }
@@ -530,7 +546,8 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
             longitude: clarifyWithRecipient ? null : recipientData.longitude,
             promoCode: promoCode,
             cityId: selectedCityId,
-            storeId: activeStore?.id,
+            storeId: orderStoreId,
+            expectedDeliveryStoreId: needsDeliveryAddress ? deliveryStoreId : undefined,
         };
 
         if (yandexPayMethod) {
@@ -547,41 +564,29 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
         return orderData;
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const submitOrder = async (paymentType: string, yandexPayMethod?: string) => {
+        if (isSubmitting || !onSubmit || !validateForm()) return;
+
+        setIsSubmitting(true);
+        try {
+            await onSubmit(buildOrderData(paymentType, yandexPayMethod));
+        } catch (error) {
+            const code = (error as { response?: { data?: { code?: string } } })?.response?.data?.code;
+            if (code === 'delivery_period_full' || code === 'delivery_period_unavailable' || code === 'delivery_store_changed') {
+                setRecipientData(prev => ({ ...prev, delivery_time: '' }));
+                setPeriodsRevision(prev => prev + 1);
+                if (code === 'delivery_store_changed') setAddressRevision(prev => prev + 1);
+            }
+            setIsSubmitting(false);
+        }
+    };
+
+    const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-
-        if (!validateForm()) {
-            return;
-        }
-
-        if (isSubmitting) return;
-
-        if (onSubmit) {
-            setIsSubmitting(true);
-            try {
-                await onSubmit(buildOrderData('online'));
-            } catch (error) {
-                setIsSubmitting(false);
-            }
-        }
+        void submitOrder('online');
     };
 
-    const handleSplitSubmit = async () => {
-        if (!validateForm()) {
-            return;
-        }
-
-        if (isSubmitting) return;
-
-        if (onSubmit) {
-            setIsSubmitting(true);
-            try {
-                await onSubmit(buildOrderData('yandex_pay', 'SPLIT'));
-            } catch (error) {
-                setIsSubmitting(false);
-            }
-        }
-    };
+    const handleSplitSubmit = () => submitOrder('yandex_pay', 'SPLIT');
 
     // Форматирование телефона с маской +7(999)999-99-99
     const formatPhone = (value: string) => {
@@ -629,13 +634,15 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
     };
 
     const handleToggleClarify = () => {
+        setShowAddressHint(false);
         if (!clarifyWithRecipient) {
             // Активируем toggle - заполняем адрес и блокируем
             setRecipientData({
                 ...recipientData,
                 address: 'Уточнить у получателя',
                 latitude: null,
-                longitude: null
+                longitude: null,
+                delivery_time: '',
             });
             setClarifyWithRecipient(true);
             // Сбрасываем стоимость доставки
@@ -652,7 +659,8 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 ...recipientData,
                 address: '',
                 latitude: null,
-                longitude: null
+                longitude: null,
+                delivery_time: '',
             });
             setClarifyWithRecipient(false);
             // Сбрасываем стоимость доставки
@@ -660,6 +668,21 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
             setDeliveryZoneId(null);
             setDeliveryMessage(null);
         }
+    };
+
+    const changeDeliveryMode = (mode: DeliveryMode) => {
+        if (mode === deliveryMode) return;
+
+        setDeliveryMode(mode);
+        setShowAddressHint(false);
+        setRecipientData(prev => ({ ...prev, delivery_time: '' }));
+    };
+
+    const changePickupStore = (storeId: number) => {
+        if (storeId === activeStoreId) return;
+
+        setAppStoreId(storeId);
+        setRecipientData(prev => ({ ...prev, delivery_time: '' }));
     };
 
     const handleClose = () => {
@@ -694,22 +717,14 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                 <button
                                     type="button"
                                     className={`checkout-delivery-toggle-btn ${deliveryMode === 'delivery' ? 'active' : ''}`}
-                                    onClick={() => {
-                                        setDeliveryMode('delivery');
-                                    }}
+                                    onClick={() => changeDeliveryMode('delivery')}
                                 >
                                     С доставкой
                                 </button>
                                 <button
                                     type="button"
                                     className={`checkout-delivery-toggle-btn ${deliveryMode === 'pickup' ? 'active' : ''}`}
-                                    onClick={() => {
-                                        setDeliveryMode('pickup');
-                                        // Сбрасываем стоимость доставки при переключении на самовывоз
-                                        setDeliveryCost(0);
-                                        setDeliveryZoneId(null);
-                                        setDeliveryMessage(null);
-                                    }}
+                                    onClick={() => changeDeliveryMode('pickup')}
                                 >
                                     Самовывоз
                                 </button>
@@ -791,14 +806,20 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                             <label className="checkout-form-label">Адрес <span className="required-asterisk">*</span></label>
                                             <AddressAutocomplete
                                                 value={recipientData.address}
-                                                onChange={(value) => {
-                                                    setRecipientData(prev => ({ ...prev, address: value }));
+                                                onChange={(value, fromSuggestion) => {
+                                                    setRecipientData(prev => fromSuggestion
+                                                        ? { ...prev, address: value }
+                                                        : { ...prev, address: value, latitude: null, longitude: null, delivery_time: '' });
+                                                    setShowAddressHint(false);
                                                     if (validationErrors['recipient_address']) {
                                                         setValidationErrors({ ...validationErrors, recipient_address: false });
                                                     }
                                                 }}
                                                 onCoordinatesChange={(latitude, longitude) => {
-                                                    setRecipientData(prev => ({ ...prev, latitude, longitude }));
+                                                    setRecipientData(prev => ({ ...prev, latitude, longitude, delivery_time: '' }));
+                                                    if (latitude !== null && longitude !== null) {
+                                                        setAddressRevision(prev => prev + 1);
+                                                    }
                                                 }}
                                                 savedAddresses={addresses}
                                                 className={`checkout-form-input ${validationErrors['recipient_address'] ? 'error' : ''}`}
@@ -830,7 +851,13 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                         {isAnonymous && (
                                             <p className="checkout-checkbox-hint" style={{ marginTop: '-8px' }}>Не говорить получателю от кого заказ</p>
                                         )}
-                                        <div className="checkout-form-row">
+                                        <div
+                                            className={`checkout-form-row${waitingForDeliveryStore ? ' checkout-schedule-locked' : ''}${showAddressHint ? ' checkout-schedule-hint-open' : ''}`}
+                                            tabIndex={waitingForDeliveryStore ? 0 : undefined}
+                                            aria-describedby={waitingForDeliveryStore ? 'checkout-schedule-hint' : undefined}
+                                            onClick={waitingForDeliveryStore ? () => setShowAddressHint(open => !open) : undefined}
+                                            onBlur={() => setShowAddressHint(false)}
+                                        >
                                             <div className="checkout-form-group">
                                                 <label className="checkout-form-label">Дата доставки <span className="required-asterisk">*</span></label>
                                                 <input
@@ -839,6 +866,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                     value={recipientData.delivery_date}
                                                     onChange={handleRecipientChange}
                                                     min={todayDate}
+                                                    disabled={waitingForDeliveryStore}
                                                     className={`checkout-form-input ${validationErrors['recipient_delivery_date'] ? 'error' : ''}`}
                                                     required
                                                 />
@@ -856,12 +884,14 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                             setValidationErrors({ ...validationErrors, recipient_delivery_time: false });
                                                         }
                                                     }}
-                                                    disabled={!recipientData.delivery_date}
+                                                    disabled={waitingForDeliveryStore || !periodsReady}
                                                     className={`checkout-form-input checkout-delivery-time-input ${validationErrors['recipient_delivery_time'] ? 'error' : ''}`}
                                                 >
                                                     <option value="">
-                                                        {!recipientData.delivery_date
+                                                        {waitingForDeliveryStore || !recipientData.delivery_date
                                                             ? 'Выберите дату'
+                                                            : !periodsReady
+                                                                ? 'Загрузка…'
                                                             : deliveryPeriods.length === 0
                                                                 ? 'Нет доступных периодов'
                                                                 : '--:--'}
@@ -873,6 +903,11 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                     ))}
                                                 </select>
                                             </div>
+                                            {waitingForDeliveryStore && (
+                                                <span className="checkout-schedule-hint" id="checkout-schedule-hint" role="tooltip">
+                                                    Сначала выберите адрес доставки
+                                                </span>
+                                            )}
                                         </div>
                                     </div>
                                 </CollapsibleBlock>
@@ -908,7 +943,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                 <CheckoutStoreMap
                                                     stores={stores}
                                                     selectedStoreId={activeStore?.id ?? null}
-                                                    onStoreSelect={stores.length > 1 ? (storeId) => setAppStoreId(storeId) : undefined}
+                                                    onStoreSelect={stores.length > 1 ? changePickupStore : undefined}
                                                 />
                                             )}
                                         </div>
@@ -921,7 +956,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                         key={store.id}
                                                         type="button"
                                                         className={`dp-store-item ${activeStore?.id === store.id ? 'active' : ''}`}
-                                                        onClick={() => setAppStoreId(store.id)}
+                                                        onClick={() => changePickupStore(store.id)}
                                                     >
                                                         <div className="dp-store-item-info">
                                                             <div className="dp-store-address">{store.address}</div>
@@ -969,7 +1004,6 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                     value={recipientData.delivery_date}
                                                     onChange={handleRecipientChange}
                                                     min={todayDate}
-                                                    onFocus={(e) => e.target.setSelectionRange(0, 0)}
                                                     className={`checkout-form-input ${validationErrors['pickup_date'] ? 'error' : ''}`}
                                                     required
                                                 />
@@ -987,12 +1021,14 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                             setValidationErrors({ ...validationErrors, pickup_time: false });
                                                         }
                                                     }}
-                                                    disabled={!recipientData.delivery_date}
+                                                    disabled={!periodsReady}
                                                     className={`checkout-form-input checkout-delivery-time-input ${validationErrors['pickup_time'] ? 'error' : ''}`}
                                                 >
                                                     <option value="">
                                                         {!recipientData.delivery_date
                                                             ? 'Выберите дату'
+                                                            : !periodsReady
+                                                                ? 'Загрузка…'
                                                             : deliveryPeriods.length === 0
                                                                 ? 'Нет доступных периодов'
                                                                 : '--:--'}

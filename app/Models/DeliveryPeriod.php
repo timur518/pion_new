@@ -11,7 +11,10 @@ class DeliveryPeriod extends Model
         'store_id',
         'time_range',
         'sort_order',
+        'order_limit',
     ];
+
+    protected $casts = ['order_limit' => 'integer'];
 
     public function store(): BelongsTo
     {

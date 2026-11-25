@@ -3,11 +3,24 @@
 namespace App\Filament\Resources\Orders\Pages;
 
 use App\Filament\Resources\Orders\OrderResource;
+use App\Models\Order;
+use App\Services\DeliveryPeriodAvailability;
 use Filament\Resources\Pages\CreateRecord;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class CreateOrder extends CreateRecord
 {
     protected static string $resource = OrderResource::class;
+
+    protected function handleRecordCreation(array $data): Model
+    {
+        return DB::transaction(function () use ($data) {
+            app(DeliveryPeriodAvailability::class)->validateManualOrder(new Order($data), 'data.delivery_time');
+
+            return parent::handleRecordCreation($data);
+        }, attempts: 3);
+    }
 
     protected function afterCreate(): void
     {

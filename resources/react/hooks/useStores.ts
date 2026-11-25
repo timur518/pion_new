@@ -50,6 +50,8 @@ export const useStore = (id: number | null) => {
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
+        let cancelled = false;
+
         const fetchStore = async () => {
             if (!id) {
                 setStore(null);
@@ -60,16 +62,20 @@ export const useStore = (id: number | null) => {
             try {
                 setLoading(true);
                 const data = await storeService.getStore(id);
-                setStore(data);
-                setError(null);
+                if (!cancelled) {
+                    setStore(data);
+                    setError(null);
+                }
             } catch (err: any) {
-                setError(err.message || 'Ошибка загрузки магазина');
+                if (!cancelled) setError(err.message || 'Ошибка загрузки магазина');
             } finally {
-                setLoading(false);
+                if (!cancelled) setLoading(false);
             }
         };
 
         fetchStore();
+
+        return () => { cancelled = true; };
     }, [id]);
 
     return { store, loading, error };

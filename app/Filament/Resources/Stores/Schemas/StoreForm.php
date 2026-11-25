@@ -180,8 +180,15 @@ class StoreForm
                                                     ->label('Порядок')
                                                     ->numeric()
                                                     ->default(0),
+                                                TextInput::make('order_limit')
+                                                    ->label('Лимит заказов')
+                                                    ->integer()
+                                                    ->minValue(1)
+                                                    ->maxValue(2147483647)
+                                                    ->dehydrateStateUsing(fn ($state) => filled($state) ? (int) $state : null)
+                                                    ->placeholder('Без ограничения'),
                                             ])
-                                            ->columns(2)
+                                            ->columns(['md' => 3])
                                             ->reorderable()
                                             ->collapsible()
                                             ->collapsed()
