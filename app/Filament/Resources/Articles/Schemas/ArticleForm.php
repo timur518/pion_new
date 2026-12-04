@@ -56,6 +56,9 @@ class ArticleForm
                             ->validationMessages([
                                 'required' => 'Введите текст статьи',
                             ]),
+                        TextInput::make('tags')
+                            ->label('Теги')
+                            ->helperText('Укажите теги через запятую.'),
                     ]),
 
                 Section::make('Настройки')

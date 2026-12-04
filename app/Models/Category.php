@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Storage;
@@ -22,6 +23,11 @@ class Category extends Model
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    public function scopeAssignableToProducts(Builder $query): Builder
+    {
+        return $query->whereNotIn('categories.id', [5, 6, 7, 8]);
+    }
 
     public function products(): BelongsToMany
     {

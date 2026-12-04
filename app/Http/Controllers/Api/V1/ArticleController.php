@@ -69,6 +69,12 @@ class ArticleController
                 'title' => $article->title,
                 'slug' => $article->slug,
                 'content' => $article->content,
+                'tags' => collect(explode(',', $article->tags ?? ''))
+                    ->map(fn (string $tag): string => trim($tag))
+                    ->filter(fn (string $tag): bool => $tag !== '')
+                    ->uniqueStrict()
+                    ->values()
+                    ->all(),
                 'image' => $article->image ? url(Storage::disk('public')->url($article->image)) : null,
                 'city_id' => $article->city_id,
                 'created_at' => $article->created_at->toIso8601String(),

@@ -15,6 +15,7 @@ class Article extends Model
         'title',
         'slug',
         'content',
+        'tags',
         'image',
         'city_id',
         'is_active',

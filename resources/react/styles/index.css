@@ -3479,6 +3479,27 @@ body {
     font-style: italic;
 }
 
+.article-tags {
+    display: flex;
+    gap: 8px;
+    margin: 20px 0 0;
+    padding: 0 0 4px;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: thin;
+}
+
+.article-tags li {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: #f3f3f3;
+    color: #555;
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
 /* Скелетон статьи */
 .article-skeleton-title {
     height: 28px;

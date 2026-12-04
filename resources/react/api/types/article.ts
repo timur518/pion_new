@@ -15,6 +15,7 @@ export interface Article extends BaseModel {
 
 export interface ArticleDetail extends Article {
     content: string;
+    tags: string[];
 }
 
 export interface ArticleParams {

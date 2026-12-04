@@ -42,6 +42,10 @@ const ArticleSchema: React.FC<ArticleSchemaProps> = ({ article }) => {
             },
         };
 
+        if (article.tags?.length) {
+            schema['keywords'] = article.tags;
+        }
+
         if (article.image) {
             schema['image'] = {
                 '@type': 'ImageObject',

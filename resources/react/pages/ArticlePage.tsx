@@ -67,6 +67,12 @@ const ArticlePage: React.FC = () => {
                                             className="article-body"
                                             dangerouslySetInnerHTML={{ __html: article.content }}
                                         />
+
+                                        {!!article.tags?.length && (
+                                            <ul className="article-tags" aria-label="Теги статьи" tabIndex={0}>
+                                                {article.tags.map(tag => <li key={tag}>{tag}</li>)}
+                                            </ul>
+                                        )}
                                     </article>
                                 )}
                             </div>

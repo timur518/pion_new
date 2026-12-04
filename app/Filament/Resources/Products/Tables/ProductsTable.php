@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Products\Tables;
 
 use App\Filament\Resources\Products\ProductResource;
 use App\Filament\Tables\Columns\ProductImageColumn;
+use App\Models\Category;
 use App\Models\Product;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -15,6 +16,7 @@ use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Select;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\Summarizers\Count;
 use Filament\Tables\Columns\TextColumn;
@@ -82,6 +84,10 @@ class ProductsTable
                 SelectFilter::make('cities')
                     ->label('Город')
                     ->relationship('cities', 'name', hasEmptyOption: true),
+                SelectFilter::make('ingredients')
+                    ->label('Поиск по составнику')
+                    ->relationship('ingredients', 'name')
+                    ->searchable(),
                 SelectFilter::make('is_active')
                     ->label('Статус')
                     ->options([
@@ -101,6 +107,35 @@ class ProductsTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    BulkAction::make('add_to_categories')
+                        ->label('Добавить в категорию')
+                        ->icon('heroicon-o-tag')
+                        ->modalHeading('Добавить товары в категории')
+                        ->modalDescription('Выбранные категории будут добавлены ко всем отмеченным товарам. Массовой отмены нет. Чтобы убрать добавленную категорию, удалите её вручную в карточке каждого товара.')
+                        ->modalSubmitActionLabel('Добавить')
+                        ->schema([
+                            Select::make('category_ids')
+                                ->label('Категории')
+                                ->options(fn () => Category::query()->assignableToProducts()->orderBy('name')->pluck('name', 'id'))
+                                ->multiple()
+                                ->searchable()
+                                ->required(),
+                        ])
+                        ->authorizeIndividualRecords('update')
+                        ->databaseTransaction()
+                        ->action(function (Collection $records, array $data): void {
+                            $products = ProductResource::getEloquentQuery()
+                                ->whereKey($records->modelKeys())
+                                ->orderBy('id')
+                                ->lockForUpdate()
+                                ->get();
+
+                            foreach ($products as $product) {
+                                $product->categories()->syncWithoutDetaching($data['category_ids']);
+                            }
+                        })
+                        ->successNotificationTitle('Категории добавлены')
+                        ->deselectRecordsAfterCompletion(),
                     BulkAction::make('activate')
                         ->label('Активировать товары')
                         ->icon('heroicon-o-check-circle')

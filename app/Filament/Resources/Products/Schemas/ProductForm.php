@@ -49,7 +49,7 @@ class ProductForm
                                     ->relationship(
                                         'categories',
                                         'name',
-                                        modifyQueryUsing: fn ($query) => $query->whereNotIn('categories.id', [5, 6, 7, 8]),
+                                        modifyQueryUsing: fn (Builder $query) => $query->assignableToProducts(),
                                     )
                                     ->multiple()
                                     ->preload()
