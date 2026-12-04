@@ -39,11 +39,8 @@ class ProductResource extends Resource
 
         $user = Auth::user();
 
-        // Если city_admin - показываем только товары, привязанные к его городу
-        if ($user && $user->hasRole('city_admin') && $user->city_id) {
-            $query->whereHas('cities', function (Builder $q) use ($user) {
-                $q->where('cities.id', $user->city_id);
-            });
+        if ($user?->hasRole('city_admin') && ! $user->hasRole('super_admin')) {
+            $query->whereHas('cities', fn (Builder $cities) => $cities->whereKey($user->city_id));
         }
 
         return $query;

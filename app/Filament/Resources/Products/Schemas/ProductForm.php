@@ -17,6 +17,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\HtmlString;
 
@@ -59,10 +60,26 @@ class ProductForm
                                     ]),
                                 Select::make('cities')
                                     ->label('Города')
-                                    ->relationship('cities', 'name')
+                                    ->relationship('cities', 'name', modifyQueryUsing: function (Builder $query): Builder {
+                                        $user = Auth::user();
+
+                                        return $user?->hasRole('super_admin')
+                                            ? $query
+                                            : $query->whereKey($user?->city_id);
+                                    })
                                     ->multiple()
                                     ->preload()
                                     ->required()
+                                    ->rule(
+                                        fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                                            $cityId = Auth::user()?->city_id;
+
+                                            if ($cityId === null || ! in_array($value, [[$cityId], [(string) $cityId]], true)) {
+                                                $fail('Выберите только свой город.');
+                                            }
+                                        },
+                                        condition: fn () => ! Auth::user()?->hasRole('super_admin'),
+                                    )
                                     ->validationMessages([
                                         'required' => 'Выберите город',
                                     ])

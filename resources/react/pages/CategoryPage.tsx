@@ -194,6 +194,8 @@ const CategoryPage: React.FC = () => {
     }
 
     const loading = categoriesLoading || productsLoading;
+    const shortDescription = category?.short_description?.trim();
+    const description = shortDescription && <p className="category-description">{shortDescription}</p>;
 
     return (
         <div className="app-container">
@@ -222,7 +224,10 @@ const CategoryPage: React.FC = () => {
                                     <Link to="/" className="category-cover-breadcrumb">
                                         ❮ Назад на Главную
                                     </Link>
-                                    <h1 className="category-cover-title">{category.name}</h1>
+                                    <div className="category-cover-heading">
+                                        <h1 className="category-cover-title">{category.name}</h1>
+                                        {description}
+                                    </div>
                                 </div>
                             )}
 
@@ -239,6 +244,7 @@ const CategoryPage: React.FC = () => {
 
                                         {/* Заголовок категории */}
                                         <h1 className="category-title">{category?.name || 'Категория'}</h1>
+                                        {description}
                                     </>
                                 )}
 

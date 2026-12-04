@@ -13,6 +13,7 @@ class Category extends Model
         'image',
         'menu_image',
         'name',
+        'short_description',
         'slug',
         'sort_order',
         'is_active',

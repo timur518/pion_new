@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Categories\Schemas;
 
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -50,6 +51,10 @@ class CategoryForm
                             ->validationMessages([
                                 'required' => 'Введите название категории',
                             ]),
+                        Textarea::make('short_description')
+                            ->label('Краткое описание')
+                            ->rows(3)
+                            ->helperText('Текст будет отображен на странице просмотра категории в шапке под названием.'),
                         TextInput::make('slug')
                             ->label('Slug')
                             ->required()

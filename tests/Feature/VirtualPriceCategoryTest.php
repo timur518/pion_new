@@ -69,6 +69,13 @@ class VirtualPriceCategoryTest extends TestCase
             10001 => $this->createProduct('10001', 10001),
         ];
 
+        $categoryProducts = collect([3000, 5000, 8000, 10000])
+            ->map(fn (int $price) => $this->createProduct("Товар категории 12 за {$price}", $price, $this->city, 12));
+
+        $this->getJson("/api/v1/products?category_id=12&city_id={$this->city->id}")
+            ->assertOk()
+            ->assertJsonCount($categoryProducts->count(), 'data');
+
         foreach ([
             5 => ['max' => 3000],
             6 => ['min' => 3000, 'max' => 5000],

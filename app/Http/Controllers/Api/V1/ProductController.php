@@ -17,7 +17,7 @@ class ProductController
         8 => ['min' => 8000, 'max' => 10000],
     ];
 
-    private const PRICE_CATEGORY_EXCLUDED_IDS = [15, 16, 21, 22, 23, 24];
+    private const PRICE_CATEGORY_EXCLUDED_IDS = [12, 15, 16, 21, 22, 23, 24];
 
     protected PriceModifierService $priceModifier;
 
