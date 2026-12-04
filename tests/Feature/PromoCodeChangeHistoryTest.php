@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Filament\RelationManagers\ChangeHistoryRelationManager;
 use App\Filament\Resources\ActivityLog\ActivityLogResource;
 use App\Filament\Resources\PromoCodes\Pages\EditPromoCode;
 use App\Filament\Resources\PromoCodes\Pages\ViewPromoCode;
-use App\Filament\Resources\PromoCodes\RelationManagers\ChangeHistoryRelationManager;
 use App\Models\City;
 use App\Models\PromoCode;
 use App\Models\User;

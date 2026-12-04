@@ -1,9 +1,8 @@
 <?php
 
-namespace App\Filament\Resources\PromoCodes\RelationManagers;
+namespace App\Filament\RelationManagers;
 
 use App\Filament\Resources\ActivityLog\ActivityLogResource;
-use App\Filament\Resources\PromoCodes\PromoCodeResource;
 use App\Support\Logger\ActivityDiffTranslator;
 use Filament\Actions\Action;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -22,7 +21,9 @@ class ChangeHistoryRelationManager extends RelationManager
 
     public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
     {
-        return PromoCodeResource::canView($ownerRecord) || PromoCodeResource::canEdit($ownerRecord);
+        $resource = $pageClass::getResource();
+
+        return $resource::canView($ownerRecord) || $resource::canEdit($ownerRecord);
     }
 
     public function table(Table $table): Table

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products\Pages;
 
+use App\Filament\Resources\Products\Pages\Concerns\FillsProductForm;
 use App\Filament\Resources\Products\ProductResource;
 use App\Models\ProductImage;
 use Filament\Actions\DeleteAction;
@@ -9,6 +10,8 @@ use Filament\Resources\Pages\EditRecord;
 
 class EditProduct extends EditRecord
 {
+    use FillsProductForm;
+
     protected static string $resource = ProductResource::class;
 
     public function getTitle(): string
@@ -21,22 +24,6 @@ class EditProduct extends EditRecord
         return [
             DeleteAction::make(),
         ];
-    }
-
-    protected function mutateFormDataBeforeFill(array $data): array
-    {
-        // Load images
-        $data['images'] = $this->record->images->pluck('image')->toArray();
-
-        // Load composition (ingredients)
-        $data['composition'] = $this->record->ingredients->map(function ($ingredient) {
-            return [
-                'ingredient_id' => $ingredient->id,
-                'quantity' => $ingredient->pivot->quantity,
-            ];
-        })->toArray();
-
-        return $data;
     }
 
     protected function afterSave(): void

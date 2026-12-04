@@ -2,11 +2,11 @@
 
 namespace App\Filament\Resources\PromoCodes;
 
+use App\Filament\RelationManagers\ChangeHistoryRelationManager;
 use App\Filament\Resources\PromoCodes\Pages\CreatePromoCode;
 use App\Filament\Resources\PromoCodes\Pages\EditPromoCode;
 use App\Filament\Resources\PromoCodes\Pages\ListPromoCodes;
 use App\Filament\Resources\PromoCodes\Pages\ViewPromoCode;
-use App\Filament\Resources\PromoCodes\RelationManagers\ChangeHistoryRelationManager;
 use App\Filament\Resources\PromoCodes\Schemas\PromoCodeForm;
 use App\Filament\Resources\PromoCodes\Tables\PromoCodesTable;
 use App\Models\PromoCode;

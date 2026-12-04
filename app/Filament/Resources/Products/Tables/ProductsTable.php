@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products\Tables;
 
+use App\Filament\Resources\Products\ProductResource;
 use App\Filament\Tables\Columns\ProductImageColumn;
 use App\Models\Product;
 use Filament\Actions\BulkAction;
@@ -13,6 +14,7 @@ use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\Summarizers\Count;
 use Filament\Tables\Columns\TextColumn;
@@ -91,6 +93,8 @@ class ProductsTable
             ])
             ->recordActions([
                 EditAction::make(),
+                ViewAction::make()
+                    ->visible(fn (Product $record): bool => ! ProductResource::canEdit($record)),
                 DeleteAction::make()->label(''),
                 RestoreAction::make()->label(''),
                 ForceDeleteAction::make()->label(''),

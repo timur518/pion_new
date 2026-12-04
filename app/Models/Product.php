@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\HasChangeHistory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\Storage;
 
 class Product extends Model
 {
-    use SoftDeletes;
+    use HasChangeHistory, SoftDeletes;
     protected $fillable = [
         'name',
         'description',

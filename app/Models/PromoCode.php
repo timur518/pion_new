@@ -3,15 +3,13 @@
 namespace App\Models;
 
 use App\Traits\BelongsToCity;
-use Illuminate\Database\Eloquent\Builder;
+use App\Traits\HasChangeHistory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
-use Spatie\Activitylog\ActivitylogServiceProvider;
 
 class PromoCode extends Model
 {
-    use BelongsToCity;
+    use BelongsToCity, HasChangeHistory;
 
     protected $fillable = [
         'code',
@@ -56,16 +54,6 @@ class PromoCode extends Model
     public function cities(): BelongsToMany
     {
         return $this->belongsToMany(City::class);
-    }
-
-    public function changeHistory(): MorphMany
-    {
-        $history = $this->morphMany(ActivitylogServiceProvider::determineActivityModel(), 'subject');
-        $history->whereHasMorph('causer', User::class, fn (Builder $users) => $users
-            ->has('roles')
-            ->whereDoesntHave('roles', fn (Builder $roles) => $roles->where('name', 'customer')));
-
-        return $history;
     }
 
     public function getCityScopeRelation(): ?string

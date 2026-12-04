@@ -3,13 +3,15 @@
 namespace App\Filament\Resources\ActivityLog;
 
 use App\Filament\Resources\ActivityLog\Pages\ListActivities;
+use App\Filament\Resources\ActivityLog\Pages\ViewActivity;
+use App\Filament\Resources\Products\ProductResource;
 use App\Filament\Resources\PromoCodes\PromoCodeResource;
+use App\Models\Product;
 use App\Models\PromoCode;
 use App\Support\Logger\ActivityDiffTranslator;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Tables\Columns\TextColumn;
 use Illuminate\Database\Eloquent\Model;
-use App\Filament\Resources\ActivityLog\Pages\ViewActivity;
 use MrAdder\FilamentLogger\Resources\ActivityResourceV4;
 
 class ActivityLogResource extends ActivityResourceV4
@@ -30,15 +32,25 @@ class ActivityLogResource extends ActivityResourceV4
             return parent::canView($record);
         }
 
-        if (! auth()->check() || $record->subject_type !== (new PromoCode)->getMorphClass()) {
+        if (! auth()->check()) {
             return false;
         }
 
-        $promoCode = PromoCodeResource::getEloquentQuery()->find($record->subject_id);
+        $resource = match ($record->subject_type) {
+            (new Product)->getMorphClass() => ProductResource::class,
+            (new PromoCode)->getMorphClass() => PromoCodeResource::class,
+            default => null,
+        };
 
-        return $promoCode !== null
-            && (PromoCodeResource::canView($promoCode) || PromoCodeResource::canEdit($promoCode))
-            && $promoCode->changeHistory()->whereKey($record->getKey())->exists();
+        if ($resource === null) {
+            return false;
+        }
+
+        $subject = $resource::getEloquentQuery()->find($record->subject_id);
+
+        return $subject !== null
+            && ($resource::canView($subject) || $resource::canEdit($subject))
+            && $subject->changeHistory()->whereKey($record->getKey())->exists();
     }
 
     protected static ?string $label = 'Журнал активности';
