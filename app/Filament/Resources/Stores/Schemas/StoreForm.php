@@ -17,6 +17,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
@@ -361,33 +362,35 @@ class StoreForm
                                 // ЮКасса
                                 Section::make('ЮКасса')
                                     ->schema([
-                                        TextInput::make('yookassa_shop_id')
-                                            ->label('ShopID YooKassa')
-                                            ->numeric(),
                                         Group::make([
+                                            TextInput::make('yookassa_shop_id')
+                                                ->label('ShopID YooKassa')
+                                                ->numeric(),
                                             TextInput::make('yookassa_secret_key')
                                                 ->label('Secret Key YooKassa')
                                                 ->placeholder(fn (?Store $record): ?string => filled($record?->yookassa_secret_key) ? 'Ключ сохранён' : null)
                                                 ->disabled(fn (?Store $record, Component $livewire): bool => filled($record?->yookassa_secret_key)
                                                     && ! ($livewire instanceof EditStore && $livewire->isYooKassaSecretKeyUnlocked())),
-                                            TextInput::make('yookassa_secret_key_pin')
-                                                ->label('PIN для редактирования ключа')
-                                                ->password()
-                                                ->inputMode('numeric')
-                                                ->dehydrated(false)
-                                                ->visible(fn (Component $livewire): bool => $livewire instanceof EditStore
-                                                    && filled($livewire->getRecord()->yookassa_secret_key)
-                                                    && ! $livewire->isYooKassaSecretKeyUnlocked())
-                                                ->suffixAction(
+                                            Group::make([
+                                                TextInput::make('yookassa_secret_key_pin')
+                                                    ->label('PIN для редактирования ключа')
+                                                    ->password()
+                                                    ->inputMode('numeric')
+                                                    ->dehydrated(false),
+                                                Actions::make([
                                                     Action::make('unlock_yookassa_secret_key')
                                                         ->label('Разблокировать')
-                                                        ->action(fn (EditStore $livewire) => $livewire->unlockYooKassaSecretKey())
-                                                ),
+                                                        ->icon('heroicon-o-lock-open')
+                                                        ->button()
+                                                        ->action(fn (EditStore $livewire) => $livewire->unlockYooKassaSecretKey()),
+                                                ])->key('yookassa_pin_actions'),
+                                            ])->visible(fn (Component $livewire): bool => $livewire instanceof EditStore
+                                                && filled($livewire->getRecord()->yookassa_secret_key)
+                                                && ! $livewire->isYooKassaSecretKeyUnlocked()),
                                         ]),
                                         Placeholder::make('yookassa_webhook_url')
                                             ->label('Callback URL для вебхука')
                                             ->content(fn () => url('/api/v1/yookassa/webhook'))
-                                            ->columnSpanFull()
                                             ->extraAttributes(['x-on:click' => 'navigator.clipboard.writeText(\'' . url('/api/v1/yookassa/webhook') . '\'); $tooltip(\'Скопировано!\', { timeout: 1500 })', 'style' => 'cursor: pointer;'])
                                             ->helperText('Нажмите, чтобы скопировать. Укажите этот URL в настройках вебхуков ЮКассы.'),
                                     ])

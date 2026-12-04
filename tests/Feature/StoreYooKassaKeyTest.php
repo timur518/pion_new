@@ -25,11 +25,12 @@ class StoreYooKassaKeyTest extends TestCase
     {
         $store = $this->makeStore('saved_yookassa_key');
         $unlock = TestAction::make('unlock_yookassa_secret_key')
-            ->schemaComponent('yookassa_secret_key_pin', 'form');
+            ->schemaComponent('yookassa_pin_actions', 'form');
 
         $edit = Livewire::test(EditStore::class, ['record' => $store->id])
             ->assertFormFieldIsDisabled('yookassa_secret_key')
             ->assertFormFieldIsVisible('yookassa_secret_key_pin')
+            ->assertSee('Разблокировать')
             ->assertSet('data.yookassa_secret_key', 'saved_yookassa_key')
             ->set('data.yookassa_secret_key', 'unapproved_replacement')
             ->call('save', false)
