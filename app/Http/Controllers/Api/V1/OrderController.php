@@ -246,6 +246,32 @@ class OrderController extends Controller
     /** @return array{Order, Store, User, ?string, bool} */
     private function createOrder(StoreOrderRequest $request, DeliveryPeriodAvailability $availability): array
     {
+        // Находим магазин: по store_id из запроса или по city_id
+        $store = null;
+        if ($request->store_id) {
+            $store = Store::where('id', $request->store_id)
+                ->where('city_id', $request->city_id)
+                ->where('is_active', true)
+                ->first();
+        }
+        if (!$store) {
+            $store = Store::where('city_id', $request->city_id)
+                ->where('is_active', true)
+                ->first();
+        }
+
+        if (!$store) {
+            throw new HttpResponseException(response()->json([
+                'message' => 'Магазин в выбранном городе не найден',
+            ], 404));
+        }
+
+        if ($request->delivery_type === 'pickup' && $store->pickup_disabled) {
+            throw new HttpResponseException(response()->json([
+                'message' => 'Самовывоз из выбранного магазина отключён',
+            ], 422));
+        }
+
         // Определяем пользователя (авторизованный или гость)
         $user = $request->user();
         $authToken = null;
@@ -367,26 +393,6 @@ class OrderController extends Controller
 
             $discount = $result['discount'];
             $promoCodeModel = $result['promo_code'];
-        }
-
-        // Находим магазин: по store_id из запроса или по city_id
-        $store = null;
-        if ($request->store_id) {
-            $store = Store::where('id', $request->store_id)
-                ->where('city_id', $request->city_id)
-                ->where('is_active', true)
-                ->first();
-        }
-        if (!$store) {
-            $store = Store::where('city_id', $request->city_id)
-                ->where('is_active', true)
-                ->first();
-        }
-
-        if (!$store) {
-            throw new HttpResponseException(response()->json([
-                'message' => 'Магазин в выбранном городе не найден',
-            ], 404));
         }
 
         // Рассчитываем стоимость доставки (только для доставки, не для самовывоза)

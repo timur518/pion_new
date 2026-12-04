@@ -94,6 +94,33 @@ class DeliveryPeriodAvailabilityTest extends TestCase
             ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.time_range', '10:00–12:00');
     }
 
+    public function test_pickup_setting_is_exposed_and_enforced_for_the_selected_store(): void
+    {
+        $this->deliveryStore->update(['pickup_disabled' => true]);
+        $this->actingAs(User::factory()->create());
+
+        $stores = $this->getJson("/api/v1/stores?city_id={$this->city->id}")
+            ->assertOk()->json('data');
+        $settings = array_column($stores, 'pickup_disabled', 'id');
+        $this->assertFalse($settings[$this->defaultStore->id]);
+        $this->assertTrue($settings[$this->deliveryStore->id]);
+
+        $this->getJson("/api/v1/stores/{$this->deliveryStore->id}")
+            ->assertOk()->assertJsonPath('data.pickup_disabled', true);
+
+        $this->postJson('/api/v1/orders', $this->orderPayload([
+            'store_id' => $this->deliveryStore->id,
+            'delivery_type' => 'pickup',
+        ]))->assertUnprocessable()
+            ->assertJsonPath('message', 'Самовывоз из выбранного магазина отключён');
+        $this->assertDatabaseCount('orders', 0);
+
+        $this->postJson('/api/v1/orders', $this->orderPayload(['delivery_type' => 'pickup']))
+            ->assertCreated()->assertJsonPath('order.store_id', $this->defaultStore->id);
+        $this->postJson('/api/v1/orders', $this->orderPayload(['store_id' => $this->deliveryStore->id]))
+            ->assertCreated()->assertJsonPath('order.store_id', $this->deliveryStore->id);
+    }
+
     public function test_today_still_applies_lead_time_before_filtering_for_capacity(): void
     {
         $this->travelTo(now()->setTime(9, 0));

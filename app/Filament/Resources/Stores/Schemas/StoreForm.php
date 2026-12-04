@@ -50,6 +50,11 @@ class StoreForm
                                 TextInput::make('email')
                                     ->label('E-mail магазина')
                                     ->email(),
+                                TextInput::make('yandex_metrika_counter_id')
+                                    ->label('Номер счетчика Метрики')
+                                    ->integer()
+                                    ->minValue(1)
+                                    ->maxValue(9007199254740991),
                                 TextInput::make('whatsapp_url')
                                     ->label('WhatsApp магазина')
                                     ->url()
@@ -122,6 +127,10 @@ class StoreForm
                         Tab::make('Доставка')
                             ->icon('heroicon-o-truck')
                             ->schema([
+                                Toggle::make('pickup_disabled')
+                                    ->label('Отключить самовывоз')
+                                    ->default(false)
+                                    ->columnSpanFull(),
                                 TextInput::make('min_delivery_time_minutes')
                                     ->label('Мин. кол-во времени до ближайшей доставки')
                                     ->numeric()

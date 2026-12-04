@@ -10,6 +10,7 @@ import CookiePolicyModal from './CookiePolicyModal';
 import DataProcessingConsentModal from './DataProcessingConsentModal';
 import PrivacyPolicyModal from './PrivacyPolicyModal';
 import { useAuth, useCity, useStores, useStore } from '@/hooks';
+import { startStoreMetrikaCounter } from '@/api/services/storeMetrika';
 
 const CONSENT_COOKIE_NAME = 'cookie_consent_accepted';
 const CONSENT_COOKIE_MAX_AGE = 365 * 24 * 60 * 60; // 1 год
@@ -68,10 +69,15 @@ const injectAnalyticsScripts = (): void => {
 
 const CookieConsentBanner: React.FC = () => {
     const { user } = useAuth();
-    const { selectedCityId, selectedStoreId } = useCity();
+    const { selectedCityId, selectedStoreId, isInitialized } = useCity();
     const { stores } = useStores({ city_id: selectedCityId || undefined });
     const effectiveStoreId = selectedStoreId || (stores.length > 0 ? stores[0].id : null);
     const { store: storeDetail } = useStore(effectiveStoreId);
+
+    const cityStores = stores.filter(store => store.city.id === selectedCityId);
+    const activeStore = cityStores.find(store => store.id === selectedStoreId) ?? cityStores[0];
+    const [hasConsent, setHasConsent] = useState(hasConsentCookie);
+    const counterId = isInitialized && (user || hasConsent) ? activeStore?.yandex_metrika_counter_id : null;
 
     const [visible, setVisible] = useState(false);
     const [isClosing, setIsClosing] = useState(false);
@@ -90,9 +96,14 @@ const CookieConsentBanner: React.FC = () => {
         return () => clearTimeout(timer);
     }, [user]);
 
+    useEffect(() => {
+        if (counterId) return startStoreMetrikaCounter(counterId);
+    }, [counterId]);
+
     const handleAccept = () => {
         setConsentCookie();
         injectAnalyticsScripts();
+        setHasConsent(true);
         setIsClosing(true);
         setTimeout(() => setVisible(false), 300);
     };

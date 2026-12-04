@@ -32,6 +32,7 @@ class StoreController extends Controller
 
         $stores = $query
             ->orderBy('sort_order')
+            ->orderBy('id')
             ->get([
                 'id',
                 'city_id',
@@ -44,6 +45,8 @@ class StoreController extends Controller
                 'yandex_maps_code',
                 'working_hours',
                 'orders_blocked',
+                'pickup_disabled',
+                'yandex_metrika_counter_id',
                 'whatsapp_url',
                 'telegram_chat_url',
                 'telegram_channel_url',
@@ -74,6 +77,8 @@ class StoreController extends Controller
                     'yandex_maps_url' => $store->yandex_maps_url,
                     'yandex_maps_code' => $store->yandex_maps_code,
                     'working_hours' => $store->working_hours,
+                    'pickup_disabled' => (bool) $store->pickup_disabled,
+                    'yandex_metrika_counter_id' => $store->yandex_metrika_counter_id,
                     'orders_blocked' => $store->orders_blocked,
                     'social_links' => [
                         'whatsapp' => $store->whatsapp_url,
@@ -126,6 +131,8 @@ class StoreController extends Controller
                 'yandex_maps_url' => $store->yandex_maps_url,
                 'yandex_maps_code' => $store->yandex_maps_code,
                 'working_hours' => $store->working_hours,
+                'pickup_disabled' => (bool) $store->pickup_disabled,
+                'yandex_metrika_counter_id' => $store->yandex_metrika_counter_id,
                 'social_links' => [
                     'whatsapp' => $store->whatsapp_url,
                     'telegram_chat' => $store->telegram_chat_url,

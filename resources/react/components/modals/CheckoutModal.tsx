@@ -159,7 +159,9 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
     const activeStore = stores.find(s => s.id === selectedStoreId) ?? stores[0] ?? null;
     const [showMap, setShowMap] = useState(false);
     const [mapReady, setMapReady] = useState(false);
-    const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>('delivery');
+    const pickupDisabled = activeStore?.pickup_disabled === true;
+    const [requestedDeliveryMode, setDeliveryMode] = useState<DeliveryMode>('delivery');
+    const deliveryMode = pickupDisabled ? 'delivery' : requestedDeliveryMode;
     const [promoCode, setPromoCode] = useState('');
     const [discount, setDiscount] = useState(0);
     const [deliveryCost, setDeliveryCost] = useState(0);
@@ -204,6 +206,14 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
     const [deliveryZoneId, setDeliveryZoneId] = useState<number | null>(null);
     const [deliveryMessage, setDeliveryMessage] = useState<string | null>(null);
     const [resolvedDeliveryStore, setResolvedDeliveryStore] = useState<{ key: string; id: number } | null>(null);
+
+    useEffect(() => {
+        if (pickupDisabled && requestedDeliveryMode === 'pickup') {
+            setDeliveryMode('delivery');
+            setShowAddressHint(false);
+            setRecipientData(prev => ({ ...prev, delivery_time: '' }));
+        }
+    }, [pickupDisabled, requestedDeliveryMode]);
 
     const activeStoreId = activeStore?.id ?? null;
     const defaultDeliveryStoreId = stores[0]?.id ?? null;
@@ -713,22 +723,24 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         {/* Левая колонка */}
                         <div className="checkout-modal-column-left">
                             {/* Переключатель режима доставки */}
-                            <div className="checkout-delivery-toggle">
-                                <button
-                                    type="button"
-                                    className={`checkout-delivery-toggle-btn ${deliveryMode === 'delivery' ? 'active' : ''}`}
-                                    onClick={() => changeDeliveryMode('delivery')}
-                                >
-                                    С доставкой
-                                </button>
-                                <button
-                                    type="button"
-                                    className={`checkout-delivery-toggle-btn ${deliveryMode === 'pickup' ? 'active' : ''}`}
-                                    onClick={() => changeDeliveryMode('pickup')}
-                                >
-                                    Самовывоз
-                                </button>
-                            </div>
+                            {!pickupDisabled && (
+                                <div className="checkout-delivery-toggle">
+                                    <button
+                                        type="button"
+                                        className={`checkout-delivery-toggle-btn ${deliveryMode === 'delivery' ? 'active' : ''}`}
+                                        onClick={() => changeDeliveryMode('delivery')}
+                                    >
+                                        С доставкой
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`checkout-delivery-toggle-btn ${deliveryMode === 'pickup' ? 'active' : ''}`}
+                                        onClick={() => changeDeliveryMode('pickup')}
+                                    >
+                                        Самовывоз
+                                    </button>
+                                </div>
+                            )}
 
                             {deliveryMode === 'delivery' ? (
                                 <>

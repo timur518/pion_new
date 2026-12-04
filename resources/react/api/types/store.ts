@@ -20,6 +20,8 @@ export interface Store extends BaseModel {
     yandex_maps_code: string | null;
     working_hours: string | null;
     orders_blocked: boolean;
+    pickup_disabled: boolean;
+    yandex_metrika_counter_id: number | null;
     social_links: SocialLinks;
     sort_order: number;
     marquee_active: boolean;
