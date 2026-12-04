@@ -4,8 +4,10 @@ namespace App\Filament\Resources\ActivityLog;
 
 use App\Filament\Resources\ActivityLog\Pages\ListActivities;
 use App\Filament\Resources\ActivityLog\Pages\ViewActivity;
+use App\Filament\Resources\Orders\OrderResource;
 use App\Filament\Resources\Products\ProductResource;
 use App\Filament\Resources\PromoCodes\PromoCodeResource;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\PromoCode;
 use App\Support\Logger\ActivityDiffTranslator;
@@ -37,6 +39,7 @@ class ActivityLogResource extends ActivityResourceV4
         }
 
         $resource = match ($record->subject_type) {
+            (new Order)->getMorphClass() => OrderResource::class,
             (new Product)->getMorphClass() => ProductResource::class,
             (new PromoCode)->getMorphClass() => PromoCodeResource::class,
             default => null,

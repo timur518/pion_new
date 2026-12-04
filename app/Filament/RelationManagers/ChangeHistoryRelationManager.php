@@ -33,7 +33,9 @@ class ChangeHistoryRelationManager extends RelationManager
             ->defaultSort('created_at', 'desc')
             ->emptyStateHeading('История изменений пуста')
             ->columns([
-                TextColumn::make('causer.name')->label('Пользователь'),
+                TextColumn::make('causer.name')
+                    ->label('Пользователь')
+                    ->placeholder('—'),
                 TextColumn::make('description')
                     ->label('Описание')
                     ->formatStateUsing(fn (string $state): string => ActivityDiffTranslator::translateDescription($state))

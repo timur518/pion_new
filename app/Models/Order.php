@@ -6,7 +6,9 @@ use App\Traits\BelongsToCity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use RuntimeException;
+use Spatie\Activitylog\ActivitylogServiceProvider;
 
 class Order extends Model
 {
@@ -64,6 +66,11 @@ class Order extends Model
         'delivery_cost' => 'decimal:2',
         'total' => 'decimal:2',
     ];
+
+    public function changeHistory(): MorphMany
+    {
+        return $this->morphMany(ActivitylogServiceProvider::determineActivityModel(), 'subject');
+    }
 
     public function user(): BelongsTo
     {
