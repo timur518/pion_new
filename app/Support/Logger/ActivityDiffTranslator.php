@@ -65,6 +65,21 @@ class ActivityDiffTranslator
         'is_active' => 'Активен',
         'source_product_id' => 'ID исходного товара',
 
+        // PromoCode
+        'code' => 'Код промокода',
+        'usage_limit' => 'Количество использований',
+        'usage_count' => 'Использовано',
+        'discount_amount' => 'Скидка в рублях',
+        'discount_percent' => 'Скидка в процентах',
+        'minimum_cart_amount' => 'Минимальная сумма корзины',
+        'is_single_use' => 'Одноразовый',
+        'exclude_sale_products' => 'Исключить товары со скидкой',
+        'valid_from' => 'Начало срока действия',
+        'valid_until' => 'Конец срока действия',
+        'delivery_date_from' => 'Дата доставки от',
+        'delivery_date_to' => 'Дата доставки до',
+        'super_admin_only_edit' => 'Редактирование доступно только для главного админа',
+
         // Category
         'image' => 'Изображение',
         'menu_image' => 'Картинка в меню',
@@ -157,6 +172,7 @@ class ActivityDiffTranslator
         'is_active', 'is_anonymous', 'is_default', 'is_occasion',
         'orders_blocked', 'payment_on_delivery', 'payment_online',
         'notify_order_created', 'marquee_active',
+        'is_single_use', 'exclude_sale_products', 'super_admin_only_edit',
     ];
 
     /**

@@ -32,6 +32,11 @@ class PromoCodeForm
                                 'alpha_dash' => 'Код может содержать только буквы, цифры, дефис и подчёркивание',
                                 'max' => 'Код не должен превышать 50 символов',
                             ]),
+                        Toggle::make('super_admin_only_edit')
+                            ->label('Редактирование доступно только для главного админа')
+                            ->default(false)
+                            ->visible(fn (): bool => Auth::user()?->hasRole('super_admin') ?? false)
+                            ->dehydrated(fn (): bool => Auth::user()?->hasRole('super_admin') ?? false),
                         TextInput::make('usage_limit')
                             ->label('Количество использований')
                             ->numeric()

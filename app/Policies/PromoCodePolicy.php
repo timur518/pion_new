@@ -19,7 +19,8 @@ class PromoCodePolicy
 
     public function view(AuthUser $authUser, PromoCode $promoCode): bool
     {
-        return $authUser->can('View:PromoCode');
+        return $authUser->can('View:PromoCode')
+            || ($promoCode->super_admin_only_edit && $authUser->can('Update:PromoCode'));
     }
 
     public function create(AuthUser $authUser): bool
@@ -29,7 +30,8 @@ class PromoCodePolicy
 
     public function update(AuthUser $authUser, PromoCode $promoCode): bool
     {
-        return $authUser->can('Update:PromoCode');
+        return (! $promoCode->super_admin_only_edit || $authUser->hasRole('super_admin'))
+            && $authUser->can('Update:PromoCode');
     }
 
     public function delete(AuthUser $authUser, PromoCode $promoCode): bool

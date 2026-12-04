@@ -16,6 +16,11 @@ class ListActivities extends BaseListActivities
         return ActivityLogResource::class;
     }
 
+    protected function authorizeAccess(): void
+    {
+        abort_unless(ActivityLogResource::canViewAny(), 403);
+    }
+
     public function getHeaderWidgetsColumns(): int | array
     {
         return 2;

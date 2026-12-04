@@ -3,18 +3,42 @@
 namespace App\Filament\Resources\ActivityLog;
 
 use App\Filament\Resources\ActivityLog\Pages\ListActivities;
+use App\Filament\Resources\PromoCodes\PromoCodeResource;
+use App\Models\PromoCode;
 use App\Support\Logger\ActivityDiffTranslator;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Tables\Columns\TextColumn;
 use Illuminate\Database\Eloquent\Model;
-use MrAdder\FilamentLogger\Resources\ActivityResource\Pages\ViewActivity;
+use App\Filament\Resources\ActivityLog\Pages\ViewActivity;
 use MrAdder\FilamentLogger\Resources\ActivityResourceV4;
 
 class ActivityLogResource extends ActivityResourceV4
 {
     public static function canAccess(): bool
     {
-        return auth()->user()?->hasRole('super_admin') ?? false;
+        return static::canViewAny();
+    }
+
+    public static function canViewAny(): bool
+    {
+        return (auth()->user()?->hasRole('super_admin') ?? false) && parent::canViewAny();
+    }
+
+    public static function canView(Model $record): bool
+    {
+        if (auth()->user()?->hasRole('super_admin')) {
+            return parent::canView($record);
+        }
+
+        if (! auth()->check() || $record->subject_type !== (new PromoCode)->getMorphClass()) {
+            return false;
+        }
+
+        $promoCode = PromoCodeResource::getEloquentQuery()->find($record->subject_id);
+
+        return $promoCode !== null
+            && (PromoCodeResource::canView($promoCode) || PromoCodeResource::canEdit($promoCode))
+            && $promoCode->changeHistory()->whereKey($record->getKey())->exists();
     }
 
     protected static ?string $label = 'Журнал активности';

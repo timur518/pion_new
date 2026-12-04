@@ -5,6 +5,8 @@ namespace App\Filament\Resources\PromoCodes;
 use App\Filament\Resources\PromoCodes\Pages\CreatePromoCode;
 use App\Filament\Resources\PromoCodes\Pages\EditPromoCode;
 use App\Filament\Resources\PromoCodes\Pages\ListPromoCodes;
+use App\Filament\Resources\PromoCodes\Pages\ViewPromoCode;
+use App\Filament\Resources\PromoCodes\RelationManagers\ChangeHistoryRelationManager;
 use App\Filament\Resources\PromoCodes\Schemas\PromoCodeForm;
 use App\Filament\Resources\PromoCodes\Tables\PromoCodesTable;
 use App\Models\PromoCode;
@@ -38,7 +40,7 @@ class PromoCodeResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            ChangeHistoryRelationManager::class,
         ];
     }
 
@@ -48,6 +50,7 @@ class PromoCodeResource extends Resource
             'index' => ListPromoCodes::route('/'),
             'create' => CreatePromoCode::route('/create'),
             'edit' => EditPromoCode::route('/{record}/edit'),
+            'view' => ViewPromoCode::route('/{record}'),
         ];
     }
 }

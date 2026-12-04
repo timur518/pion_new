@@ -2,10 +2,11 @@
 
 namespace App\Filament\Resources\PromoCodes\Tables;
 
-use Filament\Actions\BulkActionGroup;
+use App\Filament\Resources\PromoCodes\PromoCodeResource;
+use App\Models\PromoCode;
 use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -68,6 +69,8 @@ class PromoCodesTable
                     ]),
             ])
             ->recordActions([
+                ViewAction::make()
+                    ->visible(fn (PromoCode $record): bool => ! PromoCodeResource::canEdit($record)),
                 EditAction::make()
                     ->label(''),
                 DeleteAction::make()->label(''),
