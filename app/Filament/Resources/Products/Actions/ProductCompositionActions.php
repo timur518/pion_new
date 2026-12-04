@@ -84,7 +84,6 @@ class ProductCompositionActions
     private static function make(string $name): BulkAction
     {
         return BulkAction::make($name)
-            ->authorize(fn (): bool => auth()->user()?->hasRole('super_admin') ?? false)
             ->authorizeIndividualRecords('update')
             ->databaseTransaction()
             ->deselectRecordsAfterCompletion();

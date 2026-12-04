@@ -58,25 +58,39 @@ class ProductBulkCompositionTest extends TestCase
         $this->assertSame([$tulip->id => 5], $this->composition($second));
     }
 
-    public function test_city_admin_cannot_run_either_bulk_composition_action(): void
+    public function test_city_admin_can_change_composition_only_for_products_they_can_edit(): void
     {
+        $this->beforeApplicationDestroyed(Repeater::fake());
         $city = City::create(['name' => 'Казань']);
+        $otherCity = City::create(['name' => 'Ижевск']);
         $product = Product::create(['name' => 'Букет', 'price' => 1000]);
+        $otherProduct = Product::create(['name' => 'Другой букет', 'price' => 1000]);
         $product->cities()->attach($city);
+        $otherProduct->cities()->attach($otherCity);
         $ingredient = Ingredient::create(['name' => 'Роза']);
         $product->ingredients()->attach($ingredient, ['quantity' => 1]);
-        $this->signIn('city_admin', $city);
+        $otherProduct->ingredients()->attach($ingredient, ['quantity' => 2]);
+        $admin = $this->signIn('city_admin', $city);
 
-        Livewire::test(ListProducts::class)
-            ->assertTableBulkActionHidden('add_ingredients')
-            ->assertTableBulkActionHidden('remove_ingredients')
-            ->selectTableRecords([$product])
-            ->call('mountAction', 'add_ingredients', [], ['table' => true, 'bulk' => true])
-            ->assertSet('mountedActions', [])
-            ->call('mountAction', 'remove_ingredients', [], ['table' => true, 'bulk' => true])
-            ->assertSet('mountedActions', []);
+        $page = Livewire::test(ListProducts::class);
+        $page->callTableBulkAction('add_ingredients', [$product, $otherProduct], data: [
+            'composition' => [['ingredient_id' => $ingredient->id, 'quantity' => 5]],
+        ])->assertHasNoTableBulkActionErrors();
+        $this->assertSame([$ingredient->id => 5], $this->composition($product));
+        $this->assertSame([$ingredient->id => 2], $this->composition($otherProduct));
 
-        $this->assertSame([$ingredient->id => 1], $this->composition($product));
+        $admin->revokePermissionTo('Update:Product');
+        Livewire::test(ListProducts::class)->callTableBulkAction('remove_ingredients', [$product], data: [
+            'ingredient_ids' => [$ingredient->id],
+        ]);
+        $this->assertSame([$ingredient->id => 5], $this->composition($product));
+
+        $admin->givePermissionTo('Update:Product');
+        Livewire::test(ListProducts::class)->callTableBulkAction('remove_ingredients', [$product, $otherProduct], data: [
+            'ingredient_ids' => [$ingredient->id],
+        ])->assertHasNoTableBulkActionErrors();
+        $this->assertSame([], $this->composition($product));
+        $this->assertSame([$ingredient->id => 2], $this->composition($otherProduct));
     }
 
     private function composition(Product $product): array
@@ -84,7 +98,7 @@ class ProductBulkCompositionTest extends TestCase
         return $product->ingredients()->pluck('ingredient_product.quantity', 'ingredients.id')->all();
     }
 
-    private function signIn(string $role, ?City $city = null): void
+    private function signIn(string $role, ?City $city = null): User
     {
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         $user = User::factory()->create(['city_id' => $city?->id]);
@@ -94,5 +108,7 @@ class ProductBulkCompositionTest extends TestCase
         }
         $this->actingAs($user);
         Filament::bootCurrentPanel();
+
+        return $user;
     }
 }
