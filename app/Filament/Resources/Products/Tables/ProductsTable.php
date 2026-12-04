@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products\Tables;
 
+use App\Filament\Resources\Products\Actions\ProductCompositionActions;
 use App\Filament\Resources\Products\ProductResource;
 use App\Filament\Tables\Columns\ProductImageColumn;
 use App\Models\Category;
@@ -136,6 +137,8 @@ class ProductsTable
                         })
                         ->successNotificationTitle('Категории добавлены')
                         ->deselectRecordsAfterCompletion(),
+                    ProductCompositionActions::add(),
+                    ProductCompositionActions::remove(),
                     BulkAction::make('activate')
                         ->label('Активировать товары')
                         ->icon('heroicon-o-check-circle')
