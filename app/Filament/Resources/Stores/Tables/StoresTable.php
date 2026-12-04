@@ -2,11 +2,14 @@
 
 namespace App\Filament\Resources\Stores\Tables;
 
+use App\Filament\Resources\Stores\StoreResource;
+use App\Models\Store;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -72,6 +75,8 @@ class StoresTable
                     ->modalCancelActionLabel('Закрыть')
                     ->modalWidth('4xl'),
                 EditAction::make(),
+                ViewAction::make()
+                    ->visible(fn (Store $record): bool => ! StoreResource::canEdit($record)),
                 DeleteAction::make()->label(''),
             ]);
     }

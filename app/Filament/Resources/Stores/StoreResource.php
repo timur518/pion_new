@@ -2,9 +2,11 @@
 
 namespace App\Filament\Resources\Stores;
 
+use App\Filament\RelationManagers\ChangeHistoryRelationManager;
 use App\Filament\Resources\Stores\Pages\CreateStore;
 use App\Filament\Resources\Stores\Pages\EditStore;
 use App\Filament\Resources\Stores\Pages\ListStores;
+use App\Filament\Resources\Stores\Pages\ViewStore;
 use App\Filament\Resources\Stores\Schemas\StoreForm;
 use App\Filament\Resources\Stores\Tables\StoresTable;
 use App\Models\Store;
@@ -56,9 +58,7 @@ class StoreResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            //
-        ];
+        return [ChangeHistoryRelationManager::class];
     }
 
     public static function getPages(): array
@@ -67,6 +67,7 @@ class StoreResource extends Resource
             'index' => ListStores::route('/'),
             'create' => CreateStore::route('/create'),
             'edit' => EditStore::route('/{record}/edit'),
+            'view' => ViewStore::route('/{record}'),
         ];
     }
 }

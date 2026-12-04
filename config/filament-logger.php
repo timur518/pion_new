@@ -15,6 +15,7 @@ return [
         'password_confirmation',
         'current_password',
         'secret',
+        'yookassa_secret_key',
         'client_secret',
         'api_key',
         'private_key',

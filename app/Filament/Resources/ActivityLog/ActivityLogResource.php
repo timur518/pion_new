@@ -7,9 +7,11 @@ use App\Filament\Resources\ActivityLog\Pages\ViewActivity;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Filament\Resources\Products\ProductResource;
 use App\Filament\Resources\PromoCodes\PromoCodeResource;
+use App\Filament\Resources\Stores\StoreResource;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\PromoCode;
+use App\Models\Store;
 use App\Support\Logger\ActivityDiffTranslator;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Tables\Columns\TextColumn;
@@ -42,6 +44,7 @@ class ActivityLogResource extends ActivityResourceV4
             (new Order)->getMorphClass() => OrderResource::class,
             (new Product)->getMorphClass() => ProductResource::class,
             (new PromoCode)->getMorphClass() => PromoCodeResource::class,
+            (new Store)->getMorphClass() => StoreResource::class,
             default => null,
         };
 

@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Stores\Schemas;
 
+use App\Filament\Resources\Stores\Pages\EditStore;
+use App\Filament\Resources\Stores\Pages\ViewStore;
 use App\Models\Store;
 use App\Enums\VatCode;
 use App\Services\TelegramService;
@@ -15,12 +17,14 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Alignment;
 use Filament\Support\Enums\Size;
+use Livewire\Component;
 
 class StoreForm
 {
@@ -360,10 +364,26 @@ class StoreForm
                                         TextInput::make('yookassa_shop_id')
                                             ->label('ShopID YooKassa')
                                             ->numeric(),
-                                        TextInput::make('yookassa_secret_key')
-                                            ->label('Secret Key YooKassa')
-                                            ->disabled(fn (?Store $record) => filled($record?->yookassa_secret_key))
-                                            ->dehydrated(),
+                                        Group::make([
+                                            TextInput::make('yookassa_secret_key')
+                                                ->label('Secret Key YooKassa')
+                                                ->placeholder(fn (?Store $record): ?string => filled($record?->yookassa_secret_key) ? 'Ключ сохранён' : null)
+                                                ->disabled(fn (?Store $record, Component $livewire): bool => filled($record?->yookassa_secret_key)
+                                                    && ! ($livewire instanceof EditStore && $livewire->isYooKassaSecretKeyUnlocked())),
+                                            TextInput::make('yookassa_secret_key_pin')
+                                                ->label('PIN для редактирования ключа')
+                                                ->password()
+                                                ->inputMode('numeric')
+                                                ->dehydrated(false)
+                                                ->visible(fn (Component $livewire): bool => $livewire instanceof EditStore
+                                                    && filled($livewire->getRecord()->yookassa_secret_key)
+                                                    && ! $livewire->isYooKassaSecretKeyUnlocked())
+                                                ->suffixAction(
+                                                    Action::make('unlock_yookassa_secret_key')
+                                                        ->label('Разблокировать')
+                                                        ->action(fn (EditStore $livewire) => $livewire->unlockYooKassaSecretKey())
+                                                ),
+                                        ]),
                                         Placeholder::make('yookassa_webhook_url')
                                             ->label('Callback URL для вебхука')
                                             ->content(fn () => url('/api/v1/yookassa/webhook'))
@@ -505,6 +525,7 @@ class StoreForm
                                     ])
                                     ->footerActions([
                                         Action::make('send_test_telegram')
+                                            ->hidden(fn (Component $livewire): bool => $livewire instanceof ViewStore)
                                             ->label('Отправить тестовое сообщение')
                                             ->icon('heroicon-o-paper-airplane')
                                             ->size(Size::Small)
