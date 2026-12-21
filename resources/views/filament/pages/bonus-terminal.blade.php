@@ -2,12 +2,16 @@
     <div class="bonus-terminal">
         <style>
             .bonus-terminal {
+                --terminal-blue: #bcd5f0;
+                --terminal-pink: #e83365;
+                --terminal-red: #bd172e;
                 --terminal-surface: #fff;
-                --terminal-text: #241e26;
-                --terminal-muted: #64596a;
-                --terminal-line: #eee5ee;
-                --terminal-accent: #842957;
-                --terminal-tint: #faedf4;
+                --terminal-text: #242831;
+                --terminal-muted: #565f6d;
+                --terminal-line: #e6ecf3;
+                --terminal-accent: var(--terminal-red);
+                --terminal-tint: #fdf0f4;
+                --terminal-tile: #f4f8fc;
                 display: grid;
                 gap: 1rem;
                 width: min(100%, 28rem);
@@ -17,12 +21,13 @@
             }
 
             .dark .bonus-terminal {
-                --terminal-surface: #211b24;
-                --terminal-text: #faf2f8;
-                --terminal-muted: #cbbdce;
-                --terminal-line: #413444;
-                --terminal-accent: #f0aed1;
-                --terminal-tint: #392434;
+                --terminal-surface: #1d232b;
+                --terminal-text: #f5f8fc;
+                --terminal-muted: var(--terminal-blue);
+                --terminal-line: #394858;
+                --terminal-accent: #ffacc3;
+                --terminal-tint: #47232f;
+                --terminal-tile: #283542;
             }
 
             .bonus-terminal__search,
@@ -34,7 +39,7 @@
                 border: 1px solid var(--terminal-line);
                 border-radius: 1.25rem;
                 background: var(--terminal-surface);
-                box-shadow: 0 8px 26px rgb(52 25 52 / 6%);
+                box-shadow: 0 8px 26px rgb(24 52 80 / 6%);
             }
 
             .bonus-terminal__heading {
@@ -76,10 +81,25 @@
                 line-height: 1.45;
             }
 
-            .bonus-terminal__button {
+            .bonus-terminal .bonus-terminal__button.fi-btn {
                 width: 100%;
                 min-height: 2.75rem;
                 justify-content: center;
+                background-color: var(--terminal-red);
+                color: #fff;
+            }
+
+            .bonus-terminal .bonus-terminal__button.fi-btn .fi-icon {
+                color: inherit;
+            }
+
+            .bonus-terminal .bonus-terminal__button.fi-btn:hover {
+                background-color: #a11025;
+            }
+
+            .bonus-terminal .bonus-terminal__button.fi-btn:focus-visible {
+                outline: 2px solid var(--terminal-pink);
+                outline-offset: 3px;
             }
 
             .bonus-terminal__card {
@@ -88,7 +108,7 @@
                 border: 1px solid var(--terminal-line);
                 border-radius: 1.25rem;
                 background: var(--terminal-surface);
-                box-shadow: 0 8px 26px rgb(52 25 52 / 8%);
+                box-shadow: 0 8px 26px rgb(24 52 80 / 8%);
             }
 
             .bonus-terminal__balance {
@@ -96,13 +116,7 @@
                 gap: 1rem;
                 min-width: 0;
                 padding: clamp(1rem, 5vw, 1.5rem);
-                background: linear-gradient(145deg, #302036, #612d50);
-                color: #fff6fb;
-            }
-
-            .bonus-terminal__balance .bonus-terminal__icon {
-                background: rgb(255 255 255 / 13%);
-                color: #ffe4f2;
+                border-top: 3px solid var(--terminal-pink);
             }
 
             .bonus-terminal__metrics {
@@ -117,15 +131,15 @@
                 min-width: 0;
                 flex-direction: column;
                 padding: .8rem;
-                border: 1px solid rgb(255 255 255 / 18%);
+                border: 1px solid var(--terminal-line);
                 border-radius: .9rem;
-                background: rgb(255 255 255 / 8%);
+                background: var(--terminal-tile);
             }
 
             .bonus-terminal__metric--spend {
-                border-color: #f9dce9;
-                background: #faeaf2;
-                color: #542340;
+                border-color: var(--terminal-blue);
+                background: var(--terminal-blue);
+                color: #21374f;
             }
 
             .bonus-terminal__metric dt {
@@ -156,6 +170,7 @@
             .bonus-terminal__summary {
                 display: grid;
                 gap: .35rem;
+                border-top: 1px solid var(--terminal-line);
                 padding: .9rem clamp(1rem, 5vw, 1.5rem);
             }
 
