@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\BonusTransactionStatus;
+use App\Filament\Pages\BonusSettings;
 use App\Filament\Pages\BonusTerminal;
 use App\Filament\Pages\SiteSettings;
 use App\Filament\RelationManagers\BonusTransactionsRelationManager;
@@ -134,15 +135,21 @@ class BonusSystemTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         Filament::bootCurrentPanel();
 
+        Livewire::test(BonusSettings::class)
+            ->assertSet('data.enabled', false)
+            ->set('data.enabled', true)
+            ->set('data.earn_percent', '7.50')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
         $permission = array_key_first(FilamentShield::getPages()[SiteSettings::class]['permissions'] ?? []);
         if ($permission) {
             $admin->givePermissionTo(Permission::findOrCreate($permission, 'web'));
         }
 
         Livewire::test(SiteSettings::class)
-            ->assertSet('data.bonus_settings.enabled', false)
-            ->set('data.bonus_settings.enabled', true)
-            ->set('data.bonus_settings.earn_percent', '7.50')
+            ->assertFormFieldDoesNotExist('bonus_settings.enabled')
+            ->set('data.bonus_settings.enabled', false)
             ->call('save')
             ->assertHasNoFormErrors();
 
@@ -150,6 +157,42 @@ class BonusSystemTest extends TestCase
         $this->assertTrue($settings['enabled']);
         $this->assertEquals(7.5, $settings['earn_percent']);
         $this->assertFalse($settings['earn_on_delivery']);
+    }
+
+    public function test_bonus_settings_require_panel_access_and_a_dedicated_permission(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        Filament::bootCurrentPanel();
+        SiteSetting::create(['bonus_settings' => ['enabled' => false]]);
+
+        $permission = array_key_first(FilamentShield::getPages()[BonusSettings::class]['permissions']);
+        $this->assertSame('View:BonusSettings', $permission);
+        $permission = Permission::findOrCreate($permission, 'web');
+        $cityRole = Role::findOrCreate('city_admin', 'web');
+        $cityAdmin = User::factory()->create();
+        $cityAdmin->assignRole($cityRole);
+        $this->actingAs($cityAdmin);
+
+        $this->get(BonusSettings::getUrl())->assertForbidden();
+        $cityRole->givePermissionTo($permission);
+        $cityAdmin->unsetRelation('roles');
+        $this->get(BonusSettings::getUrl())->assertOk();
+
+        $page = Livewire::test(BonusSettings::class)
+            ->set('data.enabled', true)
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertTrue(app(BonusService::class)->settings()['enabled']);
+
+        $cityRole->revokePermissionTo($permission);
+        $cityAdmin->unsetRelation('roles');
+        $page->call('save')->assertForbidden();
+
+        $customer = User::factory()->create();
+        $customer->assignRole(Role::findOrCreate('customer', 'web'));
+        $customer->givePermissionTo($permission);
+        $this->actingAs($customer);
+        $this->get(BonusSettings::getUrl())->assertForbidden();
     }
 
     public function test_admin_can_adjust_bonus_balance_and_check_the_terminal(): void
@@ -195,7 +238,14 @@ class BonusSystemTest extends TestCase
             ->assertSet('result.limit', 500);
         $this->assertCount(2, $customer->bonusTransactions()->get());
 
-        $order = Order::create(['order_number' => '101', 'user_id' => $customer->id, 'city_id' => $city->id]);
+        $order = Order::create(['order_number' => '101', 'user_id' => $customer->id, 'city_id' => $city->id, 'total' => 1350]);
+        Livewire::test(ListUsers::class)
+            ->searchTable($customer->email)
+            ->sortTable('orders_count')
+            ->assertCanSeeTableRecords([$customer])
+            ->assertCanNotSeeTableRecords([$admin])
+            ->assertSee($customer->email)
+            ->assertSee(\Illuminate\Support\Number::currency(1350, 'RUB', locale: 'ru'));
         Livewire::test(ViewOrder::class, ['record' => $order->id])
             ->set('activeRelationManager', '1')
             ->assertSeeLivewire(BonusTransactionsRelationManager::class);

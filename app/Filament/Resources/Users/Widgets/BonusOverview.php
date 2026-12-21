@@ -25,11 +25,23 @@ class BonusOverview extends StatsOverviewWidget
             )->first();
 
         return [
-            Stat::make('Покупателей с бонусами', (clone $users)->where('bonus_balance', '>', 0)
-                ->whereHas('roles', fn ($query) => $query->where('name', 'customer'))->count()),
-            Stat::make('Баллов на балансе', (clone $users)->sum('bonus_balance')),
-            Stat::make('Начислено за всё время', (int) $totals->credited + (int) $totals->returned),
-            Stat::make('Списано за всё время', (int) $totals->debited + (int) $totals->revoked),
+            Stat::make('Покупатели', (clone $users)->where('bonus_balance', '>', 0)
+                ->whereHas('roles', fn ($query) => $query->where('name', 'customer'))->count())
+                ->description('С бонусами')
+                ->descriptionIcon('heroicon-o-user-group')
+                ->descriptionColor('info'),
+            Stat::make('Бонусный баланс', (clone $users)->sum('bonus_balance'))
+                ->description('Баллов на счетах')
+                ->descriptionIcon('heroicon-o-wallet')
+                ->descriptionColor('warning'),
+            Stat::make('Начислено', (int) $totals->credited + (int) $totals->returned)
+                ->description('За всё время')
+                ->descriptionIcon('heroicon-o-arrow-down-circle')
+                ->descriptionColor('success'),
+            Stat::make('Списано', (int) $totals->debited + (int) $totals->revoked)
+                ->description('За всё время')
+                ->descriptionIcon('heroicon-o-arrow-up-circle')
+                ->descriptionColor('danger'),
         ];
     }
 }

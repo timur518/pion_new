@@ -16,6 +16,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Filament\Forms\Components\TextInput;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Number;
 
 class UsersTable
 {
@@ -24,11 +25,9 @@ class UsersTable
         return $table
             ->columns([
                 TextColumn::make('name')
-                    ->label('Имя')
-                    ->searchable(),
-                TextColumn::make('email')
-                    ->label('Email')
-                    ->searchable(),
+                    ->label('Пользователь')
+                    ->description(fn (User $record): ?string => $record->email)
+                    ->searchable(['name', 'email']),
                 //TextColumn::make('roles.name')
                 //    ->label('Роли')
                 //    ->badge()
@@ -41,13 +40,11 @@ class UsersTable
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('orders_count')
-                    ->label('Количество заказов')
+                    ->label('Заказы')
                     ->counts('orders')
-                    ->sortable(),
-                TextColumn::make('orders_sum_total')
-                    ->label('Сумма заказов')
                     ->sum('orders', 'total')
-                    ->money('RUB')
+                    ->numeric()
+                    ->description(fn (User $record): string => Number::currency((float) $record->orders_sum_total, 'RUB', locale: 'ru'))
                     ->sortable(),
                 TextColumn::make('orders_max_created_at')
                     ->label('Последний заказ')

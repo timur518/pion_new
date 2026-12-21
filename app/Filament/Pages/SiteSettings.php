@@ -3,7 +3,6 @@
 namespace App\Filament\Pages;
 
 use App\Models\SiteSetting;
-use App\Services\BonusService;
 use App\Services\YandexYmlService;
 use App\Support\Logger\SiteLogger;
 use Filament\Actions\Action;
@@ -22,6 +21,7 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Size;
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Artisan;
 
 class SiteSettings extends Page implements HasForms
@@ -49,10 +49,7 @@ class SiteSettings extends Page implements HasForms
             $settings = SiteSetting::create([]);
         }
 
-        $this->form->fill([
-            ...$settings->toArray(),
-            'bonus_settings' => app(BonusService::class)->settings(),
-        ]);
+        $this->form->fill(Arr::except($settings->toArray(), ['bonus_settings']));
     }
 
     public function form(Schema $schema): Schema
@@ -187,28 +184,6 @@ class SiteSettings extends Page implements HasForms
                                     ->columns(2),
                             ]),
 
-                        Tab::make('Бонусная система')
-                            ->icon('heroicon-o-gift')
-                            ->schema([
-                                Toggle::make('bonus_settings.enabled')->label('Включить бонусную систему'),
-                                TextInput::make('bonus_settings.earn_percent')
-                                    ->label('Процент начисления')->suffix('%')->numeric()->step(0.01)->rule('decimal:0,2')->minValue(0)->maxValue(100)->required(),
-                                Toggle::make('bonus_settings.earn_on_delivery')->label('Начислять баллы за доставку'),
-                                Toggle::make('bonus_settings.earn_on_sale_items')->label('Начислять баллы за товары со скидкой'),
-                                Toggle::make('bonus_settings.earn_with_promo')->label('Начислять баллы при использовании промокодов'),
-                                Toggle::make('bonus_settings.spend_with_promo')->label('Разрешить списание при использовании промокодов'),
-                                TextInput::make('bonus_settings.max_spend_percent')
-                                    ->label('Максимальный процент оплаты бонусами')->suffix('%')->numeric()->step(0.01)->rule('decimal:0,2')->minValue(0)->maxValue(99.99)->required(),
-                                TextInput::make('bonus_settings.minimum_order_rubles')
-                                    ->label('Минимальная сумма заказа для списания')->suffix('₽')->integer()->minValue(0)->maxValue(2147483647)->required(),
-                                TextInput::make('bonus_settings.minimum_spend_points')
-                                    ->label('Минимальное количество баллов для списания')->integer()->minValue(1)->maxValue(2147483647)->required(),
-                                Toggle::make('bonus_settings.welcome_enabled')->label('Приветственные баллы'),
-                                TextInput::make('bonus_settings.welcome_points')
-                                    ->label('Количество приветственных баллов')->integer()->minValue(0)->maxValue(2147483647)->required(),
-                            ])
-                            ->columns(2),
-
                         Tab::make('YML генератор')
                             ->icon('heroicon-o-document-text')
                             ->schema([
@@ -253,7 +228,7 @@ class SiteSettings extends Page implements HasForms
 
     public function save(): void
     {
-        $data = $this->form->getState();
+        $data = Arr::except($this->form->getState(), ['bonus_settings']);
 
         $settings = SiteSetting::first();
 
@@ -276,7 +251,7 @@ class SiteSettings extends Page implements HasForms
     public function generateYml(): void
     {
         try {
-            $data = $this->form->getState();
+            $data = Arr::except($this->form->getState(), ['bonus_settings']);
             $cleanOption = $data['yml_clean_before_generate'] ?? false;
 
             // Вызываем сервис напрямую
