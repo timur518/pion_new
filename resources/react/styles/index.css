@@ -1734,7 +1734,7 @@ body {
     background-color: var(--brand-blue);
     color: #222222;
     border-radius: 999px;
-    font-weight: 700;
+    font-weight: 400;
     line-height: 1;
     white-space: nowrap;
 }
@@ -2075,10 +2075,6 @@ body {
     justify-content: flex-end;
     flex-wrap: wrap;
     gap: 4px 8px;
-}
-
-.cart-total-amount .product-bonus-badge {
-    font-weight: 400;
 }
 
 .cart-bonus-notice {
