@@ -14,12 +14,29 @@ class OrderItem extends Model
         'quantity',
         'price',
         'total',
+        'paid_kopecks',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
         'total' => 'decimal:2',
+        'paid_kopecks' => 'integer',
     ];
+
+    /** @return array<int, array{quantity: int, unit_kopecks: int}> */
+    public function paidUnits(): array
+    {
+        $quantity = (int) $this->quantity;
+        $unit = intdiv($this->paid_kopecks, $quantity);
+        $remainder = $this->paid_kopecks % $quantity;
+
+        $lines = [['quantity' => $quantity - $remainder, 'unit_kopecks' => $unit]];
+        if ($remainder > 0) {
+            $lines[] = ['quantity' => $remainder, 'unit_kopecks' => $unit + 1];
+        }
+
+        return $lines;
+    }
 
     public function order(): BelongsTo
     {

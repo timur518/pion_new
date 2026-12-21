@@ -67,6 +67,47 @@ class Order extends Model
         'total' => 'decimal:2',
     ];
 
+    protected function performUpdate(\Illuminate\Database\Eloquent\Builder $query)
+    {
+        if (! $this->isDirty(['status', 'payment_status'])) {
+            return parent::performUpdate($query);
+        }
+
+        return $this->getConnection()->transaction(function () use ($query): bool {
+            $current = static::query()->whereKey($this->getKey())->lockForUpdate()->firstOrFail();
+            foreach (['status', 'payment_status'] as $attribute) {
+                if (! $this->isDirty($attribute)) {
+                    $this->setAttribute($attribute, $current->getAttribute($attribute));
+                    $this->syncOriginalAttribute($attribute);
+                }
+            }
+
+            $saved = parent::performUpdate($query);
+            if ($saved && $this->user_id && $this->bonusTransactions()->exists()) {
+                app(\App\Services\BonusService::class)->syncOrder($this);
+            }
+
+            return $saved;
+        });
+    }
+
+    public function hasBonusPricing(): bool
+    {
+        return $this->exists && $this->items()->whereNotNull('paid_kopecks')->exists();
+    }
+
+    public function cancelPayment(bool $pendingOnly = true): bool
+    {
+        return $this->getConnection()->transaction(function () use ($pendingOnly): bool {
+            $current = static::query()->lockForUpdate()->findOrFail($this->id);
+            if ($current->payment_status === 'cancelled' || ($pendingOnly && $current->payment_status === 'succeeded')) {
+                return false;
+            }
+
+            return $current->update(['status' => 'cancelled', 'payment_status' => 'cancelled']);
+        }, attempts: 3);
+    }
+
     public function bonusTransactions(): HasMany
     {
         return $this->hasMany(BonusTransaction::class);

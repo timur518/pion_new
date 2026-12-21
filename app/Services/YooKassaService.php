@@ -39,6 +39,21 @@ class YooKassaService
             $itemsCount = $order->items->count();
 
             foreach ($order->items as $index => $item) {
+                if ($item->paid_kopecks !== null) {
+                    foreach ($item->paidUnits() as $line) {
+                        $receiptItems[] = [
+                            'description' => mb_substr($item->product_name, 0, 128),
+                            'quantity' => (string) $line['quantity'],
+                            'amount' => ['value' => number_format($line['unit_kopecks'] / 100, 2, '.', ''), 'currency' => 'RUB'],
+                            'vat_code' => $store->vat_code?->value ?? 1,
+                            'payment_mode' => 'full_payment',
+                            'payment_subject' => 'commodity',
+                        ];
+                    }
+
+                    continue;
+                }
+
                 $itemTotal = $item->price * $item->quantity;
 
                 // Рассчитываем скидку для этого товара пропорционально его стоимости
@@ -163,6 +178,17 @@ class YooKassaService
         }
     }
 
+    public function getRefund(string $refundId, Store $store): ?\YooKassa\Request\Refunds\RefundResponse
+    {
+        try {
+            return $this->getClient($store)->getRefundInfo($refundId);
+        } catch (\Exception $exception) {
+            SiteLogger::error('YooKassa getRefund error', ['error' => $exception->getMessage()]);
+
+            return null;
+        }
+    }
+
     /**
      * Отменить платеж
      */
@@ -208,6 +234,16 @@ class YooKassaService
             $notification = $factory->factory(json_decode($requestBody, true));
 
             $payment = $notification->getObject();
+            if ($notification->getEvent() === 'refund.succeeded') {
+                return [
+                    'event' => 'refund.succeeded',
+                    'payment_id' => $payment->getPaymentId(),
+                    'order_id' => null,
+                    'status' => $payment->getStatus(),
+                    'refund_id' => $payment->getId(),
+                ];
+            }
+
             $metadata = $payment->getMetadata();
 
             return [

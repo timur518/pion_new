@@ -46,22 +46,25 @@ class OrderForm
                 Section::make('Общая информация')
                     ->schema([
                         TextInput::make('order_number')
+                            ->disabled(fn (?Order $record): bool => $record?->hasBonusPricing() ?? false)
                             ->label('Номер заказа')
                             ->required()
                             ->default(fn () => Order::generateOrderNumber())
                             ->unique(ignoreRecord: true)
-                            ->dehydrated(),
+                            ->dehydrated(fn (?Order $record): bool => ! $record?->hasBonusPricing()),
                         Select::make('status')
                             ->label('Статус заказа')
                             ->options(OrderStatus::options())
                             ->required()
                             ->default('new'),
                         Select::make('payment_type')
+                            ->disabled(fn (?Order $record): bool => $record?->hasBonusPricing() ?? false)
                             ->label('Тип оплаты')
                             ->options(PaymentType::options())
                             ->required()
                             ->default('on_delivery'),
                         TextInput::make('promo_code')
+                            ->disabled(fn (?Order $record): bool => $record?->hasBonusPricing() ?? false)
                             ->label('Промокод'),
                         TextInput::make('courier')
                             ->label('Курьер'),
@@ -71,6 +74,7 @@ class OrderForm
                 Section::make('Заказчик')
                     ->schema([
                         Select::make('user_id')
+                            ->disabled(fn (?Order $record): bool => $record?->hasBonusPricing() ?? false)
                             ->label('Пользователь')
                             ->options(User::pluck('name', 'id'))
                             ->searchable()
@@ -102,11 +106,13 @@ class OrderForm
                 Section::make('Информация о доставке')
                     ->schema([
                         Select::make('city_id')
+                            ->disabled(fn (?Order $record): bool => $record?->hasBonusPricing() ?? false)
                             ->label('Город')
                             ->options(City::where('is_active', true)->pluck('name', 'id'))
                             ->searchable()
                             ->preload(),
                         Select::make('store_id')
+                            ->disabled(fn (?Order $record): bool => $record?->hasBonusPricing() ?? false)
                             ->label('Магазин')
                             ->options(Store::where('is_active', true)->pluck('address', 'id'))
                             ->searchable()
@@ -128,6 +134,7 @@ class OrderForm
                 Section::make('Список товаров')
                     ->schema([
                         Repeater::make('items')
+                            ->disabled(fn (?Order $record): bool => $record?->hasBonusPricing() ?? false)
                             ->label('')
                             ->relationship()
                             ->mutateRelationshipDataBeforeCreateUsing(function (array $data): array {
@@ -222,16 +229,19 @@ class OrderForm
                 Section::make('Итого')
                     ->schema([
                         TextInput::make('subtotal')
+                            ->disabled(fn (?Order $record): bool => $record?->hasBonusPricing() ?? false)
                             ->label('Сумма заказа')
                             ->numeric()
                             ->suffix('₽')
-                            ->dehydrated(),
+                            ->dehydrated(fn (?Order $record): bool => ! $record?->hasBonusPricing()),
                         TextInput::make('delivery_cost')
+                            ->disabled(fn (?Order $record): bool => $record?->hasBonusPricing() ?? false)
                             ->label('Стоимость доставки')
                             ->numeric()
                             ->suffix('₽')
                             ->default(0),
                         TextInput::make('discount')
+                            ->disabled(fn (?Order $record): bool => $record?->hasBonusPricing() ?? false)
                             ->label('Скидка по промокоду')
                             ->numeric()
                             ->suffix('₽')
@@ -244,10 +254,11 @@ class OrderForm
                                 $set('total', $subtotal - $discount + $deliveryCost);
                             }),
                         TextInput::make('total')
+                            ->disabled(fn (?Order $record): bool => $record?->hasBonusPricing() ?? false)
                             ->label('Итого')
                             ->numeric()
                             ->suffix('₽')
-                            ->dehydrated(),
+                            ->dehydrated(fn (?Order $record): bool => ! $record?->hasBonusPricing()),
                     ])
                     ->columnSpanFull()
                     ->columns(4),

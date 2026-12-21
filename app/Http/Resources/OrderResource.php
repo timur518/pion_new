@@ -82,6 +82,10 @@ class OrderResource extends JsonResource
             'discount' => (float) $this->discount,
             'delivery_cost' => (float) $this->delivery_cost,
             'total' => (float) $this->total,
+            'bonuses' => $this->when(
+                $this->resource->relationLoaded('bonusTransactions') && app(\App\Services\BonusService::class)->settings()['enabled'],
+                fn () => app(\App\Services\BonusService::class)->orderSummary($this->resource),
+            ),
 
             // UTM-метки и источник
             'utm_source' => $this->utm_source,

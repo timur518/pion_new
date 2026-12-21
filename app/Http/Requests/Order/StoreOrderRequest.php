@@ -4,7 +4,6 @@ namespace App\Http\Requests\Order;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
-use Laravel\Sanctum\PersonalAccessToken;
 
 class StoreOrderRequest extends FormRequest
 {
@@ -22,23 +21,12 @@ class StoreOrderRequest extends FormRequest
      */
     protected function isGuest(): bool
     {
-        // Сначала проверяем стандартный способ
-        if ($this->user()) {
-            return false;
+        $user = Auth::guard('sanctum')->user();
+        if ($user) {
+            Auth::shouldUse('sanctum');
         }
 
-        // Пробуем аутентифицировать по Bearer токену вручную
-        $bearerToken = $this->bearerToken();
-        if ($bearerToken) {
-            $accessToken = PersonalAccessToken::findToken($bearerToken);
-            if ($accessToken && $accessToken->tokenable) {
-                // Устанавливаем пользователя для текущего запроса
-                Auth::setUser($accessToken->tokenable);
-                return false;
-            }
-        }
-
-        return true;
+        return $this->user() === null;
     }
 
     /**
@@ -56,6 +44,7 @@ class StoreOrderRequest extends FormRequest
             'yandex_pay_method' => ['nullable', 'string', 'in:SPLIT,CARD', 'required_if:payment_type,yandex_pay'],
 
             // Промокод (опционально)
+            'bonus_points' => ['nullable', 'integer', 'min:0', 'max:2147483647'],
             'promo_code' => ['nullable', 'string', 'max:50'],
 
             // Анонимный заказ

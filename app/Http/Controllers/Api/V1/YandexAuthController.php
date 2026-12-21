@@ -107,16 +107,21 @@ class YandexAuthController extends Controller
 
         // 6. Если пользователь не найден — создаём нового
         if (!$user) {
-            $user = User::create([
-                'name' => $name,
-                'email' => $email,
-                'phone' => $phone,
-                'yandex_id' => $yandexId,
-                'password' => null,
-                'city_id' => $request->city_id,
-            ]);
+            $user = \Illuminate\Support\Facades\DB::transaction(function () use ($request, $name, $email, $phone, $yandexId): User {
+                $user = User::create([
+                    'name' => $name,
+                    'email' => $email,
+                    'phone' => $phone,
+                    'yandex_id' => $yandexId,
+                    'password' => null,
+                    'city_id' => $request->city_id,
+                ]);
 
-            $user->assignRole('customer');
+                $user->assignRole('customer');
+                app(\App\Services\BonusService::class)->grantWelcome($user);
+
+                return $user->refresh();
+            });
             $isNewUser = true;
 
             // Уведомляем в Telegram о новой регистрации

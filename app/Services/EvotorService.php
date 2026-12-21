@@ -117,27 +117,34 @@ class EvotorService
         /** @var array<int, array{name:string,price_kopecks:int,quantity:int,measure:int,sum_kopecks:int,payment_method:string,payment_object:int,vat:array{type:string}}> $productItems */
         $productItems = [];
 
+        $hasPaidPrices = $order->items->isNotEmpty() && $order->items->every(fn ($item) => $item->paid_kopecks !== null);
         foreach ($order->items as $item) {
-            $quantity = max(1, (int) $item->quantity);
-            $priceKopecks = $this->toKopecks($item->price);
+            $lines = $hasPaidPrices ? $item->paidUnits() : [[
+                'quantity' => max(1, (int) $item->quantity),
+                'unit_kopecks' => $this->toKopecks($item->price),
+            ]];
+            foreach ($lines as $line) {
+                $quantity = $line['quantity'];
+                $priceKopecks = $line['unit_kopecks'];
 
-            $productItems[] = [
-                'name' => mb_substr($item->product->name ?? $item->product_name, 0, 256),
-                'price_kopecks' => $priceKopecks,
-                'quantity' => $quantity,
-                'measure' => 0,
-                'sum_kopecks' => $priceKopecks * $quantity,
-                'payment_method' => 'full_payment',
-                'payment_object' => 1,
-                'vat' => [
-                    'type' => $vatCode,
-                ],
-            ];
+                $productItems[] = [
+                    'name' => mb_substr($item->product_name, 0, 256),
+                    'price_kopecks' => $priceKopecks,
+                    'quantity' => $quantity,
+                    'measure' => 0,
+                    'sum_kopecks' => $priceKopecks * $quantity,
+                    'payment_method' => 'full_payment',
+                    'payment_object' => 1,
+                    'vat' => ['type' => $vatCode],
+                ];
+            }
         }
 
         $deliveryKopecks = $this->toKopecks($order->delivery_cost);
         $targetProductTotalKopecks = max(0, $this->toKopecks($order->total) - max($deliveryKopecks, 0));
-        $productItems = $this->alignProductItemsToTargetTotal($productItems, $targetProductTotalKopecks);
+        if (! $hasPaidPrices) {
+            $productItems = $this->alignProductItemsToTargetTotal($productItems, $targetProductTotalKopecks);
+        }
 
         $items = array_map(fn (array $item): array => $this->formatReceiptItem($item), $productItems);
 

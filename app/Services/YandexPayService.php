@@ -58,12 +58,12 @@ class YandexPayService
                     }
                 }
 
-                $itemTotalWithDiscount = $itemTotal - $itemDiscount;
+                $itemTotalWithDiscount = $item->paid_kopecks === null ? $itemTotal - $itemDiscount : $item->paid_kopecks / 100;
                 $subtotal += $itemTotalWithDiscount;
 
                 $cartItems[] = [
                     'productId' => (string) $item->product_id,
-                    'title' => mb_substr($item->product->name, 0, 256),
+                    'title' => mb_substr($item->product_name, 0, 256),
                     'quantity' => [
                         'count' => (string) $item->quantity,
                     ],

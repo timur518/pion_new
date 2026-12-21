@@ -21,7 +21,7 @@ class GuestRegistrationService
      * @param string $phone Телефон
      * @param string $email Email
      * @param int|null $cityId ID города
-     * @return array{user: User, token: string, is_new: bool}
+     * @return array{user: User, token: ?string, is_new: bool}
      */
     public function registerOrFind(string $name, string $phone, string $email, ?int $cityId = null): array
     {
@@ -31,13 +31,9 @@ class GuestRegistrationService
             ->first();
 
         if ($existingUser) {
-            // Пользователь уже существует — создаём токен и возвращаем
-            // TODO: Это не безопасно! Можно войти в аккаунт без авторизации - через создание заказа.
-            $token = $existingUser->createToken('guest_order_token')->plainTextToken;
-
             return [
                 'user' => $existingUser,
-                'token' => $token,
+                'token' => null,
                 'is_new' => false,
             ];
         }
@@ -55,9 +51,10 @@ class GuestRegistrationService
 
         // Назначаем роль customer
         $user->assignRole('customer');
+        app(BonusService::class)->grantWelcome($user);
 
         // Создаём токен авторизации
-        $token = $user->createToken('guest_order_token')->plainTextToken;
+        $token = $user->createToken('new_guest_order_token')->plainTextToken;
 
         DB::afterCommit(function () use ($user, $password, $email, $phone) {
             $this->sendRegistrationEmail($user, $password);

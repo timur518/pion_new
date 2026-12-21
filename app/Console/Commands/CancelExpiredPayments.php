@@ -65,9 +65,10 @@ class CancelExpiredPayments extends Command
 
         foreach ($expiredOrders as $order) {
             try {
-                $this->processExpiredOrder($order);
-                $cancelledCount++;
-                $this->line("  ✓ Заказ #{$order->order_number} отменён");
+                if ($this->processExpiredOrder($order)) {
+                    $cancelledCount++;
+                    $this->line("  ✓ Заказ #{$order->order_number} отменён");
+                }
             } catch (\Exception $e) {
                 $errorCount++;
                 $this->error("  ✗ Ошибка при отмене заказа #{$order->order_number}: {$e->getMessage()}");
@@ -87,22 +88,29 @@ class CancelExpiredPayments extends Command
     /**
      * Обработка просроченного заказа
      */
-    private function processExpiredOrder(Order $order): void
+    private function processExpiredOrder(Order $order): bool
     {
-        // Отменяем платёж во внешней системе в зависимости от типа оплаты
-        if ($order->store) {
-            if ($order->payment_type === 'yandex_pay') {
-                $this->yandexPayService->cancelOrder($order->order_number, $order->store, 'Истёк срок оплаты');
-            } elseif ($order->payment_id) {
-                $this->yooKassaService->cancelPayment($order->payment_id, $order->store);
+        if ($order->store && $order->payment_type === 'yandex_pay' && $order->payment_url) {
+            $cancelled = $this->yandexPayService->cancelOrder($order->order_number, $order->store, 'Истёк срок оплаты');
+            if (! $cancelled) {
+                $remote = $this->yandexPayService->getOrder($order->order_number, $order->store);
+                $status = data_get($remote, 'order.paymentStatus', data_get($remote, 'paymentStatus'));
+                if ($status !== 'CANCELLED') {
+                    return false;
+                }
+            }
+        } elseif ($order->store && $order->payment_id) {
+            $cancelled = $this->yooKassaService->cancelPayment($order->payment_id, $order->store);
+            if (! $cancelled && $this->yooKassaService->getPayment($order->payment_id, $order->store)?->getStatus() !== 'canceled') {
+                return false;
             }
         }
 
-        // Обновляем статусы заказа
-        $order->update([
-            'status' => 'cancelled',
-            'payment_status' => 'cancelled',
-        ]);
+        if (! $order->cancelPayment()) {
+            return false;
+        }
+
+        $order->refresh();
 
         SiteLogger::info('Заказ отменен из-за истечения срока оплаты', [
             'order_id' => $order->id,
@@ -113,10 +121,6 @@ class CancelExpiredPayments extends Command
         // Отправляем Telegram уведомление магазину об отмене заказа
         $this->telegramService->sendOrderCancelledNotification($order);
 
-        // Отправляем email уведомление клиенту об отмене заказа из-за неоплаты
-//        $order->load(['items', 'user']);
-//        if ($order->user && $order->user->email) {
-//            $this->emailService->send($order->user->email, new OrderPaymentCancelledMail($order));
-//        }
+        return true;
     }
 }

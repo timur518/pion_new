@@ -36,9 +36,9 @@ class BonusService
     /**
      * @param array<int, array{paid_kopecks: int, on_sale: bool}> $items Итоги позиций после распределения всех скидок.
      */
-    public function calculateEarnings(array $items, int $deliveryKopecks = 0, bool $hasPromo = false): int
+    public function calculateEarnings(array $items, int $deliveryKopecks = 0, bool $hasPromo = false, ?array $settings = null): int
     {
-        $settings = $this->settings();
+        $settings ??= $this->settings();
 
         if (! $settings['enabled'] || ($hasPromo && ! $settings['earn_with_promo'])) {
             return 0;
@@ -70,6 +70,94 @@ class BonusService
         bool $hasPromo = false,
     ): int {
         return $this->limit($this->settings(), $this->availableBalance($user), $payableBeforeBonusesKopecks, $capacityKopecks, $hasPromo);
+    }
+
+    /**
+     * @param array<int, array{total: int|float, quantity: int, product_id: int}> $items
+     */
+    public function quote(array $items, array $saleIds, int $promoKopecks, int $deliveryKopecks, ?User $user, int $points, bool $hasPromo): array
+    {
+        $totals = array_map(fn (array $item): int => (int) round($item['total'] * 100), $items);
+        $capacities = array_map(
+            fn (int $total, array $item): int => max(0, $total - 100 * $item['quantity']),
+            $totals, $items,
+        );
+        $capacity = array_sum($capacities);
+        foreach ($items as $index => $item) {
+            if ($totals[$index] < 100 * $item['quantity']) {
+                $capacity = 0;
+                break;
+            }
+        }
+
+        $payable = array_sum($totals) - $promoKopecks + $deliveryKopecks;
+        $settings = $this->settings();
+        $available = $settings['enabled'] && $user ? $this->availableBalance($user) : 0;
+        $remainingCapacity = max(0, $capacity - $promoKopecks);
+        $limit = $this->limit($settings, $available, $payable, $remainingCapacity, $hasPromo);
+
+        if ($points > 0 && ($points > $limit || $points < $settings['minimum_spend_points'])) {
+            throw ValidationException::withMessages(['bonus_points' => 'Количество баллов не соответствует условиям списания.']);
+        }
+
+        $discount = $promoKopecks + $points * 100;
+        $paid = $this->allocateDiscount($totals, $discount <= $capacity ? $capacities : $totals, $discount);
+
+        $earnItems = array_map(
+            fn (array $item, int $net): array => ['paid_kopecks' => $net, 'on_sale' => in_array($item['product_id'], $saleIds, true)],
+            $items, $paid,
+        );
+
+        return [
+            'enabled' => $settings['enabled'],
+            'earned_points' => $this->calculateEarnings($earnItems, $deliveryKopecks, $hasPromo, $settings),
+            'available_points' => $available,
+            'maximum_spend_points' => $limit,
+            'minimum_spend_points' => (int) $settings['minimum_spend_points'],
+            'spend_with_promo' => (bool) $settings['spend_with_promo'],
+            'spent_points' => $points,
+            'total_kopecks' => $payable - $points * 100,
+            'payable_kopecks' => $payable,
+            'capacity_kopecks' => $remainingCapacity,
+            'paid_items_kopecks' => $paid,
+        ];
+    }
+
+    private function allocateDiscount(array $totals, array $capacities, int $discount): array
+    {
+        $paid = $totals;
+        $weights = array_filter($totals, fn (int $value, int $index): bool => $value > 0 && $capacities[$index] > 0, ARRAY_FILTER_USE_BOTH);
+        while ($discount > 0 && $weights !== []) {
+            $weightTotal = array_sum($weights);
+            $previous = $cumulative = $used = 0;
+            foreach ($weights as $index => $weight) {
+                $cumulative += $weight;
+                $next = $cumulative === $weightTotal ? $discount : (int) floor($discount * ($cumulative / $weightTotal));
+                $allocated = min($capacities[$index], $next - $previous);
+                $previous = $next;
+                $paid[$index] -= $allocated;
+                $capacities[$index] -= $allocated;
+                $used += $allocated;
+                if ($capacities[$index] === 0) {
+                    unset($weights[$index]);
+                }
+            }
+            $discount -= $used;
+        }
+
+        return $paid;
+    }
+
+    public function orderSummary(Order $order): array
+    {
+        return $order->bonusTransactions
+            ->whereIn('operation', [BonusOperation::Credit, BonusOperation::Debit])
+            ->map(fn (BonusTransaction $transaction): array => [
+                'operation' => $transaction->operation->value,
+                'points' => abs($transaction->points),
+                'status' => $transaction->status->value,
+                'reversal_delta' => $transaction->reversal_delta,
+            ])->values()->all();
     }
 
     public function adjustManually(User $customer, User $actor, int $points, string $reason, string $operationKey): BonusTransaction
@@ -149,7 +237,7 @@ class BonusService
                 $payableBeforeBonusesKopecks, $capacityKopecks, $hasPromo,
             );
             if ($spentPoints > 0 && ($spentPoints < $settings['minimum_spend_points'] || $spentPoints > $limit)) {
-                throw ValidationException::withMessages(['points' => 'Количество баллов не соответствует условиям списания.']);
+                throw ValidationException::withMessages(['bonus_points' => 'Количество баллов не соответствует условиям списания.']);
             }
 
             foreach ([[$earnedPoints, BonusOperation::Credit], [-$spentPoints, BonusOperation::Debit]] as [$points, $operation]) {
@@ -165,6 +253,22 @@ class BonusService
                 }
             }
         });
+    }
+
+    public function syncOrder(Order $order): void
+    {
+        if ($order->status === 'cancelled' || in_array($order->payment_status, ['cancelled', 'failed'], true)) {
+            $this->cancelOrder($order);
+
+            return;
+        }
+
+        if ($order->payment_status === 'succeeded' || ($order->payment_type === 'on_delivery' && $order->status === 'completed')) {
+            $this->confirmOrderPayment($order);
+            if ($order->status === 'completed') {
+                $this->completeOrder($order);
+            }
+        }
     }
 
     public function confirmOrderPayment(Order $order): void

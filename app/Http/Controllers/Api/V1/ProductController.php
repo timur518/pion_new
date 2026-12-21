@@ -174,18 +174,22 @@ class ProductController
         }
 
         $products = $query->get();
+        $bonusSettings = app(\App\Services\BonusService::class)->settings();
 
         return response()->json([
             'success' => true,
-            'data' => $products->map(function ($product) {
+            'data' => $products->map(function ($product) use ($bonusSettings) {
                 $firstImage = $product->images->first();
                 $prices = $this->priceModifier->getModifiedPrices($product);
+
+                $earnedPoints = $this->productEarnings($product, $prices, $bonusSettings);
 
                 return [
                     'id' => $product->id,
                     'name' => $product->name,
                     'price' => $prices['price'],
                     'sale_price' => $prices['sale_price'],
+                    ...($earnedPoints > 0 ? ['bonus_earned_points' => $earnedPoints] : []),
                     'image' => $firstImage ? url(Storage::disk('public')->url($firstImage->image)) : null,
                     'width' => $product->width,
                     'height' => $product->height,
@@ -224,6 +228,8 @@ class ProductController
 
         $prices = $this->priceModifier->getModifiedPrices($product);
 
+        $earnedPoints = $this->productEarnings($product, $prices);
+
         return response()->json([
             'success' => true,
             'data' => [
@@ -232,6 +238,7 @@ class ProductController
                 'description' => $product->description,
                 'price' => $prices['price'],
                 'sale_price' => $prices['sale_price'],
+                ...($earnedPoints > 0 ? ['bonus_earned_points' => $earnedPoints] : []),
                 'width' => $product->width,
                 'height' => $product->height,
                 'categories' => $product->categories->map(function ($category) {
@@ -270,5 +277,13 @@ class ProductController
                 }),
             ],
         ]);
+    }
+
+    private function productEarnings(Product $product, array $prices, ?array $settings = null): int
+    {
+        return app(\App\Services\BonusService::class)->calculateEarnings([[
+            'paid_kopecks' => (int) round(($prices['sale_price'] ?? $prices['price']) * 100),
+            'on_sale' => $product->sale_price !== null,
+        ]], settings: $settings);
     }
 }

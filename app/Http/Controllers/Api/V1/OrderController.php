@@ -40,6 +40,7 @@ class OrderController extends Controller
         private GuestRegistrationService $guestRegistrationService,
         private EmailService $emailService,
         private EvotorService $evotorService,
+        private \App\Services\BonusService $bonuses,
     ) {}
 
     /**
@@ -49,7 +50,7 @@ class OrderController extends Controller
     {
         $orders = $request->user()
             ->orders()
-            ->with(['items.product.images', 'city', 'user', 'store'])
+            ->with(['items.product.images', 'city', 'user', 'store', 'bonusTransactions'])
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -70,7 +71,7 @@ class OrderController extends Controller
             ], 403);
         }
 
-        $order->load(['items.product.images', 'city', 'user', 'store']);
+        $order->load(['items.product.images', 'city', 'user', 'store', 'bonusTransactions']);
 
         return response()->json([
             'order' => new OrderResource($order),
@@ -89,7 +90,7 @@ class OrderController extends Controller
             );
 
             // Загружаем связи для ответа
-            $order->load(['items.product.images', 'city', 'user', 'store']);
+            $order->load(['items.product.images', 'city', 'user', 'store', 'bonusTransactions']);
 
             $response = [
                 'message' => 'Заказ создан успешно',
@@ -136,6 +137,10 @@ class OrderController extends Controller
                         store: $store,
                         authToken: $authToken // Передаём токен для включения в return URL
                     );
+
+                    if (! $paymentResult['success']) {
+                        throw new \RuntimeException('YooKassa не создала платёж.');
+                    }
 
                     // Сохраняем данные платежа в заказ
                     $order->update([
@@ -228,6 +233,8 @@ class OrderController extends Controller
 
             return response()->json($response, 201);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (HttpResponseException $e) {
             return $e->getResponse();
         } catch (\Exception $e) {
@@ -245,6 +252,120 @@ class OrderController extends Controller
 
     /** @return array{Order, Store, User, ?string, bool} */
     private function createOrder(StoreOrderRequest $request, DeliveryPeriodAvailability $availability): array
+    {
+        // Определяем пользователя (авторизованный или гость)
+        $user = $request->user();
+        $authToken = null;
+        $isNewUser = false;
+
+        if (!$user) {
+            // Гость — регистрируем или находим существующего пользователя
+            $registrationResult = $this->guestRegistrationService->registerOrFind(
+                name: $request->customer_name,
+                phone: $request->customer_phone,
+                email: $request->customer_email,
+                cityId: $request->city_id
+            );
+
+            $user = $registrationResult['user'];
+            $authToken = $registrationResult['token'];
+            $isNewUser = $registrationResult['is_new'];
+
+            //Логирование регистрации при оформлении заказа
+//                Log::info('Гостевой заказ: пользователь создан', [
+//                    'user_id' => $user->id,
+//                    'is_new' => $isNewUser,
+//                ]);
+        }
+
+        [$store, $deliveryZoneId, $deliveryCost, $subtotal, $discount, $promoCodeModel, $orderItems, $saleProductIds]
+            = $this->priceOrder($request, $user->phone);
+
+        $spent = $request->integer('bonus_points');
+        $bonus = $this->bonuses->quote(
+            $orderItems, $saleProductIds, (int) round($discount * 100), (int) round($deliveryCost * 100),
+            $request->user(), $spent, $promoCodeModel !== null,
+        );
+        $total = $bonus['total_kopecks'] / 100;
+
+        $periodRejection = $availability->rejectionReason($store, $request->delivery_date, $request->delivery_time);
+        if ($periodRejection !== null) {
+            throw new HttpResponseException(response()->json([
+                'code' => $periodRejection,
+                'message' => DeliveryPeriodAvailability::UNAVAILABLE_MESSAGE,
+            ], 422));
+        }
+
+        // Создаем заказ
+        $order = Order::create([
+            'order_number' => Order::generateOrderNumber(),
+            'status' => 'new',
+            'payment_type' => $request->payment_type,
+            'payment_status' => 'pending',
+            'promo_code' => $request->promo_code,
+            'user_id' => $user->id,
+            'customer_phone' => $user->phone,
+            'is_anonymous' => $request->is_anonymous ?? false,
+            'recipient_name' => $request->recipient_name,
+            'recipient_phone' => $request->recipient_phone,
+            'recipient_social' => $request->recipient_social,
+            'city_id' => $request->city_id,
+            'store_id' => $store->id,
+            'delivery_type' => $request->delivery_type,
+            'delivery_address' => $request->delivery_address,
+            'delivery_date' => $request->delivery_date,
+            'delivery_time' => $request->delivery_time,
+            'comment' => $request->comment,
+            'subtotal' => $subtotal,
+            'discount' => $discount,
+            'delivery_cost' => $deliveryCost,
+            'delivery_zone_id' => $deliveryZoneId,
+            'total' => $total,
+            'utm_source' => $request->utm_source,
+            'utm_medium' => $request->utm_medium,
+            'utm_campaign' => $request->utm_campaign,
+            'utm_content' => $request->utm_content,
+            'utm_term' => $request->utm_term,
+            'from' => $request->from,
+        ]);
+
+        // Создаем позиции заказа
+        foreach ($orderItems as $index => $item) {
+            if ($bonus['enabled']) {
+                $item['paid_kopecks'] = $bonus['paid_items_kopecks'][$index];
+            }
+            $order->items()->create($item);
+        }
+
+        if ($bonus['enabled']) {
+            $this->bonuses->prepareOrder($order, $bonus['earned_points'], $spent, $bonus['payable_kopecks'], $bonus['capacity_kopecks'], $promoCodeModel !== null);
+        }
+
+        // Применяем промокод (увеличиваем счетчик использований)
+        if ($promoCodeModel) {
+            $this->promoCodeService->apply($promoCodeModel);
+        }
+
+        return [$order, $store, $user, $authToken, $isNewUser];
+    }
+
+    public function bonusQuote(\App\Http\Requests\Order\BonusQuoteRequest $request): JsonResponse
+    {
+        if (! $this->bonuses->settings()['enabled']) {
+            return response()->json(['enabled' => false]);
+        }
+
+        [, , $delivery, , $discount, $promo, $items, $saleIds] =
+            $this->priceOrder($request, $request->user()?->phone ?? $request->customer_phone);
+        $quote = $this->bonuses->quote(
+            $items, $saleIds, (int) round($discount * 100), (int) round($delivery * 100),
+            $request->user(), $request->integer('bonus_points'), $promo !== null,
+        );
+
+        return response()->json(\Illuminate\Support\Arr::except($quote, ['paid_items_kopecks', 'capacity_kopecks']));
+    }
+
+    private function priceOrder(Request $request, ?string $phone): array
     {
         // Находим магазин: по store_id из запроса или по city_id
         $store = null;
@@ -271,34 +392,6 @@ class OrderController extends Controller
                 'message' => 'Самовывоз из выбранного магазина отключён',
             ], 422));
         }
-
-        // Определяем пользователя (авторизованный или гость)
-        $user = $request->user();
-        $authToken = null;
-        $isNewUser = false;
-
-        if (!$user) {
-            // Гость — регистрируем или находим существующего пользователя
-            $registrationResult = $this->guestRegistrationService->registerOrFind(
-                name: $request->customer_name,
-                phone: $request->customer_phone,
-                email: $request->customer_email,
-                cityId: $request->city_id
-            );
-
-            $user = $registrationResult['user'];
-            $authToken = $registrationResult['token'];
-            $isNewUser = $registrationResult['is_new'];
-
-            //Логирование регистрации при оформлении заказа
-//                Log::info('Гостевой заказ: пользователь создан', [
-//                    'user_id' => $user->id,
-//                    'is_new' => $isNewUser,
-//                ]);
-        }
-
-        // Генерируем номер заказа
-        $orderNumber = Order::generateOrderNumber();
 
         // Подсчитываем суммы
         $subtotal = 0;
@@ -378,7 +471,7 @@ class OrderController extends Controller
                 code: $request->promo_code,
                 subtotal: $subtotal,
                 items: $request->items,
-                customerPhone: $user->phone,
+                customerPhone: $phone,
                 productPrices: $productPrices,
                 saleProductIds: $saleProductIds,
                 cityId: $request->city_id ? (int) $request->city_id : null,
@@ -445,60 +538,7 @@ class OrderController extends Controller
             ], 422));
         }
 
-        $total = $subtotal - $discount + $deliveryCost;
-
-        $periodRejection = $availability->rejectionReason($store, $request->delivery_date, $request->delivery_time);
-        if ($periodRejection !== null) {
-            throw new HttpResponseException(response()->json([
-                'code' => $periodRejection,
-                'message' => DeliveryPeriodAvailability::UNAVAILABLE_MESSAGE,
-            ], 422));
-        }
-
-        // Создаем заказ
-        $order = Order::create([
-            'order_number' => $orderNumber,
-            'status' => 'new',
-            'payment_type' => $request->payment_type,
-            'payment_status' => 'pending',
-            'promo_code' => $request->promo_code,
-            'user_id' => $user->id,
-            'customer_phone' => $user->phone,
-            'is_anonymous' => $request->is_anonymous ?? false,
-            'recipient_name' => $request->recipient_name,
-            'recipient_phone' => $request->recipient_phone,
-            'recipient_social' => $request->recipient_social,
-            'city_id' => $request->city_id,
-            'store_id' => $store->id,
-            'delivery_type' => $request->delivery_type,
-            'delivery_address' => $request->delivery_address,
-            'delivery_date' => $request->delivery_date,
-            'delivery_time' => $request->delivery_time,
-            'comment' => $request->comment,
-            'subtotal' => $subtotal,
-            'discount' => $discount,
-            'delivery_cost' => $deliveryCost,
-            'delivery_zone_id' => $deliveryZoneId,
-            'total' => $total,
-            'utm_source' => $request->utm_source,
-            'utm_medium' => $request->utm_medium,
-            'utm_campaign' => $request->utm_campaign,
-            'utm_content' => $request->utm_content,
-            'utm_term' => $request->utm_term,
-            'from' => $request->from,
-        ]);
-
-        // Создаем позиции заказа
-        foreach ($orderItems as $item) {
-            $order->items()->create($item);
-        }
-
-        // Применяем промокод (увеличиваем счетчик использований)
-        if ($promoCodeModel) {
-            $this->promoCodeService->apply($promoCodeModel);
-        }
-
-        return [$order, $store, $user, $authToken, $isNewUser];
+        return [$store, $deliveryZoneId, $deliveryCost, $subtotal, $discount, $promoCodeModel, $orderItems, $saleProductIds];
     }
 
     /**
@@ -576,13 +616,42 @@ class OrderController extends Controller
                 return response()->json(['error' => 'Order not found'], 404);
             }
 
+            if ($event === 'refund.succeeded') {
+                if ($order->payment_type !== 'online' || ! $order->store || $order->payment_id !== $paymentId) {
+                    return response()->json(['error' => 'Refund does not match order'], 422);
+                }
+                $refund = $this->yooKassaService->getRefund($notification['refund_id'], $order->store);
+                if (! $refund || $refund->getPaymentId() !== $paymentId || $refund->getStatus() !== 'succeeded') {
+                    return response()->json(['error' => 'Refund could not be verified'], 503);
+                }
+                if ($refund->getAmount()->getCurrency() === 'RUB' &&
+                    (int) round((float) $refund->getAmount()->getValue() * 100) === (int) round((float) $order->total * 100)) {
+                    if ($this->cancelOnlinePayment($order, pendingOnly: false)) {
+                        $this->telegramService->sendOrderCancelledNotification($order);
+                    }
+                }
+
+                return response()->json(['status' => 'success']);
+            }
+
+            if ($order->bonusTransactions()->exists()) {
+                if ($order->payment_type !== 'online' || ! $order->store || ($order->payment_id && $order->payment_id !== $paymentId)) {
+                    return response()->json(['error' => 'Payment does not match order'], 422);
+                }
+                $verified = $this->yooKassaService->getPayment($paymentId, $order->store);
+                if (! $verified || $verified->getStatus() !== $status ||
+                    (int) round((float) $verified->getAmount()->getValue() * 100) !== (int) round((float) $order->total * 100) ||
+                    $verified->getAmount()->getCurrency() !== 'RUB' || (string) $verified->getMetadata()?->order_id !== (string) $order->id) {
+                    return response()->json(['error' => 'Payment could not be verified'], 503);
+                }
+            }
+
             // Обрабатываем события от Юкассы
             switch ($event) {
                 case 'payment.succeeded':
-                    $order->update([
-                        'payment_status' => 'succeeded',
-                        'status' => 'processing',
-                    ]);
+                    if (! $this->confirmOnlinePayment($order)) {
+                        break;
+                    }
 
                     // Загружаем связи для писем
                     $order->load(['items', 'user']);
@@ -602,10 +671,9 @@ class OrderController extends Controller
                     break;
 
                 case 'payment.canceled':
-                    $order->update([
-                        'payment_status' => 'cancelled',
-                        'status' => 'cancelled',
-                    ]);
+                    if (! $this->cancelOnlinePayment($order)) {
+                        break;
+                    }
 
                     // Загружаем связи для писем
                     $order->load(['items', 'user']);
@@ -678,6 +746,23 @@ class OrderController extends Controller
                 return response()->json(['error' => 'Order not found'], 404);
             }
 
+            if ($order->bonusTransactions()->exists()) {
+                if ($order->payment_type !== 'yandex_pay' || ! $order->store) {
+                    return response()->json(['error' => 'Payment does not match order'], 422);
+                }
+
+                $verified = $this->yandexPayService->getOrder($order->order_number, $order->store);
+                $remote = $verified['order'] ?? $verified;
+                if (! $remote || (string) ($remote['orderId'] ?? '') !== $order->order_number ||
+                    (int) round((float) data_get($remote, 'cart.total.amount', 0) * 100) !== (int) round((float) $order->total * 100)) {
+                    return response()->json(['error' => 'Payment could not be verified'], 503);
+                }
+
+                $this->handleYandexPayOrderStatusUpdate($order, $remote['paymentStatus'] ?? null, $notification);
+
+                return response()->json(['status' => 'success']);
+            }
+
             // Обрабатываем события
             if ($event === 'ORDER_STATUS_UPDATED') {
                 $this->handleYandexPayOrderStatusUpdate($order, $paymentStatus, $notification);
@@ -699,6 +784,35 @@ class OrderController extends Controller
         }
     }
 
+    private function cancelOnlinePayment(Order $order, bool $pendingOnly = true): bool
+    {
+        if (! $order->cancelPayment($pendingOnly)) {
+            return false;
+        }
+
+        $order->refresh();
+
+        return true;
+    }
+
+    private function confirmOnlinePayment(Order $order): bool
+    {
+        return DB::transaction(function () use ($order): bool {
+            $current = Order::query()->lockForUpdate()->findOrFail($order->id);
+            if ($current->payment_status === 'succeeded' || $current->status === 'cancelled') {
+                return false;
+            }
+
+            $current->update([
+                'payment_status' => 'succeeded',
+                'status' => $current->status === 'new' ? 'processing' : $current->status,
+            ]);
+            $order->refresh();
+
+            return true;
+        }, attempts: 3);
+    }
+
     /**
      * Обработка изменения статуса заказа в Yandex Pay
      */
@@ -708,11 +822,7 @@ class OrderController extends Controller
             case 'AUTHORIZED':
             case 'CAPTURED':
                 // Платёж успешен
-                if ($order->payment_status !== 'succeeded') {
-                    $order->update([
-                        'payment_status' => 'succeeded',
-                        'status' => 'processing',
-                    ]);
+                if ($this->confirmOnlinePayment($order)) {
 
                     $order->load(['items', 'user', 'store']);
 
@@ -766,11 +876,8 @@ class OrderController extends Controller
             case 'DECLINED':
             case 'CANCELLED':
                 // Платёж не прошел
-                if ($order->payment_status !== 'failed') {
-                    $order->update([
-                        'payment_status' => 'cancelled',
-                        'status' => 'cancelled',
-                    ]);
+                if ($this->cancelOnlinePayment($order)) {
+                    $this->telegramService->sendOrderCancelledNotification($order);
 
                     // Email уведомление об отмене
                     if ($order->user && $order->user->email) {
@@ -819,11 +926,7 @@ class OrderController extends Controller
 
         // Обработка подтверждения авторизации
         if ($operationType === 'AUTHORIZE' && $operationStatus === 'SUCCESS') {
-            if ($order->payment_status !== 'succeeded') {
-                $order->update([
-                    'payment_status' => 'succeeded',
-                    'status' => 'processing',
-                ]);
+            if ($this->confirmOnlinePayment($order)) {
 
                 $order->load(['items', 'user', 'store']);
 
@@ -857,12 +960,7 @@ class OrderController extends Controller
      */
     private function handleYandexPayRefund(Order $order, array $notification): void
     {
-        if ($order->payment_status !== 'cancelled') {
-            $order->update([
-                'payment_status' => 'cancelled',
-                'status' => 'cancelled',
-            ]);
-
+        if ($this->cancelOnlinePayment($order, pendingOnly: false)) {
             $order->load(['items', 'user', 'store']);
 
             $this->telegramService->sendOrderCancelledNotification($order);

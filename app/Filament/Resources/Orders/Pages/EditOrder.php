@@ -38,7 +38,9 @@ class EditOrder extends EditRecord
 
     protected function afterSave(): void
     {
-        $this->recalculateOrderTotals();
+        if (! $this->record->hasBonusPricing()) {
+            $this->recalculateOrderTotals();
+        }
     }
 
     protected function recalculateOrderTotals(): void

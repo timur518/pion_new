@@ -30,16 +30,21 @@ class AuthController extends Controller
      */
     public function register(RegisterRequest $request, TelegramService $telegramService): JsonResponse
     {
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'phone' => $request->phone,
-            'password' => Hash::make($request->password),
-            'city_id' => $request->city_id,
-        ]);
+        $user = \Illuminate\Support\Facades\DB::transaction(function () use ($request): User {
+            $user = User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'phone' => $request->phone,
+                'password' => Hash::make($request->password),
+                'city_id' => $request->city_id,
+            ]);
 
-        // Назначаем роль customer по умолчанию
-        $user->assignRole('customer');
+            // Назначаем роль customer по умолчанию
+            $user->assignRole('customer');
+            app(\App\Services\BonusService::class)->grantWelcome($user);
+
+            return $user->refresh();
+        });
 
         // Отправляем уведомление в Telegram о новой регистрации
         $telegramService->sendNewUserRegistrationNotification($user);

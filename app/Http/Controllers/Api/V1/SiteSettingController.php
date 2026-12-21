@@ -33,6 +33,7 @@ class SiteSettingController extends Controller
             'success' => true,
             'data' => [
                 // Общие настройки
+                'bonus_enabled' => (bool) ($settings->bonus_settings['enabled'] ?? false),
                 'site_brand' => $settings->site_brand,
                 'site_domain' => $settings->site_domain,
 
@@ -67,6 +68,7 @@ class SiteSettingController extends Controller
     private function getDefaultSettings(): array
     {
         return [
+            'bonus_enabled' => false,
             'site_brand' => null,
             'site_domain' => null,
             'appearance' => [

@@ -34,6 +34,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/articles/{slug}', [ArticleController::class, 'show']);
 
     // Валидация корзины (проверка активности товаров и принадлежности городу)
+    Route::post('/bonuses/quote', [OrderController::class, 'bonusQuote']);
     Route::post('/cart/validate', [CartController::class, 'validate']);
 
     // Промокоды

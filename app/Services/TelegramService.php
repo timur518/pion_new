@@ -89,6 +89,26 @@ class TelegramService
         }
     }
 
+    private function formatOrderBonuses(Order $order): string
+    {
+        $summary = app(BonusService::class)->orderSummary($order);
+        $lines = array_map(static function (array $entry): string {
+            $label = match ([$entry['operation'], $entry['status']]) {
+                ['debit', 'pending'] => 'Зарезервировано к списанию',
+                ['debit', 'approved'] => 'Списано',
+                ['debit', 'cancelled'] => $entry['reversal_delta'] > 0 ? 'Возвращено' : 'Резерв снят',
+                ['credit', 'pending'] => 'Ожидает начисления',
+                ['credit', 'approved'] => 'Начислено',
+                default => $entry['reversal_delta'] < 0 ? 'Отозвано' : 'Начисление отменено',
+            };
+            $points = $entry['reversal_delta'] ? abs($entry['reversal_delta']) : $entry['points'];
+
+            return "{$label}: {$points} балл.";
+        }, $summary);
+
+        return $lines === [] ? '' : "\n🎁 <b>Бонусы</b>\n" . implode("\n", $lines);
+    }
+
     /**
      * Форматировать сообщение о новом заказе
      *
@@ -128,7 +148,7 @@ class TelegramService
             $order->delivery_time ?? 'Не указано',
             $paymentStatus,
             number_format($order->total, 2, '.', ' ')
-        );
+        ) . $this->formatOrderBonuses($order);
     }
 
     /**
@@ -141,7 +161,6 @@ class TelegramService
     {
         return sprintf(
             "❌ <b>Заказ #%s отменён</b>\n\n" .
-            "⚠️ <b>Причина:</b> Истёк срок оплаты\n\n" .
             "👤 <b>Заказчик:</b> %s\n" .
             "📞 <b>Телефон:</b> %s\n" .
             "🏙 <b>Город:</b> %s\n" .
@@ -151,7 +170,7 @@ class TelegramService
             $order->user?->phone ?? 'Не указан',
             $order->city?->name ?? 'Не указан',
             number_format($order->total, 2, '.', ' ')
-        );
+        ) . $this->formatOrderBonuses($order);
     }
 
     /**
@@ -283,7 +302,7 @@ class TelegramService
         $message = sprintf(
             "🛒 <b>Создан заказ клиента №%s.</b>\nОжидаем оплату.",
             $order->order_number
-        );
+        ) . $this->formatOrderBonuses($order);
 
         $keyboard = [
             [
