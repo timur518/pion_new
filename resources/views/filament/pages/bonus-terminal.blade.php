@@ -261,13 +261,9 @@
                             <p class="bonus-terminal__purchase">
                                 Сумма покупки <strong>{{ number_format($result['purchase_kopecks'] / 100, 2, ',', ' ') }} ₽</strong>
                             </p>
-                            <p class="bonus-terminal__hint">
-                                @if ($result['enabled'])
-                                    Точный лимит списания зависит от состава чека.
-                                @else
-                                    Бонусная система выключена.
-                                @endif
-                            </p>
+                            @if ($result['enabled'])
+                                <p class="bonus-terminal__hint">Точный лимит списания зависит от состава чека.</p>
+                            @endif
                         </div>
                     </section>
                 @endif

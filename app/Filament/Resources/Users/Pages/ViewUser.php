@@ -3,10 +3,12 @@
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Filament\Resources\Users\Pages\Concerns\ManagesBonusBalance;
+use App\Filament\Resources\Users\RelationManagers\OrdersRelationManager;
 use App\Filament\Resources\Users\UserResource;
 use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Livewire;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
@@ -45,6 +47,12 @@ class ViewUser extends ViewRecord
                             ]),
                         $this->bonusBalanceSection(),
                     ]),
+                Livewire::make(OrdersRelationManager::class, fn (): array => [
+                    'ownerRecord' => $this->getRecord(),
+                    'pageClass' => static::class,
+                ])
+                    ->key('user-order-history')
+                    ->visible(fn (): bool => OrdersRelationManager::canViewForRecord($this->getRecord(), static::class)),
             ]);
     }
 }

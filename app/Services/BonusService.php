@@ -90,7 +90,6 @@ class BonusService
                 return $existing;
             }
 
-            $this->requireEnabled();
             $transaction = $user->bonusTransactions()->create([
                 'actor_id' => $actor->id,
                 'operation' => $points > 0 ? BonusOperation::ManualCredit : BonusOperation::ManualDebit,
@@ -235,13 +234,6 @@ class BonusService
         $basisPoints = (int) round((float) $percent * 100);
 
         return intdiv($kopecks * $basisPoints, 1_000_000);
-    }
-
-    private function requireEnabled(): void
-    {
-        if (! $this->settings()['enabled']) {
-            throw ValidationException::withMessages(['points' => 'Бонусная система выключена.']);
-        }
     }
 
     private function withLockedUser(int $userId, Closure $operation): mixed

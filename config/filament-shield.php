@@ -23,7 +23,7 @@ return [
             'pages' => true,
             'widgets' => true,
             'resources' => true,
-            'custom_permissions' => false,
+            'custom_permissions' => true,
         ],
     ],
 
@@ -228,7 +228,10 @@ return [
     |
     */
 
-    'custom_permissions' => [],
+    'custom_permissions' => [
+        \App\Policies\UserPolicy::CREDIT_BONUS => 'Начисление бонусов пользователям',
+        \App\Policies\UserPolicy::DEBIT_BONUS => 'Списание бонусов у пользователей',
+    ],
 
     /*
     |--------------------------------------------------------------------------

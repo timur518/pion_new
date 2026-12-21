@@ -8,6 +8,10 @@ use Illuminate\Auth\Access\HandlesAuthorization;
 class UserPolicy
 {
     use HandlesAuthorization;
+
+    public const CREDIT_BONUS = 'CreditUserBonus';
+
+    public const DEBIT_BONUS = 'DebitUserBonus';
     
     public function viewAny(AuthUser $authUser): bool
     {

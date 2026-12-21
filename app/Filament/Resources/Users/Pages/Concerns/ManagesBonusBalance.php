@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Users\Pages\Concerns;
 use App\Filament\RelationManagers\BonusTransactionsRelationManager;
 use App\Filament\Resources\Users\UserResource;
 use App\Services\BonusService;
+use App\Policies\UserPolicy;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Textarea;
@@ -27,8 +28,6 @@ trait ManagesBonusBalance
                     ->viewData(fn (): array => [
                         'balance' => (int) $this->getRecord()->bonus_balance,
                         'available' => app(BonusService::class)->availableBalance($this->getRecord()),
-                        'enabled' => app(BonusService::class)->settings()['enabled'],
-                        'canEdit' => UserResource::canEdit($this->getRecord()),
                         'orderCount' => $showOrderCount ? $this->getRecord()->orders()->count() : null,
                     ]),
             ])
@@ -40,13 +39,14 @@ trait ManagesBonusBalance
 
     private function bonusAdjustmentAction(bool $credit): Action
     {
+        $permission = $credit ? UserPolicy::CREDIT_BONUS : UserPolicy::DEBIT_BONUS;
+
         return Action::make($credit ? 'credit_bonus_points' : 'debit_bonus_points')
             ->label($credit ? 'Начислить баллы' : 'Списать баллы')
             ->icon($credit ? 'heroicon-o-plus' : 'heroicon-o-minus')
             ->color($credit ? 'primary' : 'gray')
             ->button()
-            ->authorize(fn (): bool => UserResource::canEdit($this->getRecord()))
-            ->disabled(fn (): bool => ! app(BonusService::class)->settings()['enabled'])
+            ->authorize(fn (): bool => auth()->user()?->can($permission) ?? false)
             ->modalHeading($credit ? 'Начисление бонусных баллов' : 'Списание бонусных баллов')
             ->modalSubmitActionLabel($credit ? 'Начислить' : 'Списать')
             ->schema([
@@ -57,11 +57,13 @@ trait ManagesBonusBalance
                     ->helperText('Причина появится в истории бонусных операций.'),
                 Hidden::make('request_id')->default(fn (): string => (string) Str::uuid())->rule('uuid')->required(),
             ])
-            ->action(function (array $data, Action $action) use ($credit): void {
-                $customer = UserResource::getEloquentQuery()->findOrFail($this->getRecord()->getKey());
-                abort_unless(UserResource::canEdit($customer), 403);
-
+            ->action(function (array $data, Action $action) use ($credit, $permission): void {
                 $actor = auth()->user();
+                abort_unless($actor?->can($permission), 403);
+
+                $customer = UserResource::getEloquentQuery()->findOrFail($this->getRecord()->getKey());
+                abort_unless(UserResource::canView($customer) || UserResource::canEdit($customer), 403);
+
                 $key = "manual:{$customer->id}:{$actor->id}:{$data['request_id']}";
 
                 try {

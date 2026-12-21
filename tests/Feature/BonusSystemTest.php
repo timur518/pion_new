@@ -7,15 +7,18 @@ use App\Filament\Pages\BonusSettings;
 use App\Filament\Pages\BonusTerminal;
 use App\Filament\Pages\SiteSettings;
 use App\Filament\RelationManagers\BonusTransactionsRelationManager;
+use App\Filament\Resources\Orders\OrderResource;
 use App\Filament\Resources\Orders\Pages\ViewOrder;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Resources\Users\Pages\ViewUser;
+use App\Filament\Resources\Users\RelationManagers\OrdersRelationManager;
 use App\Filament\Resources\Users\Widgets\BonusOverview;
 use App\Models\City;
 use App\Models\Order;
 use App\Models\SiteSetting;
 use App\Models\User;
+use App\Policies\UserPolicy;
 use App\Services\BonusService;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
 use Filament\Actions\Testing\TestAction;
@@ -217,10 +220,11 @@ class BonusSystemTest extends TestCase
         $settings->update(['bonus_settings' => ['enabled' => false]]);
         $credit = TestAction::make('credit_bonus_points')->schemaComponent('user_bonus', 'content');
         Livewire::test(EditUser::class, ['record' => $customer->id])
-            ->assertSee('Бонусная система выключена.')
-            ->assertActionDisabled($credit);
+            ->assertDontSee('Бонусная система выключена.')
+            ->assertActionDoesNotExist($credit);
+        $this->assertSame(0, $customer->fresh()->bonus_balance);
 
-        $settings->update(['bonus_settings' => ['enabled' => true]]);
+        $admin->givePermissionTo(Permission::findByName(UserPolicy::CREDIT_BONUS, 'web'));
         Livewire::test(EditUser::class, ['record' => $customer->id])
             ->assertSeeLivewire(BonusTransactionsRelationManager::class)
             ->assertActionEnabled($credit)
@@ -231,9 +235,14 @@ class BonusSystemTest extends TestCase
             ->assertSee('600 Б');
 
         $debit = TestAction::make('debit_bonus_points')->schemaComponent('user_bonus', 'infolist');
+        $admin->revokePermissionTo(UserPolicy::CREDIT_BONUS);
+        $admin->revokePermissionTo('Update:User');
+        $admin->givePermissionTo(Permission::findByName(UserPolicy::DEBIT_BONUS, 'web'));
         Livewire::test(ViewUser::class, ['record' => $customer->id])
             ->assertSeeLivewire(BonusTransactionsRelationManager::class)
             ->assertSee($customer->email)
+            ->assertActionDoesNotExist(TestAction::make('credit_bonus_points')->schemaComponent('user_bonus', 'infolist'))
+            ->assertActionEnabled($debit)
             ->callAction($debit, data: [
                 'points' => 50, 'reason' => 'Корректировка', 'request_id' => '67372d13-bfb1-4087-92ec-dcdc4b0112ba',
             ])
@@ -244,6 +253,22 @@ class BonusSystemTest extends TestCase
         $this->assertCount(2, $customer->bonusTransactions()->get());
 
         $order = Order::create(['order_number' => '101', 'user_id' => $customer->id, 'city_id' => $city->id, 'total' => 1350]);
+        $otherOrder = Order::create(['order_number' => '102', 'user_id' => $admin->id, 'city_id' => $city->id, 'total' => 2000]);
+
+        Livewire::test(ViewUser::class, ['record' => $customer->id])
+            ->assertSeeLivewire(OrdersRelationManager::class);
+        Livewire::test(OrdersRelationManager::class, ['ownerRecord' => $customer, 'pageClass' => ViewUser::class])
+            ->assertCanSeeTableRecords([$order])
+            ->assertCanNotSeeTableRecords([$otherOrder])
+            ->assertSee(OrderResource::getUrl('view', ['record' => $order]), escape: false)
+            ->assertSee('target="_blank"', escape: false);
+
+        $admin->revokePermissionTo('View:Order');
+        Livewire::test(ViewUser::class, ['record' => $customer->id])
+            ->assertDontSee('История заказов');
+        $admin->givePermissionTo('View:Order');
+
+        $settings->update(['bonus_settings' => ['enabled' => true]]);
         Livewire::test(BonusTerminal::class)
             ->fillForm(['phone' => '+7 960 555 22 11', 'amount' => '1000.00'])
             ->call('checkBalance')

@@ -127,19 +127,5 @@
         .user-profile-contacts a:hover {
             text-decoration: underline;
         }
-
-        .user-profile-message {
-            margin-top: .75rem;
-            padding: .65rem .8rem;
-            border-inline-start: 3px solid var(--profile-pink);
-            border-radius: .35rem;
-            background: var(--profile-soft);
-            font-size: .85rem;
-        }
-
-        .user-profile-message a {
-            font-weight: 650;
-            text-decoration: underline;
-        }
     </style>
 @endonce

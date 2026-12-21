@@ -8,7 +8,7 @@
         </div>
         <div class="user-profile-metric">
             <dt>Доступно к списанию</dt>
-            <dd>{{ number_format($enabled ? $available : 0, 0, ',', ' ') }} Б</dd>
+            <dd>{{ number_format($available, 0, ',', ' ') }} Б</dd>
         </div>
         @if ($orderCount !== null)
             <div class="user-profile-metric">
@@ -17,15 +17,4 @@
             </div>
         @endif
     </dl>
-
-    @if (! $enabled)
-        <p class="user-profile-message">
-            Бонусная система выключена.
-            @if ($canEdit && \App\Filament\Pages\BonusSettings::canAccess())
-                <a href="{{ \App\Filament\Pages\BonusSettings::getUrl() }}">Открыть настройки</a>
-            @endif
-        </p>
-    @elseif (! $canEdit)
-        <p class="user-profile-message">Для начисления и списания нужно право редактирования пользователя.</p>
-    @endif
 </div>
