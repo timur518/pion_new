@@ -16,4 +16,13 @@ enum BonusTransactionStatus: string
             self::Cancelled => 'Отменено',
         };
     }
+
+    public function color(): string
+    {
+        return match ($this) {
+            self::Pending => 'warning',
+            self::Approved => 'success',
+            self::Cancelled => 'danger',
+        };
+    }
 }

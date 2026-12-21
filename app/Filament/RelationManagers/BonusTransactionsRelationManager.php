@@ -40,7 +40,8 @@ class BonusTransactionsRelationManager extends RelationManager
                 TextColumn::make('store.address')->label('Локация')->placeholder('—'),
                 TextColumn::make('actor.name')->label('Администратор')->placeholder('—'),
                 TextColumn::make('status')->label('Статус')->badge()
-                    ->formatStateUsing(fn (BonusTransactionStatus $state): string => $state->label()),
+                    ->formatStateUsing(fn (BonusTransactionStatus $state): string => $state->label())
+                    ->color(fn (BonusTransactionStatus $state): string => $state->color()),
                 TextColumn::make('reversal_delta')->label('Возврат / отзыв')->placeholder('—')
                     ->formatStateUsing(fn (int $state): string => $state === 0 ? '—' : (string) $state),
                 TextColumn::make('created_at')->label('Дата и время')->dateTime('d.m.Y H:i:s'),
