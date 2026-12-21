@@ -2083,7 +2083,7 @@ body {
     margin: 10px auto;
     padding: 8px 14px;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--brand-blue) 36%, white);
+    background: var(--brand-blue);
     color: #222222;
     font-size: 12px;
     font-weight: 400;
