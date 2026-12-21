@@ -169,6 +169,13 @@
 }
 
 /* Состояние загрузки кнопки оформления заказа */
+.checkout-submit-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
 .checkout-submit-loading {
     display: flex;
     align-items: center;

@@ -1406,12 +1406,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                         )}
                                         <div className="checkout-total-row checkout-total-final">
                                             <span>Итого:</span>
-                                            <div className="cart-total-amount">
-                                                <span>{total.toLocaleString('ru-RU')} ₽</span>
-                                                {earnedPoints > 0 && (
-                                                    <span className="product-bonus-badge product-bonus-badge--modal">+{formatPoints(earnedPoints)} Б</span>
-                                                )}
-                                            </div>
+                                            <span>{total.toLocaleString('ru-RU')} ₽</span>
                                         </div>
                                     </div>
 
@@ -1424,7 +1419,12 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                 Оформляем...
                                             </span>
                                         ) : (
-                                            'Оформить заказ'
+                                            <span className="checkout-submit-label">
+                                                Оформить заказ
+                                                {earnedPoints > 0 && (
+                                                    <span className="product-bonus-badge product-bonus-badge--modal">+{formatPoints(earnedPoints)} Б</span>
+                                                )}
+                                            </span>
                                         )}
                                     </button>
 
