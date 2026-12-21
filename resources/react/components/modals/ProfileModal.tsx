@@ -10,6 +10,7 @@ import { useSettings } from '@/contexts/SettingsContext';
 import { LuWallet } from 'react-icons/lu';
 import { Telegram } from '@/components/icons';
 import { ProfileSectionSkeleton } from './profile-sections';
+import { OrderDetailSkeleton, ProfileHomeSkeleton } from './profile-sections/ProfilePopupSkeletons';
 import { PublicOfferModal, PrivacyPolicyModal, CookiePolicyModal, DataProcessingConsentModal, DeliveryPaymentModal } from './legal-modals';
 import maxIcon from '/public/images/icons/max.svg';
 import inprocessIcon from '/public/images/icons/inprocess.svg';
@@ -231,7 +232,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, initialOrd
 
     // Показываем скелетон только во время обновления данных
     const isLoading = isRefreshing && !hasLoadedOnce;
-    const bonusBalance = isOpen && bonusDataReady && !isRefreshing && !settingsLoading && !settingsError && settings?.bonus_enabled === true
+    const showBonuses = !settingsLoading && !settingsError && settings?.bonus_enabled === true;
+    const previewOrder = orders.find(order => order.id === selectedOrderId);
+    const bonusBalance = isOpen && bonusDataReady && !isRefreshing && showBonuses
         ? user?.bonuses?.balance
         : undefined;
 
@@ -245,7 +248,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, initialOrd
                 {currentSection === 'main' && (
                     <>
                         {isLoading ? (
-                            <ProfileSectionSkeleton />
+                            <ProfileHomeSkeleton showBonuses={showBonuses && user?.bonuses !== undefined} />
                         ) : (
                             <div key="main" className="profile-modal-container hide-scrollbar">
                                 {/* 1. Шапка: Имя и крестик */}
@@ -481,10 +484,12 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, initialOrd
                 )}
 
                 {currentSection === 'order-detail' && selectedOrderId && (
-                    <Suspense fallback={<div key="skeleton-detail"><ProfileSectionSkeleton /></div>}>
+                    <Suspense fallback={<OrderDetailSkeleton order={previewOrder} showBonuses={showBonuses} />}>
                         <div key={`order-detail-${selectedOrderId}`}>
                             <OrderDetail
                                 orderId={selectedOrderId}
+                                previewOrder={previewOrder}
+                                showBonuses={showBonuses}
                                 onBack={navigateBack}
                             />
                         </div>

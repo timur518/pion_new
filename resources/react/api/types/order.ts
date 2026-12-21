@@ -6,6 +6,13 @@
 import { BaseModel, Timestamps } from './common';
 import { User } from './auth';
 
+export interface OrderBonusOperation {
+    operation: 'credit' | 'debit';
+    points: number;
+    status: 'pending' | 'approved' | 'cancelled';
+    reversal_delta: number | null;
+}
+
 export interface Order extends BaseModel, Timestamps {
     order_number: string;
     user_id?: number;
@@ -35,6 +42,7 @@ export interface Order extends BaseModel, Timestamps {
     customer_phone?: string | null;
     courier: string | null;
     items: OrderItem[];
+    bonuses?: OrderBonusOperation[];
     user?: User;
     city?: {
         id: number;

@@ -5,9 +5,9 @@
 
 import React from 'react';
 import { useOrder } from '@/hooks';
-import { Order } from '@/api/types';
+import { Order, OrderBonusOperation } from '@/api/types';
 import { Telegram } from '@/components/icons';
-import ProfileSectionSkeleton from './ProfileSectionSkeleton';
+import { OrderDetailSkeleton } from './ProfilePopupSkeletons';
 import inprocessIcon from '/public/images/icons/inprocess.svg';
 import completedIcon from '/public/images/icons/completed.svg';
 import cancelledIcon from '/public/images/icons/cancelled.svg';
@@ -16,15 +16,29 @@ import maxIcon from '/public/images/icons/max.svg';
 
 interface OrderDetailProps {
     orderId: number;
+    previewOrder?: Order;
+    showBonuses: boolean;
     onBack: () => void;
 }
 
-const OrderDetail: React.FC<OrderDetailProps> = ({ orderId, onBack }) => {
+const formatRubles = (value: string | number) => `${Number(value).toLocaleString('ru-RU')} ₽`;
+
+const bonusLabel = ({ operation, status }: OrderBonusOperation): string => {
+    if (operation === 'credit') {
+        if (status === 'pending') return 'Начислится бонусов';
+        return status === 'approved' ? 'Начислено бонусов' : 'Отозвано бонусов';
+    }
+
+    if (status === 'pending') return 'Зарезервировано бонусов';
+    return status === 'approved' ? 'Списано бонусов' : 'Возвращено бонусов';
+};
+
+const OrderDetail: React.FC<OrderDetailProps> = ({ orderId, previewOrder, showBonuses, onBack }) => {
     const { order, loading, error } = useOrder(orderId);
 
     // Показываем скелетон во время загрузки
     if (loading) {
-        return <ProfileSectionSkeleton />;
+        return <OrderDetailSkeleton order={previewOrder} showBonuses={showBonuses} />;
     }
 
     const getStatusText = (status: Order['status']) => {
@@ -63,10 +77,6 @@ const OrderDetail: React.FC<OrderDetailProps> = ({ orderId, onBack }) => {
         } else {
             return inprocessIcon;
         }
-    };
-
-    const isInProgress = (status: Order['status']) => {
-        return ['new', 'processing', 'assembling', 'awaiting_delivery', 'delivering'].includes(status);
     };
 
     const getDeliveryTypeText = (deliveryType: Order['delivery_type']) => {
@@ -212,7 +222,7 @@ const OrderDetail: React.FC<OrderDetailProps> = ({ orderId, onBack }) => {
                                                 </div>
                                             </div>
                                             <div className="order-detail-item-price">
-                                                {parseFloat(item.total).toLocaleString('ru-RU')} р
+                                                {formatRubles(item.total)}
                                             </div>
                                         </div>
                                         {index < order.items.length - 1 && (
@@ -226,17 +236,32 @@ const OrderDetail: React.FC<OrderDetailProps> = ({ orderId, onBack }) => {
                             <div className="order-detail-totals">
                                 <div className="order-detail-total-row">
                                     <span>Доставка:</span>
-                                    <span>{parseFloat(order.delivery_cost).toLocaleString('ru-RU')} р</span>
+                                    <span>{formatRubles(order.delivery_cost)}</span>
                                 </div>
                                 {parseFloat(order.discount) > 0 && (
                                     <div className="order-detail-total-row">
                                         <span>Скидка:</span>
-                                        <span>{parseFloat(order.discount).toLocaleString('ru-RU')} р</span>
+                                        <span>{formatRubles(order.discount)}</span>
                                     </div>
                                 )}
+                                {showBonuses && [...(order.bonuses ?? [])]
+                                    .sort((a, b) => a.operation.localeCompare(b.operation))
+                                    .map(operation => {
+                                        const points = operation.status === 'cancelled'
+                                            ? Math.abs(operation.reversal_delta ?? 0)
+                                            : operation.points;
+                                        if (points === 0) return null;
+
+                                        return (
+                                            <div key={operation.operation} className="order-detail-total-row">
+                                                <span>{bonusLabel(operation)}:</span>
+                                                <span>{points.toLocaleString('ru-RU')} Б</span>
+                                            </div>
+                                        );
+                                    })}
                                 <div className="order-detail-total-row order-detail-total-final">
                                     <span>Итого:</span>
-                                    <span>{parseFloat(order.total).toLocaleString('ru-RU')} р</span>
+                                    <span>{formatRubles(order.total)}</span>
                                 </div>
                             </div>
                         </div>

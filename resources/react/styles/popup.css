@@ -4381,3 +4381,43 @@
         animation: slideInFromBottom 0.3s ease forwards;
     }
 }
+
+.profile-popup-skeleton-shape {
+    max-width: 100%;
+    flex-shrink: 0;
+    border-radius: 6px;
+    background: #eaeef2;
+    animation: skeleton-loading 1.5s infinite;
+}
+
+.profile-popup-skeleton-shape.profile-modal-bonus-icon {
+    border-radius: 14px;
+}
+
+.profile-popup-skeleton-shape.order-detail-status-badge {
+    border-radius: 50%;
+}
+
+.profile-popup-skeleton-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.profile-popup-skeleton-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.profile-popup-skeleton-centered {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .profile-popup-skeleton-shape {
+        animation: none;
+    }
+}
