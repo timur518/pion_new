@@ -3,7 +3,6 @@
         .user-profile-panel {
             --profile-ink: #253044;
             --profile-muted: #566476;
-            --profile-blue: #bcd5f0;
             --profile-red: #bd172e;
             --profile-soft: #f3f8fd;
             --profile-line: #e3ebf4;
@@ -38,7 +37,7 @@
             height: 3rem;
             place-items: center;
             border-radius: 1rem;
-            background: var(--profile-blue);
+            background: var(--brand-blue);
             color: #233750;
             font-weight: 750;
         }
@@ -76,8 +75,8 @@
         }
 
         .user-profile-metric--balance {
-            border-color: var(--profile-blue);
-            background: var(--profile-blue);
+            border-color: var(--brand-blue);
+            background: var(--brand-blue);
             color: #233750;
         }
 

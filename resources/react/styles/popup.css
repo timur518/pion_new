@@ -1073,7 +1073,7 @@
     height: 42px;
     place-items: center;
     border-radius: 14px;
-    background: #bcd5f0;
+    background: var(--brand-blue);
     color: #fff;
 }
 

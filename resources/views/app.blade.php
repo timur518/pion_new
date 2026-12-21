@@ -28,6 +28,8 @@
         {!! $settings->custom_head_scripts !!}
     @endif
 
+    @include('shared.brand-colors')
+
     {{-- ВАЖНО: преамбула для React Fast Refresh --}}
      @viteReactRefresh
 

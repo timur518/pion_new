@@ -117,6 +117,10 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
+                fn () => view('shared.brand-colors'),
+            )
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
                 fn () => new \Illuminate\Support\HtmlString('
                     <style>
                         .overdue-order-row {

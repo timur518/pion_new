@@ -2,7 +2,6 @@
     <div class="bonus-terminal">
         <style>
             .bonus-terminal {
-                --terminal-blue: #bcd5f0;
                 --terminal-pink: #e83365;
                 --terminal-red: #bd172e;
                 --terminal-surface: #fff;
@@ -23,7 +22,7 @@
             .dark .bonus-terminal {
                 --terminal-surface: #1d232b;
                 --terminal-text: #f5f8fc;
-                --terminal-muted: var(--terminal-blue);
+                --terminal-muted: var(--brand-blue);
                 --terminal-line: #394858;
                 --terminal-accent: #ffacc3;
                 --terminal-tint: #47232f;
@@ -154,8 +153,8 @@
             }
 
             .bonus-terminal__metric--spend {
-                border-color: var(--terminal-blue);
-                background: var(--terminal-blue);
+                border-color: var(--brand-blue);
+                background: var(--brand-blue);
                 color: #21374f;
             }
 
