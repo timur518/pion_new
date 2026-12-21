@@ -38,10 +38,26 @@ class BonusTerminal extends Page
     public function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('phone')->label('Телефон покупателя')->tel()->maxLength(30)->required(),
-            TextInput::make('amount')->label('Сумма покупки')->suffix('₽')->numeric()->step(0.01)
-                ->minValue(0)->maxValue(99999999.99)->rule('decimal:0,2')->required(),
-        ])->columns(2)->statePath('data');
+            TextInput::make('phone')
+                ->label('Телефон покупателя')
+                ->placeholder('+7 (___) ___-__-__')
+                ->prefixIcon('heroicon-o-phone')
+                ->autocomplete('tel')
+                ->tel()
+                ->maxLength(30)
+                ->required(),
+            TextInput::make('amount')
+                ->label('Сумма покупки')
+                ->placeholder('0,00')
+                ->suffix('₽')
+                ->inputMode('decimal')
+                ->numeric()
+                ->step(0.01)
+                ->minValue(0)
+                ->maxValue(99999999.99)
+                ->rule('decimal:0,2')
+                ->required(),
+        ])->columns(1)->statePath('data');
     }
 
     public function checkBalance(BonusService $bonuses): void
@@ -70,6 +86,7 @@ class BonusTerminal extends Page
             $this->result = [
                 'name' => $customer->name,
                 'balance' => $customer->bonus_balance,
+                'purchase_kopecks' => $kopecks,
                 'limit' => $bonuses->spendingLimit($customer, $kopecks, max(0, $kopecks - 100)),
                 'enabled' => $bonuses->settings()['enabled'],
             ];

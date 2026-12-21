@@ -1,23 +1,241 @@
 <x-filament-panels::page>
-    <x-filament::section>
-        <form wire:submit="checkBalance" class="space-y-4">
-            {{ $this->form }}
-            <x-filament::button type="submit">Проверить баланс</x-filament::button>
-        </form>
-    </x-filament::section>
+    <div class="bonus-terminal">
+        <style>
+            .bonus-terminal {
+                --terminal-surface: #fff;
+                --terminal-text: #241e26;
+                --terminal-muted: #64596a;
+                --terminal-line: #eee5ee;
+                --terminal-accent: #842957;
+                --terminal-tint: #faedf4;
+                display: grid;
+                gap: 1rem;
+                width: min(100%, 28rem);
+                min-width: 0;
+                margin-inline: auto;
+                color: var(--terminal-text);
+            }
 
-    @if ($customerNotFound)
-        <x-filament::section>Покупатель с таким номером не найден.</x-filament::section>
-    @elseif ($result)
-        <x-filament::section>
-            <x-slot name="heading">{{ $result['name'] }}</x-slot>
-            <p>Бонусный баланс — <strong>{{ $result['balance'] }} баллов</strong></p>
-            <p>Доступно к списанию — <strong>{{ $result['limit'] }} баллов</strong></p>
-            @if (! $result['enabled'])
-                <p>Бонусная система выключена.</p>
-            @else
-                <p>Лимит рассчитан по сумме покупки. Точная скидка зависит от состава чека.</p>
-            @endif
-        </x-filament::section>
-    @endif
+            .dark .bonus-terminal {
+                --terminal-surface: #211b24;
+                --terminal-text: #faf2f8;
+                --terminal-muted: #cbbdce;
+                --terminal-line: #413444;
+                --terminal-accent: #f0aed1;
+                --terminal-tint: #392434;
+            }
+
+            .bonus-terminal__search,
+            .bonus-terminal__notice {
+                display: grid;
+                gap: 1rem;
+                min-width: 0;
+                padding: clamp(1rem, 5vw, 1.5rem);
+                border: 1px solid var(--terminal-line);
+                border-radius: 1.25rem;
+                background: var(--terminal-surface);
+                box-shadow: 0 8px 26px rgb(52 25 52 / 6%);
+            }
+
+            .bonus-terminal__heading {
+                display: flex;
+                align-items: center;
+                gap: .75rem;
+                min-width: 0;
+            }
+
+            .bonus-terminal__icon {
+                display: grid;
+                flex: 0 0 2.5rem;
+                width: 2.5rem;
+                height: 2.5rem;
+                place-items: center;
+                border-radius: .85rem;
+                background: var(--terminal-tint);
+                color: var(--terminal-accent);
+            }
+
+            .bonus-terminal__icon svg {
+                width: 1.25rem;
+                height: 1.25rem;
+            }
+
+            .bonus-terminal__title {
+                margin: 0;
+                font-size: 1.125rem;
+                font-weight: 650;
+                line-height: 1.3;
+                overflow-wrap: anywhere;
+            }
+
+            .bonus-terminal__hint,
+            .bonus-terminal__purchase {
+                margin: 0;
+                color: var(--terminal-muted);
+                font-size: .875rem;
+                line-height: 1.45;
+            }
+
+            .bonus-terminal__button {
+                width: 100%;
+                min-height: 2.75rem;
+                justify-content: center;
+            }
+
+            .bonus-terminal__card {
+                min-width: 0;
+                overflow: hidden;
+                border: 1px solid var(--terminal-line);
+                border-radius: 1.25rem;
+                background: var(--terminal-surface);
+                box-shadow: 0 8px 26px rgb(52 25 52 / 8%);
+            }
+
+            .bonus-terminal__balance {
+                display: grid;
+                gap: 1rem;
+                min-width: 0;
+                padding: clamp(1rem, 5vw, 1.5rem);
+                background: linear-gradient(145deg, #302036, #612d50);
+                color: #fff6fb;
+            }
+
+            .bonus-terminal__balance .bonus-terminal__icon {
+                background: rgb(255 255 255 / 13%);
+                color: #ffe4f2;
+            }
+
+            .bonus-terminal__metrics {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+                gap: .625rem;
+                margin: 0;
+            }
+
+            .bonus-terminal__metric {
+                display: flex;
+                min-width: 0;
+                flex-direction: column;
+                padding: .8rem;
+                border: 1px solid rgb(255 255 255 / 18%);
+                border-radius: .9rem;
+                background: rgb(255 255 255 / 8%);
+            }
+
+            .bonus-terminal__metric--spend {
+                border-color: #f9dce9;
+                background: #faeaf2;
+                color: #542340;
+            }
+
+            .bonus-terminal__metric dt {
+                flex: 1;
+                font-size: .8rem;
+                line-height: 1.35;
+            }
+
+            .bonus-terminal__metric dd {
+                margin: .35rem 0 0;
+            }
+
+            .bonus-terminal__number {
+                display: block;
+                font-size: clamp(1.45rem, 7vw, 2rem);
+                font-weight: 750;
+                line-height: 1.15;
+                font-variant-numeric: tabular-nums;
+                overflow-wrap: anywhere;
+            }
+
+            .bonus-terminal__unit {
+                display: block;
+                margin-top: .2rem;
+                font-size: .75rem;
+            }
+
+            .bonus-terminal__summary {
+                display: grid;
+                gap: .35rem;
+                padding: .9rem clamp(1rem, 5vw, 1.5rem);
+            }
+
+            .bonus-terminal__purchase strong {
+                color: var(--terminal-text);
+            }
+        </style>
+
+        <form wire:submit="checkBalance" class="bonus-terminal__search" aria-labelledby="bonus-terminal-search">
+            <div class="bonus-terminal__heading">
+                <span class="bonus-terminal__icon" aria-hidden="true">
+                    <x-filament::icon icon="heroicon-o-magnifying-glass" />
+                </span>
+                <h2 class="bonus-terminal__title" id="bonus-terminal-search">Поиск покупателя</h2>
+            </div>
+
+            {{ $this->form }}
+
+            <x-filament::button type="submit" icon="heroicon-o-arrow-right" icon-position="after" class="bonus-terminal__button">
+                Проверить баланс
+            </x-filament::button>
+        </form>
+
+        <div role="status" aria-live="polite">
+            <p class="bonus-terminal__hint" wire:loading.block wire:target="checkBalance">Проверяем баланс…</p>
+
+            <div wire:loading.remove wire:target="checkBalance">
+                @if ($customerNotFound)
+                    <div class="bonus-terminal__notice">
+                        <div class="bonus-terminal__heading">
+                            <span class="bonus-terminal__icon" aria-hidden="true">
+                                <x-filament::icon icon="heroicon-o-user" />
+                            </span>
+                            <h2 class="bonus-terminal__title">Покупатель не найден</h2>
+                        </div>
+                        <p class="bonus-terminal__hint">Проверьте номер телефона и попробуйте ещё раз.</p>
+                    </div>
+                @elseif ($result)
+                    <section class="bonus-terminal__card" aria-labelledby="bonus-terminal-customer">
+                        <div class="bonus-terminal__balance">
+                            <div class="bonus-terminal__heading">
+                                <span class="bonus-terminal__icon" aria-hidden="true">
+                                    <x-filament::icon icon="heroicon-o-user" />
+                                </span>
+                                <h2 class="bonus-terminal__title" id="bonus-terminal-customer">{{ $result['name'] }}</h2>
+                            </div>
+
+                            <dl class="bonus-terminal__metrics">
+                                <div class="bonus-terminal__metric">
+                                    <dt>Бонусный баланс</dt>
+                                    <dd>
+                                        <strong class="bonus-terminal__number">{{ number_format($result['balance'], 0, ',', ' ') }}</strong>
+                                        <span class="bonus-terminal__unit">баллов</span>
+                                    </dd>
+                                </div>
+                                <div class="bonus-terminal__metric bonus-terminal__metric--spend">
+                                    <dt>Доступно к списанию</dt>
+                                    <dd>
+                                        <strong class="bonus-terminal__number">{{ number_format($result['limit'], 0, ',', ' ') }}</strong>
+                                        <span class="bonus-terminal__unit">баллов</span>
+                                    </dd>
+                                </div>
+                            </dl>
+                        </div>
+
+                        <div class="bonus-terminal__summary">
+                            <p class="bonus-terminal__purchase">
+                                Сумма покупки <strong>{{ number_format($result['purchase_kopecks'] / 100, 2, ',', ' ') }} ₽</strong>
+                            </p>
+                            <p class="bonus-terminal__hint">
+                                @if ($result['enabled'])
+                                    Точный лимит списания зависит от состава чека.
+                                @else
+                                    Бонусная система выключена.
+                                @endif
+                            </p>
+                        </div>
+                    </section>
+                @endif
+            </div>
+        </div>
+    </div>
 </x-filament-panels::page>
