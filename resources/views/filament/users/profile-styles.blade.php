@@ -4,7 +4,6 @@
             --profile-ink: #253044;
             --profile-muted: #566476;
             --profile-blue: #bcd5f0;
-            --profile-pink: #e83365;
             --profile-red: #bd172e;
             --profile-soft: #f3f8fd;
             --profile-line: #e3ebf4;
@@ -23,8 +22,6 @@
             flex-wrap: wrap;
             align-items: center;
             gap: 1.25rem 2rem;
-            border-inline-start: 3px solid var(--profile-pink);
-            padding-inline-start: 1rem;
         }
 
         .user-profile-person {
