@@ -35,7 +35,8 @@ class OrdersTable
         return $table
             ->defaultSort('created_at', 'desc')
             ->recordClasses(fn ($record) => match (true) {
-                in_array($record->status, ['processing', 'assembling', 'awaiting_delivery', 'delivering'])
+                $record->payment_type !== PaymentType::OFFLINE_SALE->value
+                    && in_array($record->status, ['processing', 'assembling', 'awaiting_delivery', 'delivering'])
                     && $record->delivery_date
                     && $record->delivery_date->endOfDay()->isPast() => 'overdue-order-row',
                 default => null,

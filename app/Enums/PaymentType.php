@@ -7,6 +7,7 @@ enum PaymentType: string
     case ON_DELIVERY = 'on_delivery';
     case ONLINE = 'online';
     case YANDEX_PAY = 'yandex_pay';
+    case OFFLINE_SALE = 'offline_sale';
 
     public function label(): string
     {
@@ -14,6 +15,7 @@ enum PaymentType: string
             self::ON_DELIVERY => 'При получении',
             self::ONLINE => 'Онлайн оплата',
             self::YANDEX_PAY => 'Яндекс Пэй',
+            self::OFFLINE_SALE => 'Офлайн-продажа',
         };
     }
 

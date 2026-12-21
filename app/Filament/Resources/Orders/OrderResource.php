@@ -44,7 +44,7 @@ class OrderResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        $count = Order::query()
+        $count = Order::query()->withoutOfflineSales()
             ->whereNotIn('status', [OrderStatus::COMPLETED->value, OrderStatus::CANCELLED->value])
             ->count();
 

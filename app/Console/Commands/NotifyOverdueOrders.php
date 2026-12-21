@@ -38,7 +38,8 @@ class NotifyOverdueOrders extends Command
 
         $excludedStatuses = ['new', 'completed', 'cancelled'];
 
-        $overdueOrders = Order::whereNotIn('status', $excludedStatuses)
+        $overdueOrders = Order::query()->withoutOfflineSales()
+            ->whereNotIn('status', $excludedStatuses)
             ->whereNotNull('delivery_date')
             ->where(function ($query) {
                 // Дата доставки уже прошла (вчера или раньше)

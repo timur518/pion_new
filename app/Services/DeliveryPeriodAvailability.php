@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentType;
 use App\Models\Order;
 use App\Models\Store;
 use App\Scopes\CityScope;
@@ -72,11 +73,13 @@ class DeliveryPeriodAvailability
     /** Call inside the transaction that saves a manual order or reschedules it. */
     public function validateManualOrder(Order $order, string $errorField): void
     {
-        if ($order->status === OrderStatus::CANCELLED->value || !$order->store_id || !$order->delivery_date || !$order->delivery_time) {
+        if ($order->payment_type === PaymentType::OFFLINE_SALE->value
+            || $order->status === OrderStatus::CANCELLED->value || !$order->store_id || !$order->delivery_date || !$order->delivery_time) {
             return;
         }
 
         if ($order->exists && !$order->isDirty(['store_id', 'delivery_date', 'delivery_time'])
+            && $order->getOriginal('payment_type') !== PaymentType::OFFLINE_SALE->value
             && $order->getOriginal('status') !== OrderStatus::CANCELLED->value) {
             return;
         }
@@ -93,6 +96,7 @@ class DeliveryPeriodAvailability
 
         return Order::query()
             ->withoutGlobalScope(CityScope::class)
+            ->withoutOfflineSales()
             ->where('store_id', $store->id)
             ->where('delivery_date', '>=', $day->toDateString())
             ->where('delivery_date', '<', $day->addDay()->toDateString())

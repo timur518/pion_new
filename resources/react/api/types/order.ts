@@ -79,7 +79,7 @@ export interface OrderItem extends BaseModel {
 export interface CreateOrderData {
     city_id: number;
     store_id: number;
-    payment_type: PaymentType;
+    payment_type: Exclude<PaymentType, 'offline_sale'>;
     delivery_type: DeliveryType;
     delivery_date: string;
     delivery_time: string;
@@ -124,7 +124,7 @@ export interface OrderItemData {
 }
 
 export type OrderStatus = 'new' | 'processing' | 'assembling' | 'awaiting_delivery' | 'delivering' | 'completed' | 'cancelled';
-export type PaymentType = 'on_delivery' | 'online' | 'yandex_pay';
+export type PaymentType = 'on_delivery' | 'online' | 'yandex_pay' | 'offline_sale';
 export type PaymentStatus = 'pending' | 'succeeded' | 'cancelled';
 export type DeliveryType = 'delivery' | 'pickup';
 
