@@ -76,6 +76,7 @@ class BonusTerminal extends Page
 
         $phone = (new User(['phone' => $data['phone']]))->phone;
         $customer = UserResource::getEloquentQuery()
+            ->withCount('orders')
             ->where('phone', $phone)
             ->whereHas('roles', fn ($query) => $query->where('name', 'customer'))
             ->first();
@@ -85,6 +86,7 @@ class BonusTerminal extends Page
             $kopecks = (int) round((float) $data['amount'] * 100);
             $this->result = [
                 'name' => $customer->name,
+                'orders_count' => $customer->orders_count,
                 'balance' => $customer->bonus_balance,
                 'purchase_kopecks' => $kopecks,
                 'limit' => $bonuses->spendingLimit($customer, $kopecks, max(0, $kopecks - 100)),

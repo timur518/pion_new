@@ -73,6 +73,23 @@
                 overflow-wrap: anywhere;
             }
 
+            .bonus-terminal__orders {
+                flex: 0 0 auto;
+                margin: 0;
+                margin-inline-start: auto;
+                text-align: end;
+                color: var(--terminal-muted);
+                font-size: .75rem;
+                line-height: 1.25;
+            }
+
+            .bonus-terminal__orders strong {
+                display: block;
+                color: var(--terminal-text);
+                font-size: 1rem;
+                font-variant-numeric: tabular-nums;
+            }
+
             .bonus-terminal__hint,
             .bonus-terminal__purchase {
                 margin: 0;
@@ -216,6 +233,10 @@
                                     <x-filament::icon icon="heroicon-o-user" />
                                 </span>
                                 <h2 class="bonus-terminal__title" id="bonus-terminal-customer">{{ $result['name'] }}</h2>
+                                <p class="bonus-terminal__orders">
+                                    Заказов
+                                    <strong>{{ number_format($result['orders_count'], 0, ',', ' ') }}</strong>
+                                </p>
                             </div>
 
                             <dl class="bonus-terminal__metrics">

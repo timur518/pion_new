@@ -230,15 +230,16 @@ class BonusSystemTest extends TestCase
         $this->assertEquals(550, $customer->fresh()->bonus_balance);
         $this->assertCount(2, $customer->bonusTransactions()->get());
 
+        $order = Order::create(['order_number' => '101', 'user_id' => $customer->id, 'city_id' => $city->id, 'total' => 1350]);
         Livewire::test(BonusTerminal::class)
             ->fillForm(['phone' => '+7 960 555 22 11', 'amount' => '1000.00'])
             ->call('checkBalance')
             ->assertHasNoFormErrors()
             ->assertSet('result.balance', 550)
+            ->assertSet('result.orders_count', 1)
             ->assertSet('result.limit', 500);
         $this->assertCount(2, $customer->bonusTransactions()->get());
 
-        $order = Order::create(['order_number' => '101', 'user_id' => $customer->id, 'city_id' => $city->id, 'total' => 1350]);
         Livewire::test(ListUsers::class)
             ->searchTable($customer->email)
             ->sortTable('orders_count')
