@@ -3054,6 +3054,18 @@
     border-top: 1px solid #ededed;
 }
 
+.checkout-bonus-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.checkout-bonus-heading .checkout-bonus-balance {
+    margin: 0;
+    text-align: right;
+}
+
 .checkout-bonus-spend h3 {
     color: #222222;
     font-size: 15px;

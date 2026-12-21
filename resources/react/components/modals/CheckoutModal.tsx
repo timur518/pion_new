@@ -299,7 +299,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
         ((baseBonus.balance ?? 0) > baseBonus.minimum_spend_points || bonusPoints > 0));
     const formatPoints = (points: number) => points.toLocaleString('ru-RU');
     const unavailableReason = !deliveryReadyForBonus
-        ? 'Выберите адрес доставки, чтобы узнать доступное списание.'
+        ? 'ⓘ Сначала выберите адрес доставки'
         : baseBonus?.spending_unavailable_reason;
     const invalidSelection = bonusPoints > 0 && (baseBonus || baseQuoteError) && !confirmedSpend && !isQuotingSpend
         ? (baseQuoteError || spendQuoteError || unavailableReason || (bonusPoints < minimumPoints
@@ -1204,22 +1204,20 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
                                 </>
                             )}
+                            <CollapsibleBlock title="Комментарий к заказу" defaultOpen={true}>
+                                <textarea
+                                    value={comment}
+                                    onChange={(e) => setComment(e.target.value)}
+                                    className="checkout-form-textarea checkout-comment-full"
+                                    placeholder="Добавить комментарий к заказу..."
+                                    rows={3}
+                                />
+                            </CollapsibleBlock>
                         </div>
 
                         {/* Правая колонка */}
                         <div className="checkout-modal-column-right">
-                            {/* Блок 1: Комментарий к заказу */}
-                            <CollapsibleBlock title="Комментарий к заказу" defaultOpen={true}>
-                                    <textarea
-                                        value={comment}
-                                        onChange={(e) => setComment(e.target.value)}
-                                        className="checkout-form-textarea checkout-comment-full"
-                                        placeholder="Добавить комментарий к заказу..."
-                                        rows={3}
-                                    />
-                            </CollapsibleBlock>
-
-                                {/* Блок 2: Промокод */}
+                                {/* Промокод и списание баллов */}
                                 <div className="white-block">
                                     <div className="checkout-promo">
                                         <input
@@ -1268,10 +1266,12 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                     )}
                                     {showSpend && (
                                         <section className="checkout-bonus-spend" aria-labelledby={`${bonusInputId}-title`}>
-                                            <h3 id={`${bonusInputId}-title`}>Списать баллы</h3>
-                                            {baseBonus?.balance !== undefined && (
-                                                <p className="checkout-bonus-balance">Баланс: {formatPoints(baseBonus.balance)} Б</p>
-                                            )}
+                                            <div className="checkout-bonus-heading">
+                                                <h3 id={`${bonusInputId}-title`}>Списать баллы</h3>
+                                                {baseBonus?.balance !== undefined && (
+                                                    <p className="checkout-bonus-balance">Баланс: {formatPoints(baseBonus.balance)} Б</p>
+                                                )}
+                                            </div>
                                             <div className="checkout-bonus-controls">
                                                 <div className="checkout-bonus-field">
                                                     <input
@@ -1298,7 +1298,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                         }}
                                                     />
                                                     <span id={`${bonusInputId}-limit`} className="checkout-bonus-limit">
-                                                        Доступно {formatPoints(maximumPoints)} Б
+                                                        Максимум {formatPoints(maximumPoints)} Б
                                                     </span>
                                                 </div>
                                                 <button
