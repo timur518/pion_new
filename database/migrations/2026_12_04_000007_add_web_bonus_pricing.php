@@ -2,7 +2,6 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -14,8 +13,6 @@ return new class extends Migration
                 $table->unsignedBigInteger('paid_kopecks')->nullable();
             });
         }
-
-        DB::table('personal_access_tokens')->where('name', 'guest_order_token')->delete();
     }
 
     public function down(): void
