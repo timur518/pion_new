@@ -256,10 +256,15 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
     const subtotal = items.reduce((sum, item) => sum + parseFloat(item.price) * item.quantity, 0);
     const deliveryReadyForBonus = !needsDeliveryAddress || (!waitingForDeliveryStore && !isCalculatingDelivery);
+    const waitingForBonusDelivery = needsDeliveryAddress && quoteKey !== null && !deliveryReadyForBonus &&
+        (isCalculatingDelivery || !deliveryMessage);
+    const baseQuoteScope = isOpen && bonusEnabled && selectedCityId !== null
+        ? JSON.stringify([selectedCityId, user?.id ?? null])
+        : null;
     const appliedPromo = promoCodeApplied ? promoCode.trim() : undefined;
     const customerPhone = user?.phone || (customerData.phone.length === 16 ? customerData.phone : undefined);
     const quoteRequest = useMemo<BonusQuoteRequest | null>(() => {
-        if (!isOpen || !bonusEnabled || storesLoading || !selectedCityId || !orderStoreId || items.length === 0) return null;
+        if (!isOpen || !bonusEnabled || storesLoading || waitingForBonusDelivery || !selectedCityId || !orderStoreId || items.length === 0) return null;
 
         return {
             city_id: selectedCityId,
@@ -276,11 +281,18 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
             promo_code: appliedPromo,
             items: items.map(item => ({ product_id: item.id, quantity: item.quantity })),
         };
-    }, [isOpen, bonusEnabled, storesLoading, selectedCityId, orderStoreId, items, deliveryReadyForBonus, deliveryMode,
+    }, [isOpen, bonusEnabled, storesLoading, waitingForBonusDelivery, selectedCityId, orderStoreId, items, deliveryReadyForBonus, deliveryMode,
         clarifyWithRecipient, address, needsDeliveryAddress, latitude, longitude, deliveryStoreId,
         deliveryDate, deliveryTime, customerPhone, appliedPromo, user?.id, bonusRevision]);
 
-    const { quote: baseQuote, error: baseQuoteError } = useBonusQuote(quoteRequest);
+    const { quote: baseQuote, error: baseQuoteError, loading: isQuotingBase, lastQuote: lastBaseQuote } =
+        useBonusQuote(quoteRequest, baseQuoteScope);
+    const visibleBaseQuote = baseQuote ?? lastBaseQuote;
+    const visibleBaseBonus = visibleBaseQuote?.enabled ? visibleBaseQuote : null;
+    const isUpdatingBase = isQuotingBase || waitingForBonusDelivery;
+    const visibleMaximumPoints = (deliveryReadyForBonus || waitingForBonusDelivery) && !baseQuoteError
+        ? visibleBaseBonus?.maximum_spend_points ?? 0
+        : 0;
     const baseBonus = baseQuote?.enabled ? baseQuote : null;
     const bonusPoints = bonusEnabled && selectedBonus && selectedBonus.userId === user?.id ? selectedBonus.points : 0;
     const minimumPoints = Math.max(1, baseBonus?.minimum_spend_points ?? 1);
@@ -291,24 +303,30 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
         return { ...quoteRequest, bonus_points: bonusPoints };
     }, [quoteRequest, baseBonus, bonusPoints, minimumPoints, maximumPoints]);
 
-    const { quote: spendQuote, error: spendQuoteError, loading: isQuotingSpend } = useBonusQuote(spendQuoteRequest);
+    const spendQuoteScope = baseQuoteScope !== null && bonusPoints > 0 ? JSON.stringify([baseQuoteScope, bonusPoints]) : null;
+    const { quote: spendQuote, error: spendQuoteError, loading: isQuotingSpend, lastQuote: lastSpendQuote } =
+        useBonusQuote(spendQuoteRequest, spendQuoteScope);
     const confirmedSpend = spendQuote?.enabled && spendQuote.spent_points === bonusPoints ? spendQuote : null;
-    const activeBonusQuote = bonusPoints > 0 ? confirmedSpend : baseBonus;
-    const earnedPoints = activeBonusQuote?.earned_points ?? 0;
-    const canShowSpend = Boolean(user && baseBonus &&
-        ((baseBonus.balance ?? 0) > baseBonus.minimum_spend_points || bonusPoints > 0));
+    const visibleSpend = confirmedSpend ?? (
+        visibleBaseBonus && !spendQuoteError && (isUpdatingBase || isQuotingSpend) && lastSpendQuote?.enabled
+            ? lastSpendQuote : null
+    );
+    const activeBonusQuote = bonusPoints > 0 ? visibleSpend : visibleBaseBonus;
+    const earnedPoints = baseQuoteError ? 0 : activeBonusQuote?.earned_points ?? 0;
+    const canShowSpend = Boolean(user && visibleBaseBonus &&
+        ((visibleBaseBonus.balance ?? 0) > visibleBaseBonus.minimum_spend_points || bonusPoints > 0));
     const formatPoints = (points: number) => points.toLocaleString('ru-RU');
-    const unavailableReason = !deliveryReadyForBonus
+    const unavailableReason = !deliveryReadyForBonus && !waitingForBonusDelivery
         ? 'ⓘ Сначала выберите адрес доставки'
         : baseBonus?.spending_unavailable_reason;
-    const invalidSelection = bonusPoints > 0 && (baseBonus || baseQuoteError) && !confirmedSpend && !isQuotingSpend
+    const invalidSelection = bonusPoints > 0 && (baseBonus || baseQuoteError) && !confirmedSpend && !isUpdatingBase && !isQuotingSpend
         ? (baseQuoteError || spendQuoteError || unavailableReason || (bonusPoints < minimumPoints
             ? `Минимум для списания — ${formatPoints(minimumPoints)} Б.`
             : `Для этого заказа доступно до ${formatPoints(maximumPoints)} Б. Измените сумму или отмените списание.`))
         : null;
-    const showSpend = canShowSpend || Boolean(user && bonusPoints > 0 && baseQuote?.enabled !== false);
+    const showSpend = canShowSpend || Boolean(user && bonusPoints > 0 && visibleBaseQuote?.enabled !== false);
     const bonusBlocksSubmit = bonusPoints > 0 && !confirmedSpend;
-    const total = deliveryReadyForBonus && activeBonusQuote
+    const total = (deliveryReadyForBonus || waitingForBonusDelivery) && !baseQuoteError && activeBonusQuote
         ? activeBonusQuote.total_kopecks / 100
         : subtotal + (deliveryMode === 'delivery' ? deliveryCost : 0) - discount;
 
@@ -1265,11 +1283,11 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                         </div>
                                     )}
                                     {showSpend && (
-                                        <section className="checkout-bonus-spend" aria-labelledby={`${bonusInputId}-title`}>
+                                        <section className="checkout-bonus-spend" aria-labelledby={`${bonusInputId}-title`} aria-busy={isUpdatingBase || isQuotingSpend}>
                                             <div className="checkout-bonus-heading">
                                                 <h3 id={`${bonusInputId}-title`}>Списать баллы</h3>
-                                                {baseBonus?.balance !== undefined && (
-                                                    <p className="checkout-bonus-balance">Баланс: {formatPoints(baseBonus.balance)} Б</p>
+                                                {visibleBaseBonus?.balance !== undefined && (
+                                                    <p className="checkout-bonus-balance">Баланс: {formatPoints(visibleBaseBonus.balance)} Б</p>
                                                 )}
                                             </div>
                                             <div className="checkout-bonus-controls">
@@ -1298,26 +1316,26 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                         }}
                                                     />
                                                     <span id={`${bonusInputId}-limit`} className="checkout-bonus-limit">
-                                                        Максимум {formatPoints(maximumPoints)} Б
+                                                        Максимум {formatPoints(visibleMaximumPoints)} Б
                                                     </span>
                                                 </div>
                                                 <button
                                                     type="button"
                                                     className="checkout-bonus-button"
-                                                    disabled={isSubmitting || (!bonusPoints && (maximumPoints === 0 || !bonusDraft))}
+                                                    disabled={isSubmitting || (!bonusPoints && (!baseBonus || maximumPoints === 0 || !bonusDraft))}
                                                     onClick={bonusPoints > 0 ? clearBonusSpend : handleApplyBonus}
                                                 >
                                                     {bonusPoints > 0 ? 'Отменить' : 'Списать'}
                                                 </button>
                                             </div>
-                                            <div id={`${bonusInputId}-message`} aria-live="polite">
-                                                {bonusInputError || invalidSelection ? (
-                                                    <p className="checkout-promo-error">{bonusInputError || invalidSelection}</p>
-                                                ) : confirmedSpend ? (
-                                                    <p className="checkout-promo-success">Будет списано {formatPoints(confirmedSpend.spent_points)} Б.</p>
-                                                ) : !baseBonus || isQuotingSpend ? (
+                                            <div id={`${bonusInputId}-message`} className="checkout-bonus-message" aria-live="polite">
+                                                {bonusInputError || invalidSelection || baseQuoteError ? (
+                                                    <p className="checkout-promo-error">{bonusInputError || invalidSelection || baseQuoteError}</p>
+                                                ) : visibleSpend ? (
+                                                    <p className="checkout-promo-success">Будет списано {formatPoints(visibleSpend.spent_points)} Б.</p>
+                                                ) : bonusPoints > 0 && (isUpdatingBase || isQuotingSpend) ? (
                                                     <p className="checkout-bonus-balance">Уточняем условия списания…</p>
-                                                ) : maximumPoints === 0 && unavailableReason ? (
+                                                ) : !isUpdatingBase && maximumPoints === 0 && unavailableReason ? (
                                                     <p className="checkout-bonus-balance">{unavailableReason}</p>
                                                 ) : null}
                                             </div>
@@ -1380,10 +1398,10 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                 <span>-{discount.toLocaleString('ru-RU')} ₽</span>
                                             </div>
                                         )}
-                                        {confirmedSpend && (
+                                        {visibleSpend && (
                                             <div className="checkout-total-row">
                                                 <span>Списание баллов:</span>
-                                                <span>−{formatPoints(confirmedSpend.spent_points)} ₽</span>
+                                                <span>−{formatPoints(visibleSpend.spent_points)} ₽</span>
                                             </div>
                                         )}
                                         <div className="checkout-total-row checkout-total-final">

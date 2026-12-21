@@ -3077,6 +3077,10 @@
     font-size: 12px;
 }
 
+.checkout-bonus-message {
+    min-height: 23px;
+}
+
 .checkout-bonus-controls {
     display: flex;
     align-items: stretch;
