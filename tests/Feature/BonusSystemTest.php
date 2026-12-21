@@ -18,6 +18,7 @@ use App\Models\SiteSetting;
 use App\Models\User;
 use App\Services\BonusService;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -212,20 +213,32 @@ class BonusSystemTest extends TestCase
         Filament::bootCurrentPanel();
 
         Livewire::test(ListUsers::class)->assertSeeLivewire(BonusOverview::class);
+        $settings = SiteSetting::query()->firstOrFail();
+        $settings->update(['bonus_settings' => ['enabled' => false]]);
+        $credit = TestAction::make('credit_bonus_points')->schemaComponent('user_bonus', 'content');
         Livewire::test(EditUser::class, ['record' => $customer->id])
-            ->assertSeeLivewire(BonusTransactionsRelationManager::class);
+            ->assertSee('Бонусная система выключена.')
+            ->assertActionDisabled($credit);
+
+        $settings->update(['bonus_settings' => ['enabled' => true]]);
+        Livewire::test(EditUser::class, ['record' => $customer->id])
+            ->assertSeeLivewire(BonusTransactionsRelationManager::class)
+            ->assertActionEnabled($credit)
+            ->callAction($credit, data: [
+                'points' => 600, 'reason' => 'Подарок', 'request_id' => '67372d13-bfb1-4087-92ec-dcdc4b0112b9',
+            ])
+            ->assertHasNoActionErrors()
+            ->assertSee('600 Б');
+
+        $debit = TestAction::make('debit_bonus_points')->schemaComponent('user_bonus', 'infolist');
         Livewire::test(ViewUser::class, ['record' => $customer->id])
-            ->assertSeeLivewire(BonusTransactionsRelationManager::class);
-        $history = Livewire::test(BonusTransactionsRelationManager::class, [
-            'ownerRecord' => $customer,
-            'pageClass' => EditUser::class,
-        ]);
-        $history->callTableAction('credit_bonus_points', data: [
-            'points' => 600, 'reason' => 'Подарок', 'request_id' => '67372d13-bfb1-4087-92ec-dcdc4b0112b9',
-        ])->assertHasNoActionErrors();
-        $history->callTableAction('debit_bonus_points', data: [
-            'points' => 50, 'reason' => 'Корректировка', 'request_id' => '67372d13-bfb1-4087-92ec-dcdc4b0112ba',
-        ])->assertHasNoActionErrors();
+            ->assertSeeLivewire(BonusTransactionsRelationManager::class)
+            ->assertSee($customer->email)
+            ->callAction($debit, data: [
+                'points' => 50, 'reason' => 'Корректировка', 'request_id' => '67372d13-bfb1-4087-92ec-dcdc4b0112ba',
+            ])
+            ->assertHasNoActionErrors()
+            ->assertSee('550 Б');
 
         $this->assertEquals(550, $customer->fresh()->bonus_balance);
         $this->assertCount(2, $customer->bonusTransactions()->get());

@@ -2,21 +2,27 @@
 
 namespace App\Filament\Resources\Users\Pages;
 
+use App\Filament\Resources\Users\Pages\Concerns\ManagesBonusBalance;
 use App\Filament\Resources\Users\UserResource;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
-use Livewire\Attributes\On;
+use Filament\Schemas\Schema;
 
 class EditUser extends EditRecord
 {
+    use ManagesBonusBalance;
+
     protected static string $resource = UserResource::class;
     protected static ?string $title = 'Редактирование пользователя';
 
-    #[On('bonus-balance-updated')]
-    public function refreshBonusBalance(): void
+    public function content(Schema $schema): Schema
     {
-        $this->getRecord()->refresh();
+        return $schema->components([
+            $this->bonusBalanceSection(showOrderCount: true),
+            $this->getFormContentComponent(),
+            $this->getRelationManagersContentComponent(),
+        ]);
     }
 
     protected function getHeaderActions(): array
