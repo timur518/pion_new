@@ -18,7 +18,10 @@ use App\Models\User;
 use App\Services\BonusService;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
 use Filament\Facades\Filament;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
@@ -28,6 +31,40 @@ use Tests\TestCase;
 class BonusSystemTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_migration_resumes_after_partial_schema_creation(): void
+    {
+        Schema::table('bonus_transactions', function (Blueprint $table) {
+            $table->dropForeign(['order_id']);
+            $table->dropForeign(['store_id']);
+            $table->dropForeign(['actor_id']);
+            $table->dropIndex(['user_id']);
+            $table->dropIndex(['order_id']);
+            $table->dropIndex(['user_id', 'status']);
+            $table->dropUnique(['operation_key']);
+        });
+
+        $customer = User::factory()->create();
+        DB::table('bonus_transactions')->insert([
+            'user_id' => $customer->id,
+            'operation' => 'credit',
+            'status' => 'pending',
+            'points' => 100,
+            'reason' => 'Существующая запись',
+        ]);
+
+        $migration = require database_path('migrations/2026_12_04_000005_create_bonus_system.php');
+        $migration->up();
+        $migration->up();
+
+        $this->assertDatabaseHas('bonus_transactions', ['user_id' => $customer->id, 'points' => 100]);
+        $this->assertEqualsCanonicalizing(
+            [['user_id'], ['order_id'], ['store_id'], ['actor_id']],
+            array_column(Schema::getForeignKeys('bonus_transactions'), 'columns'),
+        );
+        $this->assertTrue(Schema::hasIndex('bonus_transactions', ['operation_key'], 'unique'));
+        $this->assertTrue(Schema::hasIndex('bonus_transactions', ['user_id', 'status']));
+    }
 
     public function test_order_reservations_cancellations_and_retries_update_balance_once(): void
     {
