@@ -1059,7 +1059,7 @@
     place-items: center;
     border-radius: 14px;
     background: #bcd5f0;
-    color: #233750;
+    color: #fff;
 }
 
 .profile-modal-bonus-content {
@@ -1068,7 +1068,7 @@
 
 .profile-modal-bonus-balance {
     margin: 3px 0 0;
-    color: #233750;
+    color: #222222;
     font-size: 24px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
