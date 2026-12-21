@@ -56,7 +56,7 @@ class OrderController extends Controller
 
         return response()->json([
             'orders' => OrderResource::collection($orders),
-        ]);
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     /**
@@ -75,7 +75,7 @@ class OrderController extends Controller
 
         return response()->json([
             'order' => new OrderResource($order),
-        ]);
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     /**
@@ -231,7 +231,7 @@ class OrderController extends Controller
                 }
             }
 
-            return response()->json($response, 201);
+            return response()->json($response, 201)->header('Cache-Control', 'private, no-store');
 
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e;
@@ -362,7 +362,8 @@ class OrderController extends Controller
             $request->user(), $request->integer('bonus_points'), $promo !== null,
         );
 
-        return response()->json(\Illuminate\Support\Arr::except($quote, ['paid_items_kopecks', 'capacity_kopecks']));
+        return response()->json(\Illuminate\Support\Arr::except($quote, ['paid_items_kopecks', 'capacity_kopecks']))
+            ->header('Cache-Control', 'private, no-store');
     }
 
     private function priceOrder(Request $request, ?string $phone): array

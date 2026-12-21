@@ -26,7 +26,7 @@ class SiteSettingController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $this->getDefaultSettings(),
-            ]);
+            ])->header('Cache-Control', 'no-store');
         }
 
         return response()->json([
@@ -57,7 +57,7 @@ class SiteSettingController extends Controller
                     'custom_head_scripts' => $settings->custom_head_scripts,
                 ],
             ],
-        ]);
+        ])->header('Cache-Control', 'no-store');
     }
 
     /**

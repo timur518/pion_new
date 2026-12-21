@@ -8,7 +8,7 @@ import { User } from './auth';
 
 export interface Order extends BaseModel, Timestamps {
     order_number: string;
-    user_id: number;
+    user_id?: number;
     city_id: number;
     store_id: number;
     status: OrderStatus;
@@ -32,7 +32,7 @@ export interface Order extends BaseModel, Timestamps {
     payment_id: string | null;
     payment_url: string | null;
     is_anonymous: boolean;
-    customer_phone: string | null;
+    customer_phone?: string | null;
     courier: string | null;
     items: OrderItem[];
     user?: User;

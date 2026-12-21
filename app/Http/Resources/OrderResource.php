@@ -14,6 +14,8 @@ class OrderResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $isOwner = $request->user()?->getAuthIdentifier() === $this->user_id && $this->user_id !== null;
+
         return [
             'id' => $this->id,
             'order_number' => $this->order_number,
@@ -33,10 +35,10 @@ class OrderResource extends JsonResource
             'courier' => $this->courier,
 
             // Информация о заказчике
-            'user_id' => $this->user_id,
-            'customer_phone' => $this->customer_phone,
+            'user_id' => $this->when($isOwner, $this->user_id),
+            'customer_phone' => $this->when($isOwner, $this->customer_phone),
             'is_anonymous' => (bool) $this->is_anonymous,
-            'user' => $this->when($this->user, function () {
+            'user' => $this->when($isOwner && $this->user, function () {
                 return [
                     'id' => $this->user->id,
                     'name' => $this->user->name,
@@ -83,7 +85,7 @@ class OrderResource extends JsonResource
             'delivery_cost' => (float) $this->delivery_cost,
             'total' => (float) $this->total,
             'bonuses' => $this->when(
-                $this->resource->relationLoaded('bonusTransactions') && app(\App\Services\BonusService::class)->settings()['enabled'],
+                $isOwner && $this->resource->relationLoaded('bonusTransactions') && app(\App\Services\BonusService::class)->settings()['enabled'],
                 fn () => app(\App\Services\BonusService::class)->orderSummary($this->resource),
             ),
 

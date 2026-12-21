@@ -114,7 +114,7 @@ class AuthController extends Controller
 
         return response()->json([
             'user' => new UserResource($user),
-        ]);
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     /**

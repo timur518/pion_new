@@ -6,6 +6,8 @@
 import React, { useState, lazy, Suspense, useEffect } from 'react';
 import Modal from './Modal';
 import { useAuth, useOrders, useAddresses, useCity, useStores, useStore } from '@/hooks';
+import { useSettings } from '@/contexts/SettingsContext';
+import { LuWallet } from 'react-icons/lu';
 import { Telegram } from '@/components/icons';
 import { ProfileSectionSkeleton } from './profile-sections';
 import { PublicOfferModal, PrivacyPolicyModal, CookiePolicyModal, DataProcessingConsentModal, DeliveryPaymentModal } from './legal-modals';
@@ -31,7 +33,8 @@ interface ProfileModalProps {
 }
 
 const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, initialOrderId }) => {
-    const { user, logout, getProfile, loading: authLoading } = useAuth();
+    const { user, logout, getProfile } = useAuth();
+    const { settings, loading: settingsLoading, error: settingsError, refetch: refetchSettings } = useSettings();
     const { orders, refetch: refetchOrders, loading: ordersLoading } = useOrders();
     const { addresses, refetch: refetchAddresses, loading: addressesLoading } = useAddresses();
 
@@ -55,6 +58,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, initialOrd
     const [selectedAddressId, setSelectedAddressId] = useState<number | null>(null);
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
+    const [bonusDataReady, setBonusDataReady] = useState(false);
 
     // Состояние для модальных окон юридической информации
     const [isPublicOfferOpen, setIsPublicOfferOpen] = useState(false);
@@ -109,26 +113,27 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, initialOrd
 
     // Обновление данных при открытии модального окна
     useEffect(() => {
-        if (isOpen && !hasLoadedOnce) {
-            const refreshData = async () => {
-                setIsRefreshing(true);
-                try {
-                    // Параллельно загружаем все данные
-                    await Promise.all([
-                        getProfile(),
-                        refetchOrders(),
-                        refetchAddresses(),
-                    ]);
-                    setHasLoadedOnce(true);
-                } catch (error) {
-                    console.error('Ошибка обновления данных профиля:', error);
-                } finally {
-                    setIsRefreshing(false);
-                }
-            };
-
-            refreshData();
+        if (!isOpen) {
+            setBonusDataReady(false);
+            return;
         }
+
+        let active = true;
+        setIsRefreshing(true);
+        Promise.all([
+            getProfile(),
+            refetchSettings(),
+            ...(!hasLoadedOnce ? [refetchOrders(), refetchAddresses()] : []),
+        ]).then(() => {
+            if (active) {
+                setHasLoadedOnce(true);
+                setBonusDataReady(true);
+            }
+        }).catch(console.error).finally(() => {
+            if (active) setIsRefreshing(false);
+        });
+
+        return () => { active = false; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen]);
 
@@ -225,7 +230,13 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, initialOrd
     };
 
     // Показываем скелетон только во время обновления данных
-    const isLoading = isRefreshing;
+    const isLoading = isRefreshing && !hasLoadedOnce;
+    const bonusBalance = isOpen && bonusDataReady && !isRefreshing && !settingsLoading && !settingsError && settings?.bonus_enabled === true
+        ? user?.bonuses?.balance
+        : undefined;
+
+    const bonusPlural = new Intl.PluralRules('ru-RU').select(bonusBalance ?? 0);
+    const bonusUnit = bonusPlural === 'one' ? 'балл' : bonusPlural === 'few' ? 'балла' : 'баллов';
 
     return (
         <Modal isOpen={isOpen} onClose={handleClose} size="sm" mobileSlideUp={true}>
@@ -257,6 +268,22 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, initialOrd
                                         Редактировать профиль
                                     </button>
                                 </div>
+
+                        {bonusBalance !== undefined && (
+                            <section className="profile-modal-section">
+                                <div className="white-block profile-modal-bonus">
+                                    <div className="profile-modal-bonus-icon" aria-hidden="true">
+                                        <LuWallet size={21} />
+                                    </div>
+                                    <div className="profile-modal-bonus-content">
+                                        <h3 className="profile-modal-section-title">Мои бонусы</h3>
+                                        <p className="profile-modal-bonus-balance">
+                                            {bonusBalance.toLocaleString('ru-RU')} <span>{bonusUnit}</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </section>
+                        )}
 
                         {/* 3. История заказов */}
                         <div className="profile-modal-section">

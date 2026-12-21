@@ -4,6 +4,7 @@
  */
 
 export interface SiteSettings {
+    bonus_enabled?: boolean;
     site_brand: string | null;
     site_domain: string | null;
     appearance: AppearanceSettings;

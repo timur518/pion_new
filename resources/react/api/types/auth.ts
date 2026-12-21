@@ -10,6 +10,10 @@ export interface User extends BaseModel, Timestamps {
     email: string;
     phone: string | null;
     city_id: number | null;
+    bonuses?: {
+        balance: number;
+        available_points: number;
+    };
     city?: {
         id: number;
         name: string;

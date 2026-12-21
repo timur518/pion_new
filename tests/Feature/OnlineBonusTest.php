@@ -117,6 +117,46 @@ class OnlineBonusTest extends TestCase
         $this->assertSame(['cancelled', 'cancelled'], $order->bonusTransactions()->get()->map(fn ($transaction) => $transaction->status->value)->all());
     }
 
+    public function test_customer_bonus_api_uses_authenticated_identity_only(): void
+    {
+        SiteSetting::create(['bonus_settings' => ['enabled' => true]]);
+        $customer = User::factory()->create(['bonus_balance' => 100]);
+        $other = User::factory()->create(['bonus_balance' => 500]);
+        $city = City::create(['name' => 'Казань']);
+        $store = $city->stores()->create(['address' => 'Магазин']);
+        $product = Product::create(['name' => 'Букет', 'price' => 1000]);
+        $product->cities()->attach($city);
+        $order = Order::create([
+            'order_number' => '24680', 'store_id' => $store->id, 'city_id' => $city->id,
+            'user_id' => $other->id, 'payment_type' => 'online', 'payment_status' => 'pending',
+            'status' => 'new', 'total' => 900,
+        ]);
+        app(BonusService::class)->prepareOrder($order, 45, 100, 100000, 99900);
+        $payload = [
+            'user_id' => $other->id,
+            'customer_phone' => $other->phone,
+            'city_id' => $city->id,
+            'items' => [['product_id' => $product->id, 'quantity' => 1]],
+        ];
+
+        $this->getJson('/api/v1/auth/profile')->assertUnauthorized();
+        $this->postJson('/api/v1/bonuses/quote', $payload)
+            ->assertOk()->assertJsonPath('available_points', 0);
+        $this->postJson('/api/v1/bonuses/quote', $payload + ['bonus_points' => 100])
+            ->assertUnprocessable()->assertJsonValidationErrors('bonus_points');
+
+        $this->actingAs($customer);
+        $this->getJson("/api/v1/auth/profile?user_id={$other->id}")
+            ->assertOk()->assertJsonPath('user.bonuses.balance', 100);
+        $this->getJson("/api/v1/orders/{$order->id}")->assertForbidden()->assertJsonMissingPath('order.bonuses');
+        $this->postJson('/api/v1/bonuses/quote', $payload)
+            ->assertOk()->assertJsonPath('available_points', 100);
+        $this->postJson('/api/v1/bonuses/quote', $payload + ['bonus_points' => 200])
+            ->assertUnprocessable()->assertJsonValidationErrors('bonus_points');
+        $this->putJson('/api/v1/auth/profile', ['bonus_balance' => 5000])
+            ->assertOk()->assertJsonPath('user.bonuses.balance', 100);
+    }
+
     public function test_guest_registration_awards_once_without_authenticating_an_existing_account(): void
     {
         SiteSetting::create(['bonus_settings' => ['enabled' => true, 'welcome_enabled' => true, 'welcome_points' => 300]]);
