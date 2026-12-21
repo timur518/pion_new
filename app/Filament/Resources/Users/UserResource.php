@@ -2,11 +2,14 @@
 
 namespace App\Filament\Resources\Users;
 
+use App\Filament\RelationManagers\BonusTransactionsRelationManager;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Filament\Resources\Users\Pages\ViewUser;
 use App\Filament\Resources\Users\Schemas\UserForm;
 use App\Filament\Resources\Users\Tables\UsersTable;
+use App\Filament\Resources\Users\Widgets\BonusOverview;
 use App\Models\User;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -22,7 +25,7 @@ class UserResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
     protected static ?string $modelLabel = 'Пользователь';
     protected static ?string $recordTitleAttribute = 'name';
-    public static ?string $navigationLabel = 'Пользователи';
+    public static ?string $navigationLabel = 'Пользователи и бонусы';
     protected static null|string|\UnitEnum $navigationGroup = 'Пользователи';
 
     /**
@@ -34,7 +37,11 @@ class UserResource extends Resource
         $user = Auth::user();
 
         // Если city_admin - показываем только пользователей его города
-        if ($user && $user->hasRole('city_admin') && $user->city_id) {
+        if ($user?->hasRole('city_admin') && ! $user->hasRole('super_admin')) {
+            if ($user->city_id === null) {
+                return $query->whereRaw('1 = 0');
+            }
+
             $query->where('city_id', $user->city_id);
         }
 
@@ -53,9 +60,12 @@ class UserResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            //
-        ];
+        return [BonusTransactionsRelationManager::class];
+    }
+
+    public static function getWidgets(): array
+    {
+        return [BonusOverview::class];
     }
 
     public static function getPages(): array
@@ -64,6 +74,7 @@ class UserResource extends Resource
             'index' => ListUsers::route('/'),
             'create' => CreateUser::route('/create'),
             'edit' => EditUser::route('/{record}/edit'),
+            'view' => ViewUser::route('/{record}'),
         ];
     }
 }

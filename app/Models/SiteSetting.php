@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Storage;
 class SiteSetting extends Model
 {
     protected $fillable = [
+        'bonus_settings',
         'site_brand',
         'site_domain',
         'logo_path',
@@ -28,6 +29,7 @@ class SiteSetting extends Model
     ];
 
     protected $casts = [
+        'bonus_settings' => 'array',
         'smtp_port' => 'integer',
         'yml_clean_before_generate' => 'boolean',
     ];

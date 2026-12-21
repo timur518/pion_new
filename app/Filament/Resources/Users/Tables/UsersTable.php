@@ -2,9 +2,13 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Filament\Resources\Users\UserResource;
+use App\Models\User;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Actions\DeleteAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -32,8 +36,12 @@ class UsersTable
                 TextColumn::make('city.name')
                     ->label('Город')
                     ->sortable(),
+                TextColumn::make('bonus_balance')
+                    ->label('Бонусный баланс')
+                    ->numeric()
+                    ->sortable(),
                 TextColumn::make('orders_count')
-                    ->label('Заказы')
+                    ->label('Количество заказов')
                     ->counts('orders')
                     ->sortable(),
                 TextColumn::make('orders_sum_total')
@@ -44,7 +52,8 @@ class UsersTable
                 TextColumn::make('orders_max_created_at')
                     ->label('Последний заказ')
                     ->max('orders', 'created_at')
-                    ->default('—')
+                    ->dateTime('d.m.Y H:i')
+                    ->placeholder('—')
                     ->sortable(),
                 TextColumn::make('created_at')
                     ->label('Дата регистрации')
@@ -53,6 +62,36 @@ class UsersTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                Filter::make('bonus_balance')
+                    ->label('Бонусный баланс')
+                    ->schema([
+                        TextInput::make('from')->label('Баланс от')->integer()->minValue(0),
+                        TextInput::make('to')->label('Баланс до')->integer()->minValue(0),
+                    ])
+                    ->query(fn (Builder $query, array $data): Builder => $query
+                        ->when(filled($data['from'] ?? null), fn (Builder $query) => $query->where('bonus_balance', '>=', $data['from']))
+                        ->when(filled($data['to'] ?? null), fn (Builder $query) => $query->where('bonus_balance', '<=', $data['to']))),
+                Filter::make('order_count')
+                    ->label('Количество заказов')
+                    ->schema([
+                        TextInput::make('from')->label('Заказов от')->integer()->minValue(0),
+                        TextInput::make('to')->label('Заказов до')->integer()->minValue(0),
+                    ])
+                    ->query(fn (Builder $query, array $data): Builder => $query
+                        ->when(filled($data['from'] ?? null), fn (Builder $query) => $query->has('orders', '>=', (int) $data['from']))
+                        ->when(filled($data['to'] ?? null), fn (Builder $query) => $query->has('orders', '<=', (int) $data['to']))),
+                Filter::make('last_order')
+                    ->label('Последний заказ')
+                    ->schema([
+                        DatePicker::make('from')->label('Последний заказ с'),
+                        DatePicker::make('to')->label('Последний заказ по'),
+                    ])
+                    ->query(fn (Builder $query, array $data): Builder => $query
+                        ->when(filled($data['from'] ?? null), fn (Builder $query) => $query
+                            ->whereHas('orders', fn (Builder $orders) => $orders->whereDate('created_at', '>=', $data['from'])))
+                        ->when(filled($data['to'] ?? null), fn (Builder $query) => $query
+                            ->has('orders')
+                            ->whereDoesntHave('orders', fn (Builder $orders) => $orders->whereDate('created_at', '>', $data['to'])))),
                 Filter::make('email')
                     ->form([
                         TextInput::make('email')
@@ -77,6 +116,7 @@ class UsersTable
             ])
             ->recordActions([
                 EditAction::make(),
+                ViewAction::make()->visible(fn (User $record): bool => ! UserResource::canEdit($record)),
                 DeleteAction::make()
                 ->label(''),
             ])

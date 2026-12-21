@@ -2,7 +2,8 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
-use Filament\Forms\Components\DateTimePicker;
+use App\Models\User;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
@@ -15,6 +16,14 @@ class UserForm
     {
         return $schema
             ->components([
+                Placeholder::make('bonus_balance_display')
+                    ->label('Бонусный баланс')
+                    ->content(fn (?User $record): int => (int) $record?->bonus_balance)
+                    ->visibleOn('edit'),
+                Placeholder::make('order_count_display')
+                    ->label('Количество заказов')
+                    ->content(fn (?User $record): int => $record?->orders()->count() ?? 0)
+                    ->visibleOn('edit'),
                 TextInput::make('name')
                     ->label('Имя')
                     ->required(),

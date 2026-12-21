@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Orders;
 
 use App\Enums\OrderStatus;
+use App\Filament\RelationManagers\BonusTransactionsRelationManager;
 use App\Filament\RelationManagers\ChangeHistoryRelationManager;
 use App\Filament\Resources\Orders\Pages\CreateOrder;
 use App\Filament\Resources\Orders\Pages\EditOrder;
@@ -38,7 +39,7 @@ class OrderResource extends Resource
 
     public static function getRelations(): array
     {
-        return [ChangeHistoryRelationManager::class];
+        return [ChangeHistoryRelationManager::class, BonusTransactionsRelationManager::class];
     }
 
     public static function getNavigationBadge(): ?string

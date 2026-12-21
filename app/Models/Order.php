@@ -67,6 +67,11 @@ class Order extends Model
         'total' => 'decimal:2',
     ];
 
+    public function bonusTransactions(): HasMany
+    {
+        return $this->hasMany(BonusTransaction::class);
+    }
+
     public function changeHistory(): MorphMany
     {
         return $this->morphMany(ActivitylogServiceProvider::determineActivityModel(), 'subject');

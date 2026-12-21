@@ -1,0 +1,167 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\BonusTransactionStatus;
+use App\Filament\Pages\BonusTerminal;
+use App\Filament\Pages\SiteSettings;
+use App\Filament\RelationManagers\BonusTransactionsRelationManager;
+use App\Filament\Resources\Orders\Pages\ViewOrder;
+use App\Filament\Resources\Users\Pages\EditUser;
+use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Filament\Resources\Users\Pages\ViewUser;
+use App\Filament\Resources\Users\Widgets\BonusOverview;
+use App\Models\City;
+use App\Models\Order;
+use App\Models\SiteSetting;
+use App\Models\User;
+use App\Services\BonusService;
+use BezhanSalleh\FilamentShield\Facades\FilamentShield;
+use Filament\Facades\Filament;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
+class BonusSystemTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_order_reservations_cancellations_and_retries_update_balance_once(): void
+    {
+        $settings = SiteSetting::create(['bonus_settings' => ['enabled' => true]]);
+        $customer = User::factory()->create();
+        $actor = User::factory()->create();
+        $service = app(BonusService::class);
+        $order = Order::create(['order_number' => '001', 'user_id' => $customer->id]);
+        $this->assertSame(0, $customer->fresh()->bonus_balance);
+
+        $service->adjustManually($customer, $actor, 400, 'Корректировка', 'credit');
+        $service->adjustManually($customer, $actor, 400, 'Корректировка', 'credit');
+        $service->prepareOrder($order, 120, 300, 150000, 90000);
+        $service->prepareOrder($order, 120, 300, 150000, 90000);
+
+        $this->assertSame(400, $customer->fresh()->bonus_balance);
+        $this->assertSame(100, $service->availableBalance($customer));
+        $this->assertCount(2, $order->bonusTransactions()->get());
+
+        try {
+            $service->adjustManually($customer, $actor, -101, 'Списание', 'blocked');
+            $this->fail('Списание превысило доступный баланс.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('points', $exception->errors());
+        }
+        $this->assertDatabaseMissing('bonus_transactions', ['operation_key' => 'blocked']);
+
+        $settings->update(['bonus_settings' => ['enabled' => false]]);
+        $service->confirmOrderPayment($order);
+        $service->confirmOrderPayment($order);
+        $this->assertSame(100, $customer->fresh()->bonus_balance);
+        $service->completeOrder($order);
+        $this->assertSame(220, $customer->fresh()->bonus_balance);
+        $service->cancelOrder($order);
+        $service->cancelOrder($order);
+        $this->assertSame(400, $customer->fresh()->bonus_balance);
+        $this->assertSame(2, $order->bonusTransactions()->where('status', BonusTransactionStatus::Cancelled->value)->count());
+    }
+
+    public function test_earnings_are_based_on_eligible_paid_amounts_and_limits_round_down(): void
+    {
+        $settings = SiteSetting::create(['bonus_settings' => [
+            'enabled' => true, 'earn_percent' => 5, 'minimum_spend_points' => 1,
+        ]]);
+        $customer = User::factory()->create();
+        $service = app(BonusService::class);
+        $service->adjustManually($customer, $customer, 900, 'Корректировка', 'balance');
+        $items = [['paid_kopecks' => 150099, 'on_sale' => false], ['paid_kopecks' => 50000, 'on_sale' => true]];
+
+        $this->assertSame(75, $service->calculateEarnings($items, 30000));
+        $this->assertSame(0, $service->calculateEarnings($items, 30000, true));
+        $this->assertSame(430, $service->spendingLimit($customer, 170099, 43099));
+
+        $settings->update(['bonus_settings' => [
+            ...$settings->bonus_settings, 'earn_on_delivery' => true, 'earn_on_sale_items' => true, 'earn_with_promo' => true,
+        ]]);
+        $this->assertSame(115, $service->calculateEarnings($items, 30000, true));
+        $this->assertSame(850, $service->spendingLimit($customer, 170099, 100000));
+        $this->assertSame(0, $service->spendingLimit($customer, 170099, 100000, true));
+    }
+
+    public function test_bonus_settings_can_be_configured_in_the_admin_panel(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole(Role::findOrCreate('super_admin', 'web'));
+        $this->actingAs($admin);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        Filament::bootCurrentPanel();
+
+        $permission = array_key_first(FilamentShield::getPages()[SiteSettings::class]['permissions'] ?? []);
+        if ($permission) {
+            $admin->givePermissionTo(Permission::findOrCreate($permission, 'web'));
+        }
+
+        Livewire::test(SiteSettings::class)
+            ->assertSet('data.bonus_settings.enabled', false)
+            ->set('data.bonus_settings.enabled', true)
+            ->set('data.bonus_settings.earn_percent', '7.50')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $settings = app(BonusService::class)->settings();
+        $this->assertTrue($settings['enabled']);
+        $this->assertEquals(7.5, $settings['earn_percent']);
+        $this->assertFalse($settings['earn_on_delivery']);
+    }
+
+    public function test_admin_can_adjust_bonus_balance_and_check_the_terminal(): void
+    {
+        SiteSetting::create(['bonus_settings' => ['enabled' => true]]);
+        $city = City::create(['name' => 'Казань']);
+        $admin = User::factory()->create(['city_id' => $city->id]);
+        $admin->assignRole(Role::findOrCreate('city_admin', 'web'));
+        foreach (['ViewAny:User', 'View:User', 'Update:User', 'ViewAny:Order', 'View:Order'] as $permission) {
+            $admin->givePermissionTo(Permission::findOrCreate($permission, 'web'));
+        }
+
+        $customer = User::factory()->create(['city_id' => $city->id, 'phone' => '8 960 555 22 11']);
+        $customer->assignRole(Role::findOrCreate('customer', 'web'));
+        $this->actingAs($admin);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        Filament::bootCurrentPanel();
+
+        Livewire::test(ListUsers::class)->assertSeeLivewire(BonusOverview::class);
+        Livewire::test(EditUser::class, ['record' => $customer->id])
+            ->assertSeeLivewire(BonusTransactionsRelationManager::class);
+        Livewire::test(ViewUser::class, ['record' => $customer->id])
+            ->assertSeeLivewire(BonusTransactionsRelationManager::class);
+        $history = Livewire::test(BonusTransactionsRelationManager::class, [
+            'ownerRecord' => $customer,
+            'pageClass' => EditUser::class,
+        ]);
+        $history->callTableAction('credit_bonus_points', data: [
+            'points' => 600, 'reason' => 'Подарок', 'request_id' => '67372d13-bfb1-4087-92ec-dcdc4b0112b9',
+        ])->assertHasNoActionErrors();
+        $history->callTableAction('debit_bonus_points', data: [
+            'points' => 50, 'reason' => 'Корректировка', 'request_id' => '67372d13-bfb1-4087-92ec-dcdc4b0112ba',
+        ])->assertHasNoActionErrors();
+
+        $this->assertEquals(550, $customer->fresh()->bonus_balance);
+        $this->assertCount(2, $customer->bonusTransactions()->get());
+
+        Livewire::test(BonusTerminal::class)
+            ->fillForm(['phone' => '+7 960 555 22 11', 'amount' => '1000.00'])
+            ->call('checkBalance')
+            ->assertHasNoFormErrors()
+            ->assertSet('result.balance', 550)
+            ->assertSet('result.limit', 500);
+        $this->assertCount(2, $customer->bonusTransactions()->get());
+
+        $order = Order::create(['order_number' => '101', 'user_id' => $customer->id, 'city_id' => $city->id]);
+        Livewire::test(ViewOrder::class, ['record' => $order->id])
+            ->set('activeRelationManager', '1')
+            ->assertSeeLivewire(BonusTransactionsRelationManager::class);
+        $this->assertCount(0, $order->bonusTransactions()->get());
+    }
+}
