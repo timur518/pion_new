@@ -1050,8 +1050,6 @@
     display: flex;
     align-items: center;
     gap: 14px;
-    background: linear-gradient(110deg, #edf5fd, #fff 75%);
-    border: 1px solid #dceaf8;
 }
 
 .profile-modal-bonus-icon {
