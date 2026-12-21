@@ -50,6 +50,7 @@ export const API_ENDPOINTS = {
     PRODUCT_DETAIL: (id: number) => `/products/${id}`,
 
     // Корзина
+    BONUS_QUOTE: '/bonuses/quote',
     CART_VALIDATE: '/cart/validate',
 
     // Промокоды

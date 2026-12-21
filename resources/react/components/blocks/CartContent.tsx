@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import CartBonus from '@/components/common/CartBonus';
 import { useCart, useAuth, useCity, useStores } from '@/hooks';
 import { Plus, Minus } from '@/components/icons';
 import { yandexMetrikaService } from '@/api/services';
@@ -16,7 +17,7 @@ interface CartContentProps {
 }
 
 const CartContent: React.FC<CartContentProps> = ({ onCheckout, onLogin, showHeader = true }) => {
-    const { items, removeItem, updateQuantity, total } = useCart();
+    const { items, removeItem, updateQuantity, total, earnedBonusPoints } = useCart();
     const { user, loading: authLoading } = useAuth();
     const { selectedCityId, isInitialized: cityInitialized } = useCity();
     const { stores, loading: storesLoading } = useStores({ city_id: selectedCityId || undefined });
@@ -208,6 +209,7 @@ const CartContent: React.FC<CartContentProps> = ({ onCheckout, onLogin, showHead
                                 </article>
                             );
                         })}
+                        <CartBonus points={earnedBonusPoints} />
                     </div>
 
                     {/* Итого */}
@@ -215,8 +217,9 @@ const CartContent: React.FC<CartContentProps> = ({ onCheckout, onLogin, showHead
                         <div className="cart-total-label">
                             Итого:
                         </div>
-                        <div className="cart-total-value">
-                            {total.toLocaleString('ru-RU')} ₽
+                        <div className="cart-total-amount">
+                            <span className="cart-total-value">{total.toLocaleString('ru-RU')} ₽</span>
+                            <CartBonus points={earnedBonusPoints} badge />
                         </div>
                     </div>
 

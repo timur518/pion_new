@@ -4,6 +4,7 @@
 
 import React, { createContext, useState, useEffect, useRef, useContext, useCallback, ReactNode } from 'react';
 import { CityContext } from './CityContext';
+import { useSettings } from './SettingsContext';
 import { cartService } from '@/api/services';
 import type { UnavailableProduct } from '@/api/services';
 
@@ -25,6 +26,7 @@ interface CartContextType {
     clearCart: () => void;
     total: number;
     itemsCount: number;
+    earnedBonusPoints: number;
     /** Проверяет товары корзины на активность. Возвращает список невалидных и удаляет их из корзины. */
     validateCart: () => Promise<UnavailableProduct[]>;
 }
@@ -39,6 +41,9 @@ const CART_STORAGE_KEY = 'flower_shop_cart';
 
 export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
     const [items, setItems] = useState<CartItem[]>([]);
+    const { settings, loading: settingsLoading, error: settingsError } = useSettings();
+    const bonusesEnabled = !settingsLoading && !settingsError && settings?.bonus_enabled === true;
+    const [bonusQuote, setBonusQuote] = useState<{ items: CartItem[]; cityId: number; points: number } | null>(null);
     const cityContext = useContext(CityContext);
     const selectedCityId = cityContext?.selectedCityId ?? null;
     const prevCityIdRef = useRef<number | null>(null);
@@ -105,6 +110,36 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
         }
     }, [selectedCityId, items.length > 0]);
 
+    useEffect(() => {
+        setBonusQuote(null);
+        if (!bonusesEnabled || selectedCityId === null || items.length === 0) return;
+
+        const controller = new AbortController();
+        const timer = window.setTimeout(async () => {
+            try {
+                const points = await cartService.quoteBonusPoints(
+                    items.map(item => ({ product_id: item.id, quantity: item.quantity })),
+                    selectedCityId,
+                    controller.signal,
+                );
+                if (!controller.signal.aborted) {
+                    setBonusQuote({ items, cityId: selectedCityId, points });
+                }
+            } catch {
+                // A failed quote should leave the cart usable without an estimate.
+            }
+        }, 150);
+
+        return () => {
+            window.clearTimeout(timer);
+            controller.abort();
+        };
+    }, [bonusesEnabled, items, selectedCityId]);
+
+    const earnedBonusPoints = bonusesEnabled && bonusQuote?.items === items && bonusQuote.cityId === selectedCityId
+        ? bonusQuote.points
+        : 0;
+
     const addItem = (item: CartItem) => {
         setItems((prevItems) => {
             const existingItem = prevItems.find((i) => i.id === item.id);
@@ -158,6 +193,7 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
         clearCart,
         total,
         itemsCount,
+        earnedBonusPoints,
         validateCart,
     };
 

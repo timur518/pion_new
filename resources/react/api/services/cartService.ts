@@ -19,6 +19,20 @@ interface CartValidateResponse {
 }
 
 export const cartService = {
+    async quoteBonusPoints(
+        items: { product_id: number; quantity: number }[],
+        cityId: number,
+        signal: AbortSignal,
+    ): Promise<number> {
+        const { data } = await apiClient.post<{ enabled: boolean; earned_points?: number }>(
+            API_ENDPOINTS.BONUS_QUOTE,
+            { city_id: cityId, items },
+            { signal },
+        );
+
+        return data.enabled ? data.earned_points ?? 0 : 0;
+    },
+
     /**
      * Валидация товаров корзины: проверка активности и принадлежности городу
      */

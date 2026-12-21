@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import CartBonus from '@/components/common/CartBonus';
 import Modal from './Modal';
 import { useCart, useAuth, useCity, useStores } from '@/hooks';
 import { Plus, Minus } from '@/components/icons';
@@ -17,7 +18,7 @@ interface CartModalProps {
 }
 
 const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose, onCheckout }) => {
-    const { items, removeItem, updateQuantity, total } = useCart();
+    const { items, removeItem, updateQuantity, total, earnedBonusPoints } = useCart();
     const { user } = useAuth();
     const { selectedCityId, isInitialized: cityInitialized } = useCity();
     const { stores, loading: storesLoading } = useStores({ city_id: selectedCityId || undefined });
@@ -196,13 +197,17 @@ const CartModal: React.FC<CartModalProps> = ({ isOpen, onClose, onCheckout }) =>
                                     </article>
                                 );
                             })}
+                            <CartBonus points={earnedBonusPoints} />
                         </div>
 
                         {/* Футер: Итого и кнопка оформления */}
                         <div className="cart-modal-footer">
                             <div className="cart-modal-total">
                                 <span className="cart-modal-total-label">Итого:</span>
-                                <span className="cart-modal-total-value">{total.toLocaleString('ru-RU')} ₽</span>
+                                <div className="cart-total-amount">
+                                    <span className="cart-modal-total-value">{total.toLocaleString('ru-RU')} ₽</span>
+                                    <CartBonus points={earnedBonusPoints} badge />
+                                </div>
                             </div>
                             <button
                                 onClick={isOrdersBlocked ? undefined : handleCheckout}
