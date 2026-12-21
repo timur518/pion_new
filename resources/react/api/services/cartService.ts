@@ -5,6 +5,7 @@
 
 import apiClient from '../config/apiClient';
 import { API_ENDPOINTS } from '../config/apiConfig';
+import { bonusService } from './bonusService';
 
 export interface UnavailableProduct {
     id: number;
@@ -24,11 +25,7 @@ export const cartService = {
         cityId: number,
         signal: AbortSignal,
     ): Promise<number> {
-        const { data } = await apiClient.post<{ enabled: boolean; earned_points?: number }>(
-            API_ENDPOINTS.BONUS_QUOTE,
-            { city_id: cityId, items },
-            { signal },
-        );
+        const data = await bonusService.quote({ city_id: cityId, items }, signal);
 
         return data.enabled ? data.earned_points ?? 0 : 0;
     },

@@ -141,7 +141,7 @@ class OnlineBonusTest extends TestCase
 
         $this->getJson('/api/v1/auth/profile')->assertUnauthorized();
         $this->postJson('/api/v1/bonuses/quote', $payload)
-            ->assertOk()->assertJsonPath('available_points', 0);
+            ->assertOk()->assertJsonPath('available_points', 0)->assertJsonMissingPath('balance');
         $this->postJson('/api/v1/bonuses/quote', $payload + ['bonus_points' => 100])
             ->assertUnprocessable()->assertJsonValidationErrors('bonus_points');
 
@@ -150,7 +150,7 @@ class OnlineBonusTest extends TestCase
             ->assertOk()->assertJsonPath('user.bonuses.balance', 100);
         $this->getJson("/api/v1/orders/{$order->id}")->assertForbidden()->assertJsonMissingPath('order.bonuses');
         $this->postJson('/api/v1/bonuses/quote', $payload)
-            ->assertOk()->assertJsonPath('available_points', 100);
+            ->assertOk()->assertJsonPath('available_points', 100)->assertJsonPath('balance', 100);
         $this->postJson('/api/v1/bonuses/quote', $payload + ['bonus_points' => 200])
             ->assertUnprocessable()->assertJsonValidationErrors('bonus_points');
         $this->putJson('/api/v1/auth/profile', ['bonus_balance' => 5000])

@@ -3,10 +3,13 @@
  * Размер: 755x650px, прижат к правой части сайта
  */
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, useId } from 'react';
 import { useAuth, useAddresses, useCity, useStores, useStore } from '@/hooks';
 import { storeService, orderService } from '@/api/services';
 import { DeliveryPeriod, Store } from '@/api/types';
+import { useSettings } from '@/contexts/SettingsContext';
+import { useBonusQuote } from '@/hooks/useBonusQuote';
+import type { BonusQuoteRequest } from '@/api/services/bonusService';
 import CollapsibleBlock from '../common/CollapsibleBlock';
 import AddressAutocomplete from '../common/AddressAutocomplete';
 import { PrivacyPolicyModal, CookiePolicyModal, DataProcessingConsentModal } from './legal-modals';
@@ -151,6 +154,14 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
     onSubmit,
 }) => {
     const { user } = useAuth();
+    const { settings, loading: settingsLoading, error: settingsError } = useSettings();
+    const bonusEnabled = !settingsLoading && !settingsError && settings?.bonus_enabled === true;
+    const consentId = useId();
+    const bonusInputId = useId();
+    const [bonusDraft, setBonusDraft] = useState('');
+    const [selectedBonus, setSelectedBonus] = useState<{ userId: number; points: number } | null>(null);
+    const [bonusInputError, setBonusInputError] = useState<string | null>(null);
+    const [bonusRevision, setBonusRevision] = useState(0);
     const { addresses } = useAddresses();
     const { selectedCityId, selectedStoreId, setSelectedStoreId: setAppStoreId } = useCity();
     const { stores, loading: storesLoading } = useStores({ city_id: selectedCityId || undefined });
@@ -243,9 +254,92 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
         phone: storeDetail?.phone || null,
     };
 
-    // Расчет итоговой суммы
     const subtotal = items.reduce((sum, item) => sum + parseFloat(item.price) * item.quantity, 0);
-    const total = subtotal + (deliveryMode === 'delivery' ? deliveryCost : 0) - discount;
+    const deliveryReadyForBonus = !needsDeliveryAddress || (!waitingForDeliveryStore && !isCalculatingDelivery);
+    const appliedPromo = promoCodeApplied ? promoCode.trim() : undefined;
+    const customerPhone = user?.phone || (customerData.phone.length === 16 ? customerData.phone : undefined);
+    const quoteRequest = useMemo<BonusQuoteRequest | null>(() => {
+        if (!isOpen || !bonusEnabled || storesLoading || !selectedCityId || !orderStoreId || items.length === 0) return null;
+
+        return {
+            city_id: selectedCityId,
+            store_id: orderStoreId,
+            delivery_type: deliveryReadyForBonus ? deliveryMode : undefined,
+            delivery_address: deliveryReadyForBonus && deliveryMode === 'delivery'
+                ? (clarifyWithRecipient ? 'Уточнить у получателя' : address) : undefined,
+            delivery_latitude: needsDeliveryAddress && deliveryReadyForBonus ? latitude ?? undefined : undefined,
+            delivery_longitude: needsDeliveryAddress && deliveryReadyForBonus ? longitude ?? undefined : undefined,
+            expected_delivery_store_id: needsDeliveryAddress && deliveryReadyForBonus ? deliveryStoreId ?? undefined : undefined,
+            delivery_date: deliveryDate || undefined,
+            delivery_time: deliveryTime || undefined,
+            customer_phone: customerPhone || undefined,
+            promo_code: appliedPromo,
+            items: items.map(item => ({ product_id: item.id, quantity: item.quantity })),
+        };
+    }, [isOpen, bonusEnabled, storesLoading, selectedCityId, orderStoreId, items, deliveryReadyForBonus, deliveryMode,
+        clarifyWithRecipient, address, needsDeliveryAddress, latitude, longitude, deliveryStoreId,
+        deliveryDate, deliveryTime, customerPhone, appliedPromo, user?.id, bonusRevision]);
+
+    const { quote: baseQuote, error: baseQuoteError } = useBonusQuote(quoteRequest);
+    const baseBonus = baseQuote?.enabled ? baseQuote : null;
+    const bonusPoints = bonusEnabled && selectedBonus && selectedBonus.userId === user?.id ? selectedBonus.points : 0;
+    const minimumPoints = Math.max(1, baseBonus?.minimum_spend_points ?? 1);
+    const maximumPoints = deliveryReadyForBonus ? baseBonus?.maximum_spend_points ?? 0 : 0;
+    const spendQuoteRequest = useMemo(() => {
+        if (!quoteRequest || !baseBonus || bonusPoints < minimumPoints || bonusPoints > maximumPoints) return null;
+
+        return { ...quoteRequest, bonus_points: bonusPoints };
+    }, [quoteRequest, baseBonus, bonusPoints, minimumPoints, maximumPoints]);
+
+    const { quote: spendQuote, error: spendQuoteError, loading: isQuotingSpend } = useBonusQuote(spendQuoteRequest);
+    const confirmedSpend = spendQuote?.enabled && spendQuote.spent_points === bonusPoints ? spendQuote : null;
+    const activeBonusQuote = bonusPoints > 0 ? confirmedSpend : baseBonus;
+    const earnedPoints = activeBonusQuote?.earned_points ?? 0;
+    const canShowSpend = Boolean(user && baseBonus &&
+        ((baseBonus.balance ?? 0) > baseBonus.minimum_spend_points || bonusPoints > 0));
+    const formatPoints = (points: number) => points.toLocaleString('ru-RU');
+    const unavailableReason = !deliveryReadyForBonus
+        ? 'Выберите адрес доставки, чтобы узнать доступное списание.'
+        : baseBonus?.spending_unavailable_reason;
+    const invalidSelection = bonusPoints > 0 && (baseBonus || baseQuoteError) && !confirmedSpend && !isQuotingSpend
+        ? (baseQuoteError || spendQuoteError || unavailableReason || (bonusPoints < minimumPoints
+            ? `Минимум для списания — ${formatPoints(minimumPoints)} Б.`
+            : `Для этого заказа доступно до ${formatPoints(maximumPoints)} Б. Измените сумму или отмените списание.`))
+        : null;
+    const showSpend = canShowSpend || Boolean(user && bonusPoints > 0 && baseQuote?.enabled !== false);
+    const bonusBlocksSubmit = bonusPoints > 0 && !confirmedSpend;
+    const total = deliveryReadyForBonus && activeBonusQuote
+        ? activeBonusQuote.total_kopecks / 100
+        : subtotal + (deliveryMode === 'delivery' ? deliveryCost : 0) - discount;
+
+    const clearBonusSpend = () => {
+        setSelectedBonus(null);
+        setBonusDraft('');
+        setBonusInputError(null);
+    };
+
+    useEffect(() => {
+        if (!isOpen || !bonusEnabled || !user?.id || baseQuote?.enabled === false || spendQuote?.enabled === false) {
+            clearBonusSpend();
+        }
+    }, [isOpen, bonusEnabled, user?.id, baseQuote?.enabled, spendQuote?.enabled]);
+
+    const handleApplyBonus = () => {
+        if (!user || !baseBonus || maximumPoints === 0 || !/^\d+$/.test(bonusDraft)) return;
+        const points = Number(bonusDraft);
+
+        if (points < minimumPoints) {
+            setBonusInputError(`Минимум для списания — ${formatPoints(minimumPoints)} Б.`);
+            return;
+        }
+        if (!Number.isSafeInteger(points) || points > maximumPoints) {
+            setBonusInputError(`Для этого заказа можно списать до ${formatPoints(maximumPoints)} Б.`);
+            return;
+        }
+
+        setBonusInputError(null);
+        setSelectedBonus({ userId: user.id, points });
+    };
 
     // Блокировка скролла при открытом модальном окне
     useEffect(() => {
@@ -554,7 +648,8 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
             comment: comment,
             latitude: clarifyWithRecipient ? null : recipientData.latitude,
             longitude: clarifyWithRecipient ? null : recipientData.longitude,
-            promoCode: promoCode,
+            promoCode: appliedPromo,
+            bonusPoints: confirmedSpend?.spent_points,
             cityId: selectedCityId,
             storeId: orderStoreId,
             expectedDeliveryStoreId: needsDeliveryAddress ? deliveryStoreId : undefined,
@@ -575,7 +670,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
     };
 
     const submitOrder = async (paymentType: string, yandexPayMethod?: string) => {
-        if (isSubmitting || !onSubmit || !validateForm()) return;
+        if (isSubmitting || bonusBlocksSubmit || !onSubmit || !validateForm()) return;
 
         setIsSubmitting(true);
         try {
@@ -586,6 +681,12 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 setRecipientData(prev => ({ ...prev, delivery_time: '' }));
                 setPeriodsRevision(prev => prev + 1);
                 if (code === 'delivery_store_changed') setAddressRevision(prev => prev + 1);
+            }
+            const bonusErrors = (error as { response?: { data?: { errors?: { bonus_points?: string[] } } } })?.response?.data?.errors?.bonus_points;
+            if (bonusErrors?.[0]) {
+                setBonusInputError(bonusErrors[0]);
+                setSelectedBonus(null);
+                setBonusRevision(revision => revision + 1);
             }
             setIsSubmitting(false);
         }
@@ -1165,21 +1266,85 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                             Промокод применен! Скидка: {discount.toLocaleString('ru-RU')} ₽
                                         </div>
                                     )}
+                                    {showSpend && (
+                                        <section className="checkout-bonus-spend" aria-labelledby={`${bonusInputId}-title`}>
+                                            <h3 id={`${bonusInputId}-title`}>Списать баллы</h3>
+                                            {baseBonus?.balance !== undefined && (
+                                                <p className="checkout-bonus-balance">Баланс: {formatPoints(baseBonus.balance)} Б</p>
+                                            )}
+                                            <div className="checkout-bonus-controls">
+                                                <div className="checkout-bonus-field">
+                                                    <input
+                                                        id={bonusInputId}
+                                                        type="text"
+                                                        inputMode="numeric"
+                                                        autoComplete="off"
+                                                        value={bonusDraft}
+                                                        maxLength={10}
+                                                        placeholder="Количество"
+                                                        aria-labelledby={`${bonusInputId}-title`}
+                                                        aria-describedby={`${bonusInputId}-limit ${bonusInputId}-message`}
+                                                        disabled={!baseBonus || maximumPoints === 0 || isSubmitting}
+                                                        onChange={event => {
+                                                            setBonusDraft(event.target.value.replace(/\D/g, ''));
+                                                            setBonusInputError(null);
+                                                            setSelectedBonus(null);
+                                                        }}
+                                                        onKeyDown={event => {
+                                                            if (event.key === 'Enter') {
+                                                                event.preventDefault();
+                                                                if (!bonusPoints && !isSubmitting) handleApplyBonus();
+                                                            }
+                                                        }}
+                                                    />
+                                                    <span id={`${bonusInputId}-limit`} className="checkout-bonus-limit">
+                                                        Доступно {formatPoints(maximumPoints)} Б
+                                                    </span>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    className="checkout-bonus-button"
+                                                    disabled={isSubmitting || (!bonusPoints && (maximumPoints === 0 || !bonusDraft))}
+                                                    onClick={bonusPoints > 0 ? clearBonusSpend : handleApplyBonus}
+                                                >
+                                                    {bonusPoints > 0 ? 'Отменить' : 'Списать'}
+                                                </button>
+                                            </div>
+                                            <div id={`${bonusInputId}-message`} aria-live="polite">
+                                                {bonusInputError || invalidSelection ? (
+                                                    <p className="checkout-promo-error">{bonusInputError || invalidSelection}</p>
+                                                ) : confirmedSpend ? (
+                                                    <p className="checkout-promo-success">Будет списано {formatPoints(confirmedSpend.spent_points)} Б.</p>
+                                                ) : !baseBonus || isQuotingSpend ? (
+                                                    <p className="checkout-bonus-balance">Уточняем условия списания…</p>
+                                                ) : maximumPoints === 0 && unavailableReason ? (
+                                                    <p className="checkout-bonus-balance">{unavailableReason}</p>
+                                                ) : null}
+                                            </div>
+                                        </section>
+                                    )}
                                 </div>
 
                                 {/* Блок: Согласие на обработку данных */}
                                 <div className="white-block">
-                                    <label className="auth-form-consent-label">
+                                    <div className="auth-form-consent-label">
                                         <input
                                             type="checkbox"
                                             checked={consentChecked}
+                                            id={`${consentId}-checkbox`}
+                                            aria-labelledby={consentId}
                                             onChange={(e) => setConsentChecked(e.target.checked)}
                                             className="checkout-checkbox"
                                         />
-                                        <span className="auth-form-consent-text">
-                                            Я соглашаюсь на <button type="button" className="cookie-consent-link" onClick={() => setIsDataProcessingConsentOpen(true)}>обработку персональных данных</button> и с <button type="button" className="cookie-consent-link" onClick={() => setIsPrivacyPolicyOpen(true)}>политикой конфиденциальности</button> и <button type="button" className="cookie-consent-link" onClick={() => setIsCookiePolicyOpen(true)}>политикой использования файлов cookie</button>
+                                        <span id={consentId} className="auth-form-consent-text checkout-consent-text">
+                                            <label htmlFor={`${consentId}-checkbox`}>Я соглашаюсь на</label>{' '}
+                                            <a href="#data-processing" className="cookie-consent-link" onClick={event => { event.preventDefault(); setIsDataProcessingConsentOpen(true); }}>обработку персональных данных</a>
+                                            {' и с '}
+                                            <a href="#privacy-policy" className="cookie-consent-link" onClick={event => { event.preventDefault(); setIsPrivacyPolicyOpen(true); }}>политикой конфиденциальности</a>
+                                            {' и '}
+                                            <a href="#cookie-policy" className="cookie-consent-link" onClick={event => { event.preventDefault(); setIsCookiePolicyOpen(true); }}>политикой использования файлов cookie</a>.
                                         </span>
-                                    </label>
+                                    </div>
                                 </div>
 
                                 {/* Блок 3: Подытоги и кнопка (прижаты к низу) */}
@@ -1215,13 +1380,24 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                                 <span>-{discount.toLocaleString('ru-RU')} ₽</span>
                                             </div>
                                         )}
+                                        {confirmedSpend && (
+                                            <div className="checkout-total-row">
+                                                <span>Списание баллов:</span>
+                                                <span>−{formatPoints(confirmedSpend.spent_points)} ₽</span>
+                                            </div>
+                                        )}
                                         <div className="checkout-total-row checkout-total-final">
                                             <span>Итого:</span>
-                                            <span>{total.toLocaleString('ru-RU')} ₽</span>
+                                            <div className="cart-total-amount">
+                                                <span>{total.toLocaleString('ru-RU')} ₽</span>
+                                                {earnedPoints > 0 && (
+                                                    <span className="product-bonus-badge product-bonus-badge--modal">+{formatPoints(earnedPoints)} Б</span>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
 
-                                    <button type="submit" className="btn-primary" disabled={isSubmitting || !consentChecked}>
+                                    <button type="submit" className="btn-primary" disabled={isSubmitting || bonusBlocksSubmit || !consentChecked}>
                                         {isSubmitting ? (
                                             <span className="checkout-submit-loading">
                                                 <svg className="checkout-spinner" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1238,7 +1414,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                         <button
                                             type="button"
                                             className="btn-primary"
-                                            disabled={isSubmitting || !consentChecked}
+                                            disabled={isSubmitting || bonusBlocksSubmit || !consentChecked}
                                             onClick={handleSplitSubmit}
                                             style={{
                                                 backgroundColor: '#242424',

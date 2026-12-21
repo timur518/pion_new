@@ -216,6 +216,7 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
         latitude?: number | null;
         longitude?: number | null;
         promoCode?: string;
+        bonusPoints?: number;
         cityId?: number | null;
         storeId?: number | null;
         expectedDeliveryStoreId?: number | null;
@@ -251,6 +252,7 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
                 yandex_pay_method: data.yandexPayMethod || undefined,
                 is_anonymous: data.isAnonymous,
                 promo_code: data.promoCode || undefined,
+                bonus_points: data.bonusPoints || undefined,
                 items: cartItems.map(item => ({
                     product_id: item.id,
                     quantity: item.quantity,
@@ -320,6 +322,8 @@ export const ModalsProvider: React.FC<ModalsProviderProps> = ({ children }) => {
                 setProfileModalOpen(true);
             }
         } catch (error: any) {
+            if (error.response?.data?.errors?.bonus_points?.length) throw error;
+
             const serverError = error.response?.data?.error || error.response?.data?.message || '';
             const serverMessage = error.response?.data?.message || '';
             const status = error.response?.status || error.status || '';

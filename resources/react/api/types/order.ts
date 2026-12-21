@@ -91,6 +91,7 @@ export interface CreateOrderData {
     recipient_social?: string;
     comment?: string;
     promo_code?: string;
+    bonus_points?: number;
     is_anonymous?: boolean;
     items: OrderItemData[];
     // Данные заказчика для гостевых заказов

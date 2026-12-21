@@ -13,7 +13,7 @@
 
 Для прогноза корзины передайте `city_id` и `items` с полями `product_id` и `quantity`. Для прогноза оформления передайте фактические параметры доставки заказа, промокод и запрошенные `bonus_points`. Доступные поля доставки совпадают с оформлением. Авторизованный запрос использует телефон учётной записи для проверки промокода. Гость может передать `customer_phone` для расчёта промокода.
 
-В ответе расчёта доступны `enabled`, `earned_points`, `available_points`, `maximum_spend_points`, `minimum_spend_points`, `spend_with_promo`, `spent_points`, `payable_kopecks` до списания и итоговый `total_kopecks`. Недопустимое списание возвращает HTTP 422 с полем ошибки `bonus_points`.
+В ответе расчёта доступны `enabled`, `earned_points`, `available_points`, `maximum_spend_points`, `minimum_spend_points`, `spend_with_promo`, `spent_points`, `payable_kopecks` до списания и итоговый `total_kopecks`. Недопустимое списание возвращает HTTP 422 с полем ошибки `bonus_points`. Для авторизованного покупателя ответ также содержит подтверждённый `balance` и `spending_unavailable_reason`, когда доступный лимит равен нулю.
 
 При выключенной программе расчёт возвращает только `{"enabled":false}`, а данные о бонусах исключаются из ответов витрины. Резервы и подтверждённые операции ранее оформленных заказов обрабатываются при обычных переходах оплаты и заказа.
 

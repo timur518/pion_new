@@ -92,7 +92,10 @@ class BonusService
 
         $payable = array_sum($totals) - $promoKopecks + $deliveryKopecks;
         $settings = $this->settings();
-        $available = $settings['enabled'] && $user ? $this->availableBalance($user) : 0;
+        $balance = $settings['enabled'] && $user
+            ? (int) User::query()->whereKey($user)->value('bonus_balance')
+            : 0;
+        $available = $settings['enabled'] && $user ? $this->availableFromBalance($user->id, $balance) : 0;
         $remainingCapacity = max(0, $capacity - $promoKopecks);
         $limit = $this->limit($settings, $available, $payable, $remainingCapacity, $hasPromo);
 
@@ -112,6 +115,15 @@ class BonusService
             'enabled' => $settings['enabled'],
             'earned_points' => $this->calculateEarnings($earnItems, $deliveryKopecks, $hasPromo, $settings),
             'available_points' => $available,
+            ...($settings['enabled'] && $user ? [
+                'balance' => $balance,
+                'spending_unavailable_reason' => $limit > 0 ? null : match (true) {
+                    $hasPromo && ! $settings['spend_with_promo'] => 'При использовании этого промокода списание баллов недоступно.',
+                    $payable < (int) $settings['minimum_order_rubles'] * 100 => 'Списание доступно при сумме заказа от '.number_format($settings['minimum_order_rubles'], 0, ',', ' ').' ₽.',
+                    $available < max(1, (int) $settings['minimum_spend_points']) => 'Недостаточно доступных баллов. Часть баланса может быть зарезервирована.',
+                    default => 'Лимит списания для этого заказа ниже минимального количества баллов.',
+                },
+            ] : []),
             'maximum_spend_points' => $limit,
             'minimum_spend_points' => (int) $settings['minimum_spend_points'],
             'spend_with_promo' => (bool) $settings['spend_with_promo'],
