@@ -9,6 +9,7 @@ export interface Product extends BaseModel {
     name: string;
     price: string;
     sale_price: string | null;
+    bonus_earned_points?: number;
     image: string | null;
     width: number | null;
     height: number | null;

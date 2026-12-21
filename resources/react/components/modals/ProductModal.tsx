@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import Modal from './Modal';
 import ProductModalSkeleton from './ProductModalSkeleton';
+import ProductBonusBadge from '@/components/common/ProductBonusBadge';
 import { Product } from '@/api/types';
 import { useProductDetail, useCart, useCity, useStores, useStore } from '@/hooks';
 import { Close } from '@/components/icons';
@@ -34,7 +35,8 @@ const ProductModal: React.FC<ProductModalProps> = ({
     const [startX, setStartX] = useState(0);
     const [startY, setStartY] = useState(0);
 
-    const { product: productDetail, loading } = useProductDetail(product?.id || null);
+    const { product: fetchedProduct, loading } = useProductDetail(product?.id || null);
+    const productDetail = fetchedProduct?.id === product?.id ? fetchedProduct : null;
     const { addItem } = useCart();
     const { selectedCityId, selectedStoreId } = useCity();
     const { stores } = useStores({ city_id: selectedCityId || undefined });
@@ -375,8 +377,11 @@ const ProductModal: React.FC<ProductModalProps> = ({
                                         {parseFloat(detail.price).toLocaleString('ru-RU')} ₽
                                     </div>
                                 )}
-                                <div className="product-modal-price-current">
-                                    {parseFloat(detail.sale_price || detail.price).toLocaleString('ru-RU')} ₽
+                                <div className="product-modal-current-offer">
+                                    <div className="product-modal-price-current">
+                                        {actualPrice.toLocaleString('ru-RU')} ₽
+                                    </div>
+                                    <ProductBonusBadge points={detail.bonus_earned_points} variant="modal" />
                                 </div>
                             </div>
 
@@ -454,8 +459,11 @@ const ProductModal: React.FC<ProductModalProps> = ({
                                     {parseFloat(detail.price).toLocaleString('ru-RU')} ₽
                                 </div>
                             )}
-                            <div className="product-modal-price-current">
-                                {parseFloat(detail.sale_price || detail.price).toLocaleString('ru-RU')} ₽
+                            <div className="product-modal-current-offer">
+                                <div className="product-modal-price-current">
+                                    {actualPrice.toLocaleString('ru-RU')} ₽
+                                </div>
+                                <ProductBonusBadge points={detail.bonus_earned_points} variant="modal" />
                             </div>
                         </div>
                     </div>

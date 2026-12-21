@@ -1725,6 +1725,30 @@ body {
     overflow: hidden;
 }
 
+.product-bonus-badge {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background-color: #bcd5f0;
+    color: #222222;
+    border-radius: 999px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.product-bonus-badge--catalog {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    min-width: 27px;
+    height: 27px;
+    padding: 0 1px;
+    font-size: 8px;
+}
+
 /* Кнопка корзины на фото (снизу справа) */
 .product-cart-btn {
     position: absolute;

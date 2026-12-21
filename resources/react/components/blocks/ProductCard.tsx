@@ -14,6 +14,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Product } from '@/api/types';
 import { useCart } from '@/hooks';
+import ProductBonusBadge from '@/components/common/ProductBonusBadge';
 
 interface ProductCardProps {
     product: Product;
@@ -108,6 +109,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart, onClick
                         </div>
                     )}
                 </div>
+
+                <ProductBonusBadge points={product.bonus_earned_points} variant="catalog" />
 
                 {/* Кнопка корзины (снизу справа на фото) */}
                 <button
