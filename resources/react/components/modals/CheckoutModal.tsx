@@ -322,7 +322,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
     const invalidSelection = bonusPoints > 0 && (baseBonus || baseQuoteError) && !confirmedSpend && !isUpdatingBase && !isQuotingSpend
         ? (baseQuoteError || spendQuoteError || unavailableReason || (bonusPoints < minimumPoints
             ? `Минимум для списания — ${formatPoints(minimumPoints)} Б.`
-            : `Для этого заказа доступно до ${formatPoints(maximumPoints)} Б. Измените сумму или отмените списание.`))
+            : `Можно списать до ${formatPoints(maximumPoints)} Б. Измените сумму баллов для списания`))
         : null;
     const showSpend = canShowSpend || Boolean(user && bonusPoints > 0 && visibleBaseQuote?.enabled !== false);
     const bonusBlocksSubmit = bonusPoints > 0 && !confirmedSpend;
