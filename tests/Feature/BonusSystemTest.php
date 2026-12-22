@@ -300,7 +300,7 @@ class BonusSystemTest extends TestCase
         $legacyItem = $otherOrder->items()->create(['product_name' => 'Букет по промокоду', 'quantity' => 1, 'price' => 2200, 'total' => 2200]);
         Livewire::test(ViewOrder::class, ['record' => $otherOrder->id])
             ->assertSee('Итог по позиции')
-            ->assertSee('Расчёт по скидке заказа')
+            ->assertDontSee('Расчёт по скидке заказа')
             ->assertDontSee('Оплата баллами');
         $this->assertNull($legacyItem->fresh()->paid_kopecks);
     }

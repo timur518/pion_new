@@ -221,11 +221,7 @@ class ViewOrder extends ViewRecord
                                         return $kopecks === null ? null : $kopecks / 100;
                                     })
                                     ->money('RUB')
-                                    ->helperText(function (OrderItem $record) use ($legacyItemTotals): ?string {
-                                        if (isset($legacyItemTotals[$record->getKey()])) {
-                                            return 'Расчёт по скидке заказа';
-                                        }
-
+                                    ->helperText(function (OrderItem $record): ?string {
                                         if ($record->paid_kopecks === null || $record->quantity <= 1) {
                                             return null;
                                         }
