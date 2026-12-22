@@ -47,12 +47,9 @@ class BonusTransactionsRelationManager extends RelationManager
                 TextColumn::make('reason')->label('Основание')->wrap(),
                 TextColumn::make('order.order_number')->label('Заказ')->placeholder('—'),
                 TextColumn::make('store.address')->label('Локация')->placeholder('—'),
-                TextColumn::make('actor.name')->label('Администратор')->placeholder('—')->visible(! $isUserHistory),
                 TextColumn::make('status')->label('Статус')->badge()
                     ->formatStateUsing(fn (BonusTransactionStatus $state): string => $state->label())
                     ->color(fn (BonusTransactionStatus $state): string => $state->color()),
-                TextColumn::make('reversal_delta')->label('Возврат / отзыв')->placeholder('—')->visible(! $isUserHistory)
-                    ->formatStateUsing(fn (int $state): string => $state === 0 ? '—' : (string) $state),
                 TextColumn::make('created_at')->label('Дата и время')->dateTime('d.m.Y H:i:s'),
             ]);
     }
