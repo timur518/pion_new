@@ -285,9 +285,15 @@ class BonusSystemTest extends TestCase
             ->assertCanNotSeeTableRecords([$admin])
             ->assertSee($customer->email)
             ->assertSee(\Illuminate\Support\Number::currency(1350, 'RUB', locale: 'ru'));
+        $order->items()->create(['product_name' => 'Букет', 'quantity' => 1, 'price' => 1450, 'total' => 1450, 'paid_kopecks' => 135000]);
+        app(BonusService::class)->prepareOrder($order, 0, 100, 145000, 144900);
+
         Livewire::test(ViewOrder::class, ['record' => $order->id])
             ->set('activeRelationManager', '1')
-            ->assertSeeLivewire(BonusTransactionsRelationManager::class);
-        $this->assertCount(0, $order->bonusTransactions()->get());
+            ->assertSeeLivewire(BonusTransactionsRelationManager::class)
+            ->assertSee('Сумма после скидок')
+            ->assertSee('Оплата баллами')
+            ->assertSee('100 Б');
+        $this->assertCount(1, $order->bonusTransactions()->get());
     }
 }

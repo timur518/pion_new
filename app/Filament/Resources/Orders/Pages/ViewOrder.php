@@ -2,10 +2,12 @@
 
 namespace App\Filament\Resources\Orders\Pages;
 
+use App\Enums\BonusOperation;
 use App\Enums\DeliveryType;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentType;
 use App\Filament\Resources\Orders\OrderResource;
+use App\Models\OrderItem;
 use Filament\Actions\EditAction;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\RepeatableEntry;
@@ -37,6 +39,9 @@ class ViewOrder extends ViewRecord
 
     public function infolist(Schema $schema): Schema
     {
+        $bonusDebit = $this->getRecord()->bonusTransactions()
+            ->where('operation', BonusOperation::Debit->value)
+            ->first();
         return $schema
             ->components([
                 Section::make('Общая информация')
@@ -175,8 +180,9 @@ class ViewOrder extends ViewRecord
                                 TableColumn::make('Превью')->width('70px'),
                                 TableColumn::make('Название товара')->width('200px'),
                                 TableColumn::make('Кол-во')->width('80px'),
-                                TableColumn::make('Стоимость')->width('100px'),
-                                TableColumn::make('Сумма')->width('100px'),
+                                TableColumn::make('Цена за единицу')->width('100px'),
+                                TableColumn::make('Сумма до скидок')->width('100px'),
+                                TableColumn::make('Сумма после скидок')->width('120px'),
                             ])
                             ->schema([
                                 TextEntry::make('product_id'),
@@ -205,6 +211,12 @@ class ViewOrder extends ViewRecord
                                     ->money('RUB'),
                                 TextEntry::make('total')
                                     ->money('RUB'),
+                                TextEntry::make('paid_kopecks')
+                                    ->state(fn (OrderItem $record): ?float => $record->paid_kopecks === null
+                                        ? null
+                                        : $record->paid_kopecks / 100)
+                                    ->money('RUB')
+                                    ->placeholder('—'),
                             ]),
                     ])
                     ->extraAttributes([
@@ -253,18 +265,24 @@ class ViewOrder extends ViewRecord
                 // Итого — всегда видно, выделено
                 Section::make()
                     ->schema([
-                        Grid::make(['default' => 1, 'md' => 4])
+                        Grid::make(['default' => 1, 'md' => $bonusDebit ? 5 : 4])
                             ->schema([
                                 TextEntry::make('subtotal')
-                                    ->label('Сумма товаров')
+                                    ->label('Товары до скидок')
                                     ->money('RUB')
                                     ->size(TextSize::Medium),
                                 TextEntry::make('discount')
-                                    ->label('Скидка')
+                                    ->label('Скидка по промокоду')
                                     ->money('RUB')
                                     ->size(TextSize::Medium)
                                     ->color('danger')
                                     ->formatStateUsing(fn ($state) => $state > 0 ? "-{$state}" : '0'),
+                                TextEntry::make('bonus_discount')
+                                    ->label('Оплата баллами')
+                                    ->visible($bonusDebit !== null)
+                                    ->state($bonusDebit ? number_format(abs($bonusDebit->points), 0, ',', ' ').' Б' : null)
+                                    ->helperText($bonusDebit?->status->label())
+                                    ->size(TextSize::Medium),
                                 TextEntry::make('delivery_cost')
                                     ->label('Доставка')
                                     ->money('RUB')
