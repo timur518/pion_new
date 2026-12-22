@@ -16,6 +16,7 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\View;
 use Filament\Support\Enums\TextSize;
 use Filament\Support\Enums\FontWeight;
 use Filament\Schemas\Schema;
@@ -181,7 +182,10 @@ class ViewOrder extends ViewRecord
 
                 Section::make('Список товаров')
                     ->schema([
+                        View::make('filament.orders.order-items-styles'),
                         RepeatableEntry::make('items')
+                            ->extraAttributes(['class' => 'order-items-table'])
+                            ->placeholder('В заказе нет товаров')
                             ->label('Товары')
                             ->table([
                                 TableColumn::make('ID')->width('60px'),
@@ -193,8 +197,10 @@ class ViewOrder extends ViewRecord
                                 TableColumn::make('Итог по позиции')->width('145px'),
                             ])
                             ->schema([
-                                TextEntry::make('product_id'),
+                                TextEntry::make('product_id')->label('ID товара')->placeholder('—'),
                                 ImageEntry::make('product.images.image')
+                                    ->label('Превью')
+                                    ->placeholder('—')
                                     ->disk('public')
                                     ->getStateUsing(fn ($record) => $record->product?->images->first()?->image)
                                     ->circular()
@@ -204,6 +210,7 @@ class ViewOrder extends ViewRecord
                                         : null)
                                     ->openUrlInNewTab(),
                                 TextEntry::make('product_name')
+                                    ->label('Название товара')
                                     ->url(function ($record) {
                                         $product = $record->product;
                                         if (!$product) {
@@ -214,12 +221,15 @@ class ViewOrder extends ViewRecord
                                         return "https://pionflo.ru/{$slug}/{$product->id}";
                                     })
                                     ->openUrlInNewTab(),
-                                TextEntry::make('quantity'),
+                                TextEntry::make('quantity')->label('Количество'),
                                 TextEntry::make('price')
+                                    ->label('Цена за шт. до скидок')
                                     ->money('RUB'),
                                 TextEntry::make('total')
+                                    ->label('Сумма до скидок')
                                     ->money('RUB'),
                                 TextEntry::make('paid_kopecks')
+                                    ->label('Итог по позиции')
                                     ->state(function (OrderItem $record) use ($legacyItemTotals): ?float {
                                         $kopecks = $record->paid_kopecks ?? $legacyItemTotals[$record->getKey()] ?? null;
 
