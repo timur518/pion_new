@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Orders\Schemas;
 
 use App\Enums\DeliveryType;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
 use App\Enums\PaymentType;
 use App\Models\City;
 use App\Models\Product;
@@ -63,6 +64,11 @@ class OrderForm
                             ->options(PaymentType::options())
                             ->required()
                             ->default('on_delivery'),
+                        Select::make('payment_status')
+                            ->label('Статус оплаты')
+                            ->options(PaymentStatus::options())
+                            ->required()
+                            ->visibleOn('edit'),
                         TextInput::make('promo_code')
                             ->disabled(fn (?Order $record): bool => $record?->hasBonusPricing() ?? false)
                             ->label('Промокод'),
