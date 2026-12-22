@@ -22,6 +22,10 @@
         </dd>
     </div>
     <div>
+        <dt>Дата рождения</dt>
+        <dd>{{ $user->birth_date?->format('d.m.Y') ?? '—' }}</dd>
+    </div>
+    <div>
         <dt>Город</dt>
         <dd>{{ $user->city?->name ?? '—' }}</dd>
     </div>

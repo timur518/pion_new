@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
@@ -24,7 +25,10 @@ class UserForm
                 TextInput::make('phone')
                     ->label('Телефон')
                     ->placeholder('+7 (___) ___-__-__'),
-                //DateTimePicker::make('email_verified_at'),
+                DatePicker::make('birth_date')
+                    ->label('Дата рождения')
+                    ->maxDate(fn () => today())
+                    ->validationMessages(['before_or_equal' => 'Дата рождения не может быть в будущем.']),
                 TextInput::make('password')
                     ->label('Пароль')
                     ->password()

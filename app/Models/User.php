@@ -35,6 +35,7 @@ class User extends Authenticatable implements FilamentUser
         'name',
         'email',
         'phone',
+        'birth_date',
         'password',
         'city_id',
         'yandex_id',
@@ -125,6 +126,7 @@ class User extends Authenticatable implements FilamentUser
     {
         return [
             'bonus_balance' => 'integer',
+            'birth_date' => 'date',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
