@@ -98,6 +98,15 @@ class BonusService
         $available = $settings['enabled'] && $user ? $this->availableFromBalance($user->id, $balance) : 0;
         $remainingCapacity = max(0, $capacity - $promoKopecks);
         $limit = $this->limit($settings, $available, $payable, $remainingCapacity, $hasPromo);
+        $minimumPoints = max(1, (int) $settings['minimum_spend_points']);
+        $spendBasisPoints = (int) round((float) $settings['max_spend_percent'] * 100);
+        $minimumPayable = (int) $settings['minimum_order_rubles'] * 100;
+        if ($spendBasisPoints > 0) {
+            $minimumPayable = max(
+                $minimumPayable,
+                intdiv($minimumPoints * 1_000_000 + $spendBasisPoints - 1, $spendBasisPoints),
+            );
+        }
 
         if ($points > 0 && ($points > $limit || $points < $settings['minimum_spend_points'])) {
             throw ValidationException::withMessages(['bonus_points' => 'Количество баллов не соответствует условиям списания.']);
@@ -119,9 +128,10 @@ class BonusService
                 'balance' => $balance,
                 'spending_unavailable_reason' => $limit > 0 ? null : match (true) {
                     $hasPromo && ! $settings['spend_with_promo'] => 'При использовании промокода списание баллов недоступно',
-                    $payable < (int) $settings['minimum_order_rubles'] * 100 => 'Списание доступно при сумме заказа от '.number_format($settings['minimum_order_rubles'], 0, ',', ' ').' ₽.',
-                    $available < max(1, (int) $settings['minimum_spend_points']) => 'Минимальное списание баллов – '.number_format(max(1, (int) $settings['minimum_spend_points']), 0, ',', ' ').' Б',
-                    default => 'Лимит списания для этого заказа ниже минимального количества баллов.',
+                    $spendBasisPoints <= 0 => 'Списание баллов за заказ недоступно.',
+                    $payable < $minimumPayable => 'Списать баллы можно при заказе от '.number_format($minimumPayable / 100, $minimumPayable % 100 === 0 ? 0 : 2, ',', ' ').' ₽',
+                    $available < $minimumPoints => 'Минимальное списание баллов – '.number_format($minimumPoints, 0, ',', ' ').' Б',
+                    default => 'Добавьте товары, чтобы списать минимум '.number_format($minimumPoints, 0, ',', ' ').' Б.',
                 },
             ] : []),
             'maximum_spend_points' => $limit,
