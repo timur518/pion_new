@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
+use App\Services\BonusService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 
@@ -18,7 +19,7 @@ class SiteSettingController extends Controller
      *
      * @return JsonResponse
      */
-    public function index(): JsonResponse
+    public function index(BonusService $bonuses): JsonResponse
     {
         $settings = SiteSetting::first();
 
@@ -34,6 +35,7 @@ class SiteSettingController extends Controller
             'data' => [
                 // Общие настройки
                 'bonus_enabled' => (bool) ($settings->bonus_settings['enabled'] ?? false),
+                'bonus_welcome_points' => $bonuses->welcomePoints($settings->bonus_settings ?? []),
                 'site_brand' => $settings->site_brand,
                 'site_domain' => $settings->site_domain,
 
@@ -69,6 +71,7 @@ class SiteSettingController extends Controller
     {
         return [
             'bonus_enabled' => false,
+            'bonus_welcome_points' => 0,
             'site_brand' => null,
             'site_domain' => null,
             'appearance' => [

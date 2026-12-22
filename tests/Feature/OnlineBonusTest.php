@@ -64,7 +64,7 @@ class OnlineBonusTest extends TestCase
         $this->assertEquals(1403.03, app(EvotorService::class)->buildReceiptData($order)['receipt']['total']);
 
         $settings->update(['bonus_settings' => ['enabled' => false]]);
-        $this->getJson('/api/v1/settings')->assertJsonPath('data.bonus_enabled', false);
+        $this->getJson('/api/v1/settings')->assertJsonPath('data.bonus_enabled', false)->assertJsonPath('data.bonus_welcome_points', 0);
         $this->postJson('/api/v1/bonuses/quote', $payload)->assertExactJson(['enabled' => false]);
         $this->getJson("/api/v1/orders/{$order->id}")->assertJsonMissingPath('order.bonuses');
         $this->postJson('/api/v1/orders', $payload)->assertUnprocessable()->assertJsonValidationErrors('bonus_points');
@@ -160,6 +160,7 @@ class OnlineBonusTest extends TestCase
     public function test_guest_registration_awards_once_without_authenticating_an_existing_account(): void
     {
         SiteSetting::create(['bonus_settings' => ['enabled' => true, 'welcome_enabled' => true, 'welcome_points' => 300]]);
+        $this->getJson('/api/v1/settings')->assertOk()->assertJsonPath('data.bonus_welcome_points', 300);
         \Spatie\Permission\Models\Role::findOrCreate('customer', 'web');
 
         $registrations = app(\App\Services\GuestRegistrationService::class);
@@ -169,7 +170,7 @@ class OnlineBonusTest extends TestCase
         $this->assertNotNull($created['token']);
         $this->assertSame(300, $created['user']->fresh()->bonus_balance);
 
-        $existing = $registrations->registerOrFind('Покупатель', '+7(999)123-45-67', 'guest@example.test');
+        $existing = $registrations->registerOrFind('Покупатель', '+7(999)123-45-67', 'other-address@example.test');
         $this->assertFalse($existing['is_new']);
         $this->assertNull($existing['token']);
         $this->assertSame(300, $existing['user']->fresh()->bonus_balance);

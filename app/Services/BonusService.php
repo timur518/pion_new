@@ -213,12 +213,20 @@ class BonusService
         });
     }
 
+    public function welcomePoints(array $settings): int
+    {
+        if (empty($settings['enabled']) || empty($settings['welcome_enabled'])) {
+            return 0;
+        }
+
+        return max(0, (int) ($settings['welcome_points'] ?? self::DEFAULT_SETTINGS['welcome_points']));
+    }
+
     public function grantWelcome(User $customer): void
     {
         $this->withLockedUser($customer->getKey(), function (User $user): void {
-            $settings = $this->settings();
-            $points = (int) $settings['welcome_points'];
-            if (! $settings['enabled'] || ! $settings['welcome_enabled'] || $points <= 0) {
+            $points = $this->welcomePoints($this->settings());
+            if ($points === 0) {
                 return;
             }
 

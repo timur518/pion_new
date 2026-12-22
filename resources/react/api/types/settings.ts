@@ -5,6 +5,7 @@
 
 export interface SiteSettings {
     bonus_enabled?: boolean;
+    bonus_welcome_points?: number;
     site_brand: string | null;
     site_domain: string | null;
     appearance: AppearanceSettings;
