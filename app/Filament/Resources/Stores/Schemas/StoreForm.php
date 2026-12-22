@@ -2,8 +2,10 @@
 
 namespace App\Filament\Resources\Stores\Schemas;
 
+use App\Filament\Pages\OrderSettings;
 use App\Filament\Resources\Stores\Pages\EditStore;
 use App\Filament\Resources\Stores\Pages\ViewStore;
+use App\Models\OrderSetting;
 use App\Models\Store;
 use App\Enums\VatCode;
 use App\Services\TelegramService;
@@ -470,7 +472,19 @@ class StoreForm
                                     ->schema([
                                         Placeholder::make('telegram_instruction')
                                             ->label('')
-                                            ->content(new \Illuminate\Support\HtmlString('
+                                            ->content(function (): \Illuminate\Support\HtmlString {
+                                                $canAccessToken = OrderSettings::canAccess();
+                                                $token = $canAccessToken ? OrderSetting::query()->value('telegram_bot_token') : null;
+                                                $link = $canAccessToken
+                                                    ? 'Укажите токен @pionflo_notify_bot в настройках заказов.'
+                                                    : 'Попросите администратора с доступом к настройкам заказов получить Chat ID.';
+
+                                                if (is_string($token) && preg_match('/^8804752358:[A-Za-z0-9_-]+$/D', $token)) {
+                                                    $url = e("https://api.telegram.org/bot{$token}/getUpdates");
+                                                    $link = '<a href="'.$url.'" target="_blank" rel="noopener noreferrer" style="color:#cf0025; font-size:12px;">Открыть поиск Chat ID</a>';
+                                                }
+
+                                                return new \Illuminate\Support\HtmlString('
                                         <div style="padding:16px 18px; background:#f9fafb; border:1px solid #e5e7eb; border-radius:10px; font-size:13px; color:#374151; line-height:1.6;">
                                             <div style="display:flex; flex-direction:column; gap:10px;">
                                                 <div style="display:flex; gap:12px; align-items:flex-start;">
@@ -479,7 +493,7 @@ class StoreForm
                                                 </div>
                                                 <div style="display:flex; gap:12px; align-items:flex-start;">
                                                     <span style="flex-shrink:0; width:22px; height:22px; background:#cf0025; color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">2</span>
-                                                    <span>Добавьте в группу бота <strong>@pionflonot_bot</strong></span>
+                                                    <span>Добавьте в группу бота <strong>@pionflo_notify_bot</strong></span>
                                                 </div>
                                                 <div style="display:flex; gap:12px; align-items:flex-start;">
                                                     <span style="flex-shrink:0; width:22px; height:22px; background:#cf0025; color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">3</span>
@@ -487,7 +501,7 @@ class StoreForm
                                                 </div>
                                                 <div style="display:flex; gap:12px; align-items:flex-start;">
                                                     <span style="flex-shrink:0; width:22px; height:22px; background:#cf0025; color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">4</span>
-                                                    <span>Перейдите по ссылке:<br><a href="https://api.telegram.org/bot7422745980:AAFTz7rSKRSWSgldh2t1P2PNAobPdPvYbXU/getUpdates" target="_blank" style="color:#cf0025; text-decoration:none; word-break:break-all; font-size:12px;">ПЕРЕЙТИ</a></span>
+                                                    <span>'.$link.'</span>
                                                 </div>
                                                 <div style="display:flex; gap:12px; align-items:flex-start;">
                                                     <span style="flex-shrink:0; width:22px; height:22px; background:#f59e0b; color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;">5</span>
@@ -511,7 +525,8 @@ class StoreForm
                                                 </div>
                                             </div>
                                         </div>
-                                    ')),
+                                    ');
+                                            }),
                                     ]),
                                 Section::make('Telegram Chat ID')
                                     ->schema([
