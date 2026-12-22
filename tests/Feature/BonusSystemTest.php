@@ -289,7 +289,7 @@ class BonusSystemTest extends TestCase
         app(BonusService::class)->prepareOrder($order, 0, 100, 145000, 144900);
 
         Livewire::test(ViewOrder::class, ['record' => $order->id])
-            ->set('activeRelationManager', '1')
+            ->assertSet('activeRelationManager', '1')
             ->assertSeeLivewire(BonusTransactionsRelationManager::class)
             ->assertSee('Итог по позиции')
             ->assertSee('Оплата баллами')

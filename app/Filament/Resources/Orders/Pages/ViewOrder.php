@@ -31,6 +31,11 @@ class ViewOrder extends ViewRecord
         return 'Заказ #' . $this->record->order_number;
     }
 
+    protected function getAllRelationManagers(): array
+    {
+        return array_reverse(parent::getAllRelationManagers(), preserve_keys: true);
+    }
+
     protected function getHeaderActions(): array
     {
         return [

@@ -53,10 +53,12 @@ class OrderChangeHistoryTest extends TestCase
         $this->actingAs($admin);
         Filament::bootCurrentPanel();
 
-        foreach ([ViewOrder::class, EditOrder::class] as $page) {
-            Livewire::test($page, ['record' => $order->id])
-                ->assertSeeLivewire(ChangeHistoryRelationManager::class);
-        }
+        Livewire::test(ViewOrder::class, ['record' => $order->id])
+            ->set('activeRelationManager', '0')
+            ->assertSeeLivewire(ChangeHistoryRelationManager::class);
+
+        Livewire::test(EditOrder::class, ['record' => $order->id])
+            ->assertSeeLivewire(ChangeHistoryRelationManager::class);
 
         $history = Livewire::test(ChangeHistoryRelationManager::class, [
             'ownerRecord' => $order,
