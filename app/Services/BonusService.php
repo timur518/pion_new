@@ -118,7 +118,7 @@ class BonusService
             ...($settings['enabled'] && $user ? [
                 'balance' => $balance,
                 'spending_unavailable_reason' => $limit > 0 ? null : match (true) {
-                    $hasPromo && ! $settings['spend_with_promo'] => 'При использовании этого промокода списание баллов недоступно.',
+                    $hasPromo && ! $settings['spend_with_promo'] => 'При использовании промокода списание баллов недоступно',
                     $payable < (int) $settings['minimum_order_rubles'] * 100 => 'Списание доступно при сумме заказа от '.number_format($settings['minimum_order_rubles'], 0, ',', ' ').' ₽.',
                     $available < max(1, (int) $settings['minimum_spend_points']) => 'Недостаточно доступных баллов. Часть баланса может быть зарезервирована.',
                     default => 'Лимит списания для этого заказа ниже минимального количества баллов.',
