@@ -20,6 +20,34 @@ class OnlineBonusTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_promo_only_order_stores_final_item_amounts_with_bonuses_disabled(): void
+    {
+        $city = City::create(['name' => 'Казань']);
+        $store = $city->stores()->create(['address' => 'Магазин']);
+        $store->deliveryPeriods()->create(['time_range' => '10:00–12:00']);
+        $product = Product::create(['name' => 'Букет', 'price' => '1000.00']);
+        $product->cities()->attach($city);
+        \App\Models\PromoCode::create(['code' => 'PROMO', 'discount_amount' => 100, 'is_active' => true]);
+        $this->mock(TelegramService::class)->shouldReceive('sendNewOrderNotification')->once();
+
+        $this->actingAs(User::factory()->create())->postJson('/api/v1/orders', [
+            'payment_type' => 'on_delivery',
+            'city_id' => $city->id,
+            'store_id' => $store->id,
+            'delivery_type' => 'pickup',
+            'delivery_date' => now()->addDay()->toDateString(),
+            'delivery_time' => '10:00–12:00',
+            'items' => [['product_id' => $product->id, 'quantity' => 3]],
+            'promo_code' => 'PROMO',
+        ])->assertCreated()->assertJsonPath('order.total', 2900);
+
+        $order = Order::firstOrFail();
+        $item = $order->items()->sole();
+        $this->assertSame(290000, $item->paid_kopecks);
+        $this->assertSame(290000, array_sum(array_map(fn ($line) => $line['quantity'] * $line['unit_kopecks'], $item->paidUnits())));
+        $this->assertCount(0, $order->bonusTransactions);
+    }
+
     public function test_online_checkout_reserves_then_confirms_and_reverses_points_with_matching_receipt(): void
     {
         $settings = SiteSetting::create(['bonus_settings' => ['enabled' => true]]);

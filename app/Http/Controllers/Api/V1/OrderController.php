@@ -331,7 +331,7 @@ class OrderController extends Controller
 
         // Создаем позиции заказа
         foreach ($orderItems as $index => $item) {
-            if ($bonus['enabled']) {
+            if ($bonus['enabled'] || $discount > 0) {
                 $item['paid_kopecks'] = $bonus['paid_items_kopecks'][$index];
             }
             $order->items()->create($item);

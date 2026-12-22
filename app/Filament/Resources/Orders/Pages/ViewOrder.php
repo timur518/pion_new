@@ -19,6 +19,7 @@ use Filament\Schemas\Components\Grid;
 use Filament\Support\Enums\TextSize;
 use Filament\Support\Enums\FontWeight;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Number;
 
 
 class ViewOrder extends ViewRecord
@@ -182,9 +183,9 @@ class ViewOrder extends ViewRecord
                                 TableColumn::make('Превью')->width('70px'),
                                 TableColumn::make('Название товара')->width('200px'),
                                 TableColumn::make('Кол-во')->width('80px'),
-                                TableColumn::make('Цена за единицу')->width('100px'),
+                                TableColumn::make('Цена за шт. до скидок')->width('100px'),
                                 TableColumn::make('Сумма до скидок')->width('100px'),
-                                TableColumn::make('Сумма после скидок')->width('120px'),
+                                TableColumn::make('Итог по позиции')->width('145px'),
                             ])
                             ->schema([
                                 TextEntry::make('product_id'),
@@ -220,9 +221,20 @@ class ViewOrder extends ViewRecord
                                         return $kopecks === null ? null : $kopecks / 100;
                                     })
                                     ->money('RUB')
-                                    ->helperText(fn (OrderItem $record): ?string => isset($legacyItemTotals[$record->getKey()])
-                                        ? 'Расчёт по скидке заказа'
-                                        : null)
+                                    ->helperText(function (OrderItem $record) use ($legacyItemTotals): ?string {
+                                        if (isset($legacyItemTotals[$record->getKey()])) {
+                                            return 'Расчёт по скидке заказа';
+                                        }
+
+                                        if ($record->paid_kopecks === null || $record->quantity <= 1) {
+                                            return null;
+                                        }
+
+                                        return implode(' + ', array_map(
+                                            fn (array $line): string => $line['quantity'].' шт. × '.Number::currency($line['unit_kopecks'] / 100, 'RUB'),
+                                            $record->paidUnits(),
+                                        ));
+                                    })
                                     ->placeholder('—'),
                             ]),
                     ])
