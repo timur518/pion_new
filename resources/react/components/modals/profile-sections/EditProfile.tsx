@@ -16,6 +16,7 @@ const EditProfile: React.FC<EditProfileProps> = ({ onBack }) => {
         name: '',
         email: '',
         phone: '',
+        birth_date: '',
     });
     const [successMessage, setSuccessMessage] = useState('');
 
@@ -25,6 +26,7 @@ const EditProfile: React.FC<EditProfileProps> = ({ onBack }) => {
                 name: user.name || '',
                 email: user.email || '',
                 phone: user.phone || '',
+                birth_date: user.birth_date?.split('-').reverse().join('.') ?? '',
             });
         }
     }, [user]);
@@ -33,7 +35,12 @@ const EditProfile: React.FC<EditProfileProps> = ({ onBack }) => {
         e.preventDefault();
         setSuccessMessage('');
         try {
-            await updateProfile(formData);
+            const birthDate = formData.birth_date ? formData.birth_date.split('.').reverse().join('-') : null;
+            await updateProfile({
+                ...(formData.name !== user?.name ? { name: formData.name } : {}),
+                ...(formData.phone !== (user?.phone ?? '') ? { phone: formData.phone } : {}),
+                ...(birthDate !== (user?.birth_date ?? null) ? { birth_date: birthDate } : {}),
+            });
             setSuccessMessage('Профиль успешно обновлен');
             setTimeout(() => {
                 onBack();
@@ -123,6 +130,28 @@ const EditProfile: React.FC<EditProfileProps> = ({ onBack }) => {
                         onChange={handleChange}
                         className="profile-section-input"
                         placeholder="+7 (999) 123-45-67"
+                    />
+                </div>
+                <div className="profile-section-form-group">
+                    <label htmlFor="birth_date" className="profile-section-label">
+                        Дата рождения
+                    </label>
+                    <input
+                        type="text"
+                        id="birth_date"
+                        name="birth_date"
+                        value={formData.birth_date}
+                        onChange={(event) => {
+                            const digits = event.target.value.replace(/\D/g, '').slice(0, 8);
+                            const date = [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join('.');
+                            setFormData(previous => ({ ...previous, birth_date: date }));
+                        }}
+                        inputMode="numeric"
+                        autoComplete="bday"
+                        pattern="[0-9]{2}\.[0-9]{2}\.[0-9]{4}"
+                        title="ДД.ММ.ГГГГ"
+                        className="profile-section-input"
+                        placeholder="дд.мм.гггг"
                     />
                 </div>
                 </div>

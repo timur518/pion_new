@@ -19,6 +19,7 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,
+            'birth_date' => $this->birth_date?->format('Y-m-d'),
             'bonuses' => $this->when(app(\App\Services\BonusService::class)->settings()['enabled'], fn () => [
                 'balance' => (int) $this->bonus_balance,
                 'available_points' => app(\App\Services\BonusService::class)->availableBalance($this->resource),

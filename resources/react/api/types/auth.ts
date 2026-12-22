@@ -9,6 +9,7 @@ export interface User extends BaseModel, Timestamps {
     name: string;
     email: string;
     phone: string | null;
+    birth_date: string | null;
     city_id: number | null;
     bonuses?: {
         balance: number;
@@ -41,6 +42,7 @@ export interface LoginData {
 }
 
 export interface UpdateProfileData {
+    birth_date?: string | null;
     name?: string;
     email?: string;
     phone?: string;

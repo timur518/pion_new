@@ -43,7 +43,7 @@ export interface Order extends BaseModel, Timestamps {
     courier: string | null;
     items: OrderItem[];
     bonuses?: OrderBonusOperation[];
-    user?: User;
+    user?: Pick<User, 'id' | 'name' | 'email' | 'phone'>;
     city?: {
         id: number;
         name: string;

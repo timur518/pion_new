@@ -72,6 +72,8 @@ class UpdateProfileRequest extends FormRequest
                 'unique:users,phone,' . $userId
             ],
 
+            'birth_date' => ['sometimes', 'bail', 'nullable', 'date_format:Y-m-d', 'after_or_equal:1000-01-01', 'before_or_equal:today'],
+
             // Город
             'city_id' => [
                 'sometimes',
@@ -96,6 +98,10 @@ class UpdateProfileRequest extends FormRequest
 
             'phone.regex' => 'Телефон должен быть в формате +7(XXX)XXX-XX-XX',
             'phone.unique' => 'Пользователь с таким телефоном уже зарегистрирован',
+
+            'birth_date.date_format' => 'Укажите корректную дату рождения в формате ДД.ММ.ГГГГ.',
+            'birth_date.after_or_equal' => 'Укажите корректный год рождения.',
+            'birth_date.before_or_equal' => 'Дата рождения не может быть в будущем.',
 
             'city_id.integer' => 'Некорректный ID города',
             'city_id.exists' => 'Выбранный город не существует',
