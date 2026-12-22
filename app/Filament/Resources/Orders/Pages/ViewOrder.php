@@ -42,6 +42,8 @@ class ViewOrder extends ViewRecord
         $bonusDebit = $this->getRecord()->bonusTransactions()
             ->where('operation', BonusOperation::Debit->value)
             ->first();
+        $legacyItemTotals = $this->legacyDiscountedItemTotals();
+
         return $schema
             ->components([
                 Section::make('Общая информация')
@@ -212,10 +214,15 @@ class ViewOrder extends ViewRecord
                                 TextEntry::make('total')
                                     ->money('RUB'),
                                 TextEntry::make('paid_kopecks')
-                                    ->state(fn (OrderItem $record): ?float => $record->paid_kopecks === null
-                                        ? null
-                                        : $record->paid_kopecks / 100)
+                                    ->state(function (OrderItem $record) use ($legacyItemTotals): ?float {
+                                        $kopecks = $record->paid_kopecks ?? $legacyItemTotals[$record->getKey()] ?? null;
+
+                                        return $kopecks === null ? null : $kopecks / 100;
+                                    })
                                     ->money('RUB')
+                                    ->helperText(fn (OrderItem $record): ?string => isset($legacyItemTotals[$record->getKey()])
+                                        ? 'Расчёт по скидке заказа'
+                                        : null)
                                     ->placeholder('—'),
                             ]),
                     ])
@@ -297,5 +304,42 @@ class ViewOrder extends ViewRecord
                             ]),
                     ])->columnSpanFull(),
             ]);
+    }
+
+    /** @return array<int, int> */
+    private function legacyDiscountedItemTotals(): array
+    {
+        $order = $this->getRecord();
+        $discount = (int) round((float) $order->discount * 100);
+        if ($discount <= 0) {
+            return [];
+        }
+
+        $items = $order->loadMissing('items')->items;
+        if ($items->contains(fn (OrderItem $item): bool => $item->paid_kopecks !== null)) {
+            return [];
+        }
+
+        $totals = $items->sortBy('id')->mapWithKeys(fn (OrderItem $item): array => [
+            $item->id => max(0, (int) round((float) $item->total * 100)),
+        ]);
+        $subtotal = $totals->sum();
+        if ($subtotal === 0) {
+            return [];
+        }
+
+        $discount = min($discount, $subtotal);
+        $runningTotal = $allocatedDiscount = 0;
+        $paid = [];
+        foreach ($totals as $id => $total) {
+            $runningTotal += $total;
+            $discountThroughItem = $runningTotal === $subtotal
+                ? $discount
+                : (int) round($discount * ($runningTotal / $subtotal));
+            $paid[$id] = $total - ($discountThroughItem - $allocatedDiscount);
+            $allocatedDiscount = $discountThroughItem;
+        }
+
+        return $paid;
     }
 }

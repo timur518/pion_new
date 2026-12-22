@@ -295,5 +295,13 @@ class BonusSystemTest extends TestCase
             ->assertSee('Оплата баллами')
             ->assertSee('100 Б');
         $this->assertCount(1, $order->bonusTransactions()->get());
+
+        $otherOrder->update(['subtotal' => 2200, 'discount' => 200]);
+        $legacyItem = $otherOrder->items()->create(['product_name' => 'Букет по промокоду', 'quantity' => 1, 'price' => 2200, 'total' => 2200]);
+        Livewire::test(ViewOrder::class, ['record' => $otherOrder->id])
+            ->assertSee('Сумма после скидок')
+            ->assertSee('Расчёт по скидке заказа')
+            ->assertDontSee('Оплата баллами');
+        $this->assertNull($legacyItem->fresh()->paid_kopecks);
     }
 }
